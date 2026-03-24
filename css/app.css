@@ -1,0 +1,2683 @@
+:root{
+    --bg:#0b1220; --panel:#0f172a; --muted:#94a3b8; --text:#e5e7eb;
+    --brand:#4DB9FF; --ok:#22c55e; --warn:#f59e0b; --lock:#64748b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#13213f,transparent),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto}
+  header,footer{padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  header{border-bottom:1px solid #1f2937}
+  footer{border-top:1px solid #1f2937;color:var(--muted)}
+  a{color:var(--brand);text-decoration:none}
+  .logo{font-weight:700;letter-spacing:.3px}
+.logo{display:flex; align-items:center; gap:10px}
+.logoMark{
+width:22px; height:22px;
+border-radius:6px;
+box-shadow: 0 0 18px rgba(77,185,255,.25);
+}
+  .nav a{margin-left:16px;color:var(--muted)}
+  .nav a.active{color:var(--text)}
+  main{max-width:980px;margin:14px auto;padding:0 16px}
+  @media (min-width:1024px){
+    body.step-result main{max-width:1180px;padding:0 20px}
+  }
+  .hidden{display:none !important;}
+  .grid{display:grid;gap:16px}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));border:1px solid #1f2937;border-radius:14px;padding:16px}
+  .card{
+transition: box-shadow .35s ease, border-color .35s ease, transform .35s ease;
+}
+
+.card:hover{
+border-color: rgba(77,185,255,.45);
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.25),
+0 0 28px rgba(77,185,255,.22);
+transform: translateY(-1px);
+}
+
+/* Step B — more info */
+.moreInfo{
+margin-top: 10px;
+border: 1px solid rgba(255,255,255,.08);
+border-radius: 12px;
+padding: 10px 12px;
+background: rgba(255,255,255,.02);
+}
+.moreInfo > summary{
+cursor: pointer;
+color: rgba(255,255,255,.88);
+font-weight: 600;
+list-style: none;
+}
+.moreInfo > summary::-webkit-details-marker{ display:none; }
+
+/* Step B — DEMO tag + box */
+.demoTag{
+display:inline-block;
+margin-left: 8px;
+padding: 2px 8px;
+border-radius: 999px;
+font-size: 12px;
+font-weight: 700;
+letter-spacing: .3px;
+border: 1px solid rgba(245,158,11,.35);
+color: #ffd48a;
+background: rgba(245,158,11,.08);
+vertical-align: middle;
+}
+.demoBox{
+margin: 10px 0 0;
+border: 1px solid rgba(245,158,11,.35);
+border-radius: 12px;
+padding: 10px 12px;
+background: rgba(245,158,11,.06);
+}
+
+/* Step B — modal */
+.modalOverlay{
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,.55);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 10000;
+padding: 16px;
+}
+
+.modalCard{
+width: min(520px, 92vw);
+border-radius: 16px;
+border: 1px solid rgba(255,255,255,.10);
+background: linear-gradient(180deg, rgba(15,23,42,.96), rgba(2,6,23,.92));
+box-shadow: 0 30px 80px rgba(0,0,0,.55);
+padding: 16px;
+}
+
+.entry-card{
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.18),
+  0 0 42px rgba(77,185,255,.14);
+}
+.entry-card:hover{
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.26),
+  0 0 62px rgba(77,185,255,.20);
+}
+  .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;background:#0b2a44;color:#9dd7ff}
+  .btn{
+appearance:none; -webkit-appearance:none;
+background: var(--brand);
+color:#04121f;
+border:0;
+border-radius:10px;
+padding:10px 14px;
+font-weight:700;
+cursor:pointer;
+display:inline-flex;
+align-items:center;
+justify-content:center;
+gap:8px;
+text-decoration:none;
+}
+.btn.secondary{
+background:#0b2a44;
+color:#9dd7ff;
+}
+.btn.ghost{
+background:transparent;
+color:var(--muted);
+border:1px dashed #334155;
+}
+  .btn.ghost{background:transparent;color:var(--muted);border:1px dashed #334155}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+/* Step E — Preflight active + pulse */
+.preflightActive{
+border-color: rgba(77,185,255,.38) !important;
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.12),
+  0 0 28px rgba(77,185,255,.14);
+}
+
+.preflightPulse{
+animation: pfPulse 1.2s ease 2;
+}
+
+@keyframes pfPulse{
+0%   { box-shadow: 0 0 0 1px rgba(77,185,255,.10), 0 0 0 rgba(77,185,255,0); }
+45%  { box-shadow: 0 0 0 1px rgba(77,185,255,.22), 0 0 34px rgba(77,185,255,.18); }
+100% { box-shadow: 0 0 0 1px rgba(77,185,255,.10), 0 0 0 rgba(77,185,255,0); }
+}
+
+/* ===== STEP E — Upload & Preflight premium polish (compact for above-fold) ===== */
+#upload .stepE-card{
+padding: 14px 18px 16px;
+}
+
+#upload .stepE-title{
+margin: 0 0 4px;
+font-size: 22px;
+font-weight: 700;
+}
+
+#upload .stepE-intro{
+margin: 0 0 10px;
+font-size: 14px;
+line-height: 1.5;
+color: rgba(255,255,255,.78);
+}
+
+#upload .stepE-originCard{
+margin: 12px 0;
+padding: 14px 16px;
+border: 1px solid rgba(255,255,255,.08);
+border-radius: 14px;
+background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+box-shadow: 0 0 0 1px rgba(255,255,255,.03), 0 10px 28px rgba(0,0,0,.22);
+}
+
+#upload #dropzone.stepE-uploadCard{
+margin-top: 10px;
+padding: 14px 16px;
+border: 1px solid rgba(77,185,255,.18);
+border-radius: 14px;
+background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+box-shadow:
+  0 0 0 1px rgba(255,255,255,.04),
+  0 0 24px rgba(77,185,255,.08),
+  0 10px 28px rgba(0,0,0,.22),
+  0 8px 24px rgba(0,0,0,.28);
+}
+
+#upload .stepE-uploadTitle{
+font-weight: 800;
+font-size: 16px;
+margin-bottom: 4px;
+letter-spacing: .01em;
+color: rgba(255,255,255,.96);
+}
+
+#upload .stepE-uploadHint{
+margin-bottom: 8px;
+font-size: 12px;
+color: rgba(255,255,255,.58);
+}
+
+#upload .stepE-dropArea{
+border: 1px dashed rgba(77,185,255,.25);
+background: rgba(255,255,255,.025);
+padding: 12px;
+border-radius: 12px;
+transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+#upload .stepE-dropArea:hover,
+#upload .stepE-dropArea.drag-over{
+border-color: rgba(77,185,255,.55);
+background: rgba(77,185,255,.045);
+box-shadow: inset 0 0 20px rgba(77,185,255,.08);
+}
+
+#upload .stepE-idle{
+text-align: center;
+padding: 2px 0;
+}
+
+#upload .stepE-idleTitle{
+font-weight: 700;
+font-size: 14px;
+color: rgba(255,255,255,.9);
+}
+
+#upload .stepE-idleOr{
+margin-top: 3px;
+font-size: 13px;
+}
+
+#upload .stepE-idleBtn{
+margin-top: 4px;
+}
+
+#upload .stepE-selected{
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+flex-wrap: wrap;
+padding: 2px 0 2px 6px;
+background: rgba(76,227,138,.04);
+border-radius: 8px;
+box-shadow: inset 0 0 0 1px rgba(76,227,138,.12);
+}
+
+#upload .stepE-fileInfo{
+display: flex;
+align-items: center;
+gap: 12px;
+min-width: 0;
+}
+
+#upload .stepE-fileIcon{
+width: 40px;
+height: 40px;
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+background: rgba(77,185,255,.1);
+border: 1px solid rgba(77,185,255,.22);
+font-size: 18px;
+flex-shrink: 0;
+}
+
+/* File selected: icon gets subtle success tint */
+#upload .stepE-selected .stepE-fileIcon{
+background: rgba(76,227,138,.12);
+border-color: rgba(76,227,138,.25);
+}
+
+#upload .stepE-fileMeta{
+display: flex;
+flex-direction: column;
+gap: 1px;
+min-width: 0;
+opacity: .85;
+}
+
+#upload .stepE-fileName{
+font-weight: 600;
+font-size: 14px;
+letter-spacing: .01em;
+color: rgba(255,255,255,.94);
+}
+
+#upload .stepE-fileDetail{
+font-size: 12px;
+color: rgba(255,255,255,.65);
+}
+
+#upload #preflightCard.stepE-preflightCard{
+margin-top: 10px;
+padding: 10px 14px;
+border: 1px solid rgba(255,255,255,.06);
+border-radius: 14px;
+background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+box-shadow: 0 0 0 1px rgba(255,255,255,.02), 0 6px 20px rgba(0,0,0,.2);
+}
+
+/* File selected: preflight card becomes next primary focus */
+#upload #stepECard:has(#uploadSelected:not(.hidden)) #preflightCard.stepE-preflightCard{
+border-color: rgba(77,185,255,.16);
+background: linear-gradient(180deg, rgba(77,185,255,.04), rgba(255,255,255,.02));
+box-shadow: 0 0 0 1px rgba(77,185,255,.08), 0 0 20px rgba(77,185,255,.06), 0 8px 24px rgba(0,0,0,.22);
+}
+
+#upload .stepE-pfBlock{
+margin-bottom: 0;
+}
+
+#upload .stepE-pfTitle{
+font-weight: 600;
+font-size: 14px;
+color: rgba(255,255,255,.82);
+}
+
+/* File selected: preflight title slightly stronger */
+#upload #stepECard:has(#uploadSelected:not(.hidden)) #preflightCard .stepE-pfTitle{
+color: rgba(255,255,255,.9);
+font-weight: 700;
+}
+
+#upload #pfSub.stepE-pfSub{
+margin-top: 3px;
+font-size: 13px;
+color: rgba(255,255,255,.7);
+}
+
+#upload .stepE-pfReassurance.stepE-pfIdle{
+margin-top: 6px;
+margin-bottom: 0;
+font-size: 12px;
+line-height: 1.4;
+color: rgba(255,255,255,.55);
+}
+
+#upload .stepE-pfAction{
+margin-top: 6px;
+}
+
+#upload #preflightCard .btn{
+transition: transform .15s ease, box-shadow .15s ease;
+}
+
+/* File selected: preflight button feels like next guided action */
+#upload #stepECard:has(#uploadSelected:not(.hidden)) #preflightCard .btn:not(:disabled){
+box-shadow: 0 0 0 1px rgba(77,185,255,.2), 0 4px 12px rgba(77,185,255,.15);
+}
+
+#upload #preflightCard .btn:hover:not(:disabled){
+transform: translateY(-1px);
+box-shadow: 0 6px 16px rgba(77,185,255,.25);
+}
+
+#upload .stepE-pfState{
+margin-top: 10px;
+}
+
+#upload .stepE-pfPass{
+position: relative;
+margin-top: 16px;
+padding: 14px 16px;
+border-top: 2px solid rgba(76,227,138,.35);
+border-radius: 10px;
+border-left: 1px solid rgba(76,227,138,.12);
+border-right: 1px solid rgba(76,227,138,.12);
+border-bottom: 1px solid rgba(76,227,138,.12);
+background: linear-gradient(180deg, rgba(76,227,138,.06), rgba(76,227,138,.02));
+box-shadow:
+  0 0 0 1px rgba(76,227,138,.08),
+  inset 0 1px 0 rgba(255,255,255,.06);
+overflow: hidden;
+}
+
+#upload .stepE-pfPass::before{
+content: "";
+position: absolute;
+left: 50%;
+top: 50%;
+transform: translate(-50%, -50%);
+width: 140%;
+height: 160%;
+background: radial-gradient(ellipse 55% 45% at 50% 50%, rgba(76,227,138,.07), rgba(77,185,255,.03) 45%, transparent 70%);
+pointer-events: none;
+z-index: 0;
+}
+
+#upload .stepE-pfPass > *{
+position: relative;
+z-index: 1;
+}
+
+#upload .stepE-pfPassTitle{
+font-weight: 600;
+font-size: 16px;
+color: #4CE38A;
+text-shadow: 0 0 12px rgba(76,227,138,.3);
+}
+
+#upload .stepE-pfPassTitle::before{
+content: "✓ ";
+font-weight: 700;
+margin-right: 6px;
+color: #4CE38A;
+}
+
+#upload .stepE-pfPassSub{
+margin-top: 8px;
+font-size: 13px;
+color: rgba(255,255,255,.82);
+line-height: 1.4;
+}
+
+#upload .stepE-pfPassNote{
+margin-top: 10px;
+}
+
+#upload .stepE-pfFail{
+margin-top: 14px;
+padding-top: 12px;
+border-top: 1px solid rgba(255,255,255,.06);
+}
+
+#upload .stepE-pfFailTitle{
+font-weight: 700;
+font-size: 15px;
+color: #ffb4b4;
+}
+
+#upload .stepE-pfFailReason{
+margin-top: 6px;
+font-size: 13px;
+}
+
+#upload #eSummaryCard.stepE-summaryCard{
+margin-top: 14px;
+padding: 16px 18px;
+border: 1px solid rgba(255,255,255,.08);
+border-radius: 14px;
+background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+box-shadow: 0 0 0 1px rgba(255,255,255,.03), 0 10px 28px rgba(0,0,0,.22), 0 8px 24px rgba(0,0,0,.28);
+}
+
+#upload .stepE-summaryTitle{
+font-weight: 700;
+font-size: 15px;
+margin-bottom: 6px;
+color: rgba(255,255,255,.94);
+}
+
+#upload .stepE-summarySub{
+margin-bottom: 12px;
+font-size: 13px;
+color: rgba(255,255,255,.68);
+}
+
+#upload .stepE-summaryList{
+margin: 0;
+padding-left: 18px;
+line-height: 1.65;
+}
+
+#upload .stepE-summaryList li{
+margin: 5px 0;
+line-height: 1.5;
+}
+
+#upload .stepE-summaryCard .stepE-summaryList li b{
+color: rgba(255,255,255,.82);
+font-weight: 600;
+margin-right: 0.25em;
+}
+
+#upload .stepE-summaryCard .stepE-summaryList li span{
+font-weight: 500;
+color: rgba(255,255,255,.92);
+}
+
+#upload .stepE-summaryTotal{
+margin-top: 12px;
+padding-top: 10px;
+border-top: 1px solid rgba(255,255,255,.12);
+}
+
+#upload .stepE-summaryTotal b{
+color: rgba(255,255,255,.96);
+font-weight: 600;
+font-size: 14px;
+}
+
+#upload #eSummaryCard #eSumPrice{
+font-weight: 600;
+}
+
+#upload .stepE-summaryTotal .muted{
+margin-left: 0.25em;
+}
+
+#upload .stepE-summaryCard .stepE-summaryList li span.stepE-summarySuccess{
+color: #86efac;
+font-weight: 600;
+}
+
+#upload #eSummaryCard #eSumCreditsHint.stepE-summaryCreditsHint{
+margin-top: 4px;
+margin-bottom: 0;
+padding-top: 0;
+border: none;
+font-size: 12px;
+font-weight: 500;
+color: rgba(255,255,255,.62);
+line-height: 1.4;
+}
+
+#upload #eSummaryCard #eSumCreditsHint.stepE-summaryCreditsHint:not(.hidden){
+color: rgba(77,185,255,.88);
+}
+
+#upload .eTrustPanel{
+margin-top: 14px;
+padding: 12px 14px;
+border-radius: 10px;
+border: 1px solid rgba(77,185,255,.12);
+background: rgba(77,185,255,.06);
+box-shadow: 0 0 0 1px rgba(77,185,255,.04);
+}
+
+#upload .eTrustPanel > div:first-child{
+font-size: 13px;
+font-weight: 700;
+margin-bottom: 6px;
+color: rgba(255,255,255,.9);
+}
+
+#upload .eTrustPanel #eSumNext{
+font-size: 13px;
+line-height: 1.55;
+color: rgba(255,255,255,.75);
+}
+
+#upload .eActionBtns{
+margin-top: 8px;
+display: flex;
+flex-wrap: wrap;
+gap: 12px;
+align-items: center;
+}
+
+#upload .eActionBtns #proceedToVerificationBtn{
+padding: 10px 18px;
+font-size: 14px;
+font-weight: 600;
+letter-spacing: .02em;
+background: linear-gradient(180deg, rgba(77,185,255,.38), rgba(77,185,255,.28));
+border: 1px solid rgba(77,185,255,.55);
+color: #fff;
+box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.2),
+  0 0 0 1px rgba(77,185,255,.18),
+  0 4px 16px rgba(0,0,0,.28),
+  0 0 22px rgba(77,185,255,.14);
+transition: transform .15s ease, box-shadow .15s ease, border-color .22s ease, background .22s ease;
+}
+
+#upload .eActionBtns #proceedToVerificationBtn:hover:not(:disabled){
+transform: translateY(-2px);
+background: linear-gradient(180deg, rgba(77,185,255,.44), rgba(77,185,255,.34));
+border-color: rgba(77,185,255,.7);
+box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.22),
+  0 0 0 1px rgba(77,185,255,.28),
+  0 8px 20px rgba(77,185,255,.35),
+  0 0 28px rgba(77,185,255,.18);
+}
+
+#upload .eActionBtns #proceedToVerificationBtn:disabled{
+opacity: .7;
+cursor: not-allowed;
+}
+
+#upload .eActionBtns .btn.subtle{
+padding: 8px 14px;
+font-size: 13px;
+font-weight: 500;
+}
+
+/* Step D — force actions area to be stacked (text above, buttons below) */
+#dActionsRow{ display:block; }
+
+/* text block */
+#dActionsRow .dPayNote{
+max-width: 720px;
+margin: 0 0 12px;
+}
+
+/* button row */
+#dActionsRow .dActionBtns{
+display:flex;
+flex-wrap:wrap;
+gap:12px;
+align-items:center;
+}
+
+/* consistent feel */
+#dActionsRow .dActionBtns .btn{
+margin:0; /* prevents auto push */
+border: 1px solid rgba(77,185,255,.45);
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.10),
+  0 0 18px rgba(77,185,255,.10),
+  inset 0 0 0 1px rgba(255,255,255,.08);
+transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, filter .18s ease;
+}
+
+#dActionsRow .dActionBtns .btn:hover{
+transform: translateY(-1px);
+border-color: rgba(77,185,255,.72);
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.18),
+  0 0 24px rgba(77,185,255,.16),
+  0 14px 40px rgba(0,0,0,.28),
+  inset 0 0 0 1px rgba(255,255,255,.10);
+}
+
+#dActionsRow .dActionBtns .btn:active{
+transform: translateY(0px);
+filter: brightness(.98);
+}
+
+/* secondary stays secondary but consistent */
+#dActionsRow .dActionBtns .btn.secondary{
+border: 1px solid rgba(255,255,255,.14);
+box-shadow:
+  0 0 0 1px rgba(255,255,255,.06),
+  0 0 16px rgba(77,185,255,.08),
+  inset 0 0 0 1px rgba(255,255,255,.06);
+}
+
+.btn.action{
+box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .title{font-size:22px;font-weight:700}
+  .muted{color:var(--muted)}
+  .motto{
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: .35px;
+  color: rgba(255,255,255,.92);
+  text-align: center;
+  text-shadow:
+  0 0 12px rgba(77,185,255,.28),
+  0 0 28px rgba(77,185,255,.12);
+}
+  .box{background:var(--panel);border:1px solid #1f2937;border-radius:14px;padding:16px}
+
+/* STEP D — Package cards */
+.pkg-card{
+cursor: pointer;
+transition: box-shadow .35s ease, border-color .35s ease, transform .35s ease, opacity .35s ease;
+
+/* Needed for equal-height action buttons */
+display: flex;
+flex-direction: column;
+min-height: 520px;
+
+}
+
+.pkg-card:hover{
+transform: translateY(-1px);
+border-color: rgba(77,185,255,.45);
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.25),
+  0 0 28px rgba(77,185,255,.22);
+}
+
+.pkg-card:focus-visible{
+outline: none;
+border-color: rgba(77,185,255,.55);
+box-shadow:
+  0 0 0 2px rgba(77,185,255,.30),
+  0 0 32px rgba(77,185,255,.18);
+}
+
+
+.pkgTop{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+margin-bottom: 10px;
+}
+.pkgTitle{
+font-size: 18px;
+font-weight: 750;
+letter-spacing: .2px;
+}
+.pkgBadge{
+background: rgba(255,255,255,.04);
+color: rgba(255,255,255,.80);
+border: 1px solid rgba(255,255,255,.12);
+}
+.pkgList{
+margin: 0;
+padding-left: 18px;
+color: var(--muted);
+}
+.pkgList li{ margin: 4px 0; }
+
+.pkgNot{
+margin-top: 10px;
+font-size: 12.5px;
+color: rgba(255,255,255,.62);
+border-top: 1px solid rgba(255,255,255,.08);
+padding-top: 10px;
+line-height: 1.45;
+}
+
+/* STEP D — Upgrade hint (only when bundle is disabled) */
+.upgradeHint{
+display: none;
+margin-top: 12px;
+padding: 12px 14px;
+border-radius: 16px;
+
+/* More visible, more “glass” */
+border: 1px solid rgba(77,185,255,.45);
+background: rgba(77,185,255,.14);
+color: rgba(255,255,255,.92);
+
+box-shadow: 0 0 0 1px rgba(77,185,255,.10);
+font-size: 12.8px;
+line-height: 1.5;
+}
+
+.pkg-card.disabled .upgradeHint{
+display: block;
+opacity: .98;
+}
+
+.pkg-card.disabled:hover .upgradeHint{
+border-color: rgba(77,185,255,.62);
+background: rgba(77,185,255,.18);
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.16),
+  0 0 22px rgba(77,185,255,.12),
+  0 18px 60px rgba(0,0,0,.28);
+}
+
+.upgradeHint.nudge{
+box-shadow:
+  0 0 0 2px rgba(77,185,255,.28),
+  0 0 30px rgba(77,185,255,.16),
+  0 18px 60px rgba(0,0,0,.30);
+}
+
+/* CTA: make it look like a subtle “action pill”, not a big button */
+.upgradeCta{
+display: inline-flex;
+align-items: center;
+margin: 8px 10px 0 0;
+padding: 7px 11px;
+border-radius: 999px;
+
+background: rgba(77,185,255,.28);
+border: 1px solid rgba(77,185,255,.55);
+color: #fff;
+box-shadow:
+inset 0 0 0 1px rgba(255,255,255,.14),
+0 0 0 1px rgba(77,185,255,.12),
+0 0 18px rgba(77,185,255,.10);
+text-shadow: 0 1px 0 rgba(0,0,0,.35);
+font-weight: 760;
+letter-spacing: .1px;
+
+cursor: pointer;
+transition: transform .18s ease, box-shadow .22s ease, background .22s ease, border-color .22s ease;
+}
+
+.upgradeCta:hover{
+transform: translateY(-1px);
+background: rgba(77,185,255,.24);
+border-color: rgba(77,185,255,.72);
+box-shadow: 0 0 0 1px rgba(77,185,255,.18), 0 0 20px rgba(77,185,255,.10), 0 14px 40px rgba(0,0,0,.28);
+}
+
+.upgradeCta:active{
+transform: translateY(0px);
+}
+
+.upgradeSub{
+color: rgba(255,255,255,.84);
+}
+
+.upgradeTitle{
+font-weight: 800;
+color: rgba(255,255,255,.96);
+letter-spacing: .1px;
+}
+
+.upgradeBody{
+margin-top: 6px;
+color: rgba(255,255,255,.86);
+}
+
+.upgradeRow{
+margin-top: 10px;
+display: flex;
+align-items: center;
+gap: 12px;
+flex-wrap: wrap;
+}
+
+.upgradeMeta{
+color: rgba(255,255,255,.78);
+font-size: 12.5px;
+line-height: 1.35;
+}
+
+/* Step D — select button row inside package cards */
+.pkgSelectRow{
+margin-top: 12px;
+display: flex;
+align-items: center;
+gap: 12px;
+flex-wrap: wrap;
+}
+
+.pkgSelectBtn{
+display: inline-flex;
+align-items: center;
+justify-content: center;
+padding: 8px 14px;
+border-radius: 999px;
+background: linear-gradient(180deg, rgba(77,185,255,.36), rgba(77,185,255,.26));
+border: 1px solid rgba(77,185,255,.55);
+color: #fff;
+box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.18),
+  0 0 0 1px rgba(77,185,255,.14),
+  0 4px 14px rgba(0,0,0,.25),
+  0 0 18px rgba(77,185,255,.12);
+text-shadow: 0 1px 0 rgba(0,0,0,.35);
+font-weight: 700;
+letter-spacing: .02em;
+cursor: pointer;
+transition: transform .18s ease, box-shadow .22s ease, background .22s ease, border-color .22s ease;
+}
+
+.pkgSelectBtn:hover{
+transform: translateY(-2px);
+background: linear-gradient(180deg, rgba(77,185,255,.42), rgba(77,185,255,.32));
+border-color: rgba(77,185,255,.72);
+box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.2),
+  0 0 0 1px rgba(77,185,255,.22),
+  0 6px 20px rgba(0,0,0,.28),
+  0 0 24px rgba(77,185,255,.14);
+}
+
+.pkgSelectBtn:active{
+transform: translateY(0);
+background: linear-gradient(180deg, rgba(77,185,255,.28), rgba(77,185,255,.22));
+box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.1),
+  0 0 0 1px rgba(77,185,255,.12),
+  0 2px 8px rgba(0,0,0,.3);
+}
+
+
+.pkgBottom{
+margin-top: 12px;
+display:flex;
+align-items:flex-end;
+justify-content:space-between;
+gap:10px;
+}
+
+/* Step D — unified action zone for package cards */
+.pkgAction{
+margin-top: auto;          /* 🔑 dit is de fix */
+padding-top: 14px;
+display: flex;
+justify-content: center;
+}
+
+
+.pkgPrice{
+font-size: 20px;     /* iets groter */
+font-weight: 600;    /* minder “schreeuwerig” */
+letter-spacing: .1px;
+}
+
+#dPrice{
+font-weight: 600 !important;
+letter-spacing: .1px;
+}
+
+.pkgPriceNote{
+font-size: 12.5px;
+opacity: .9;
+text-align:right;
+}
+
+/* Selected state — clear “this package is chosen” */
+.pkg-card.selected{
+border-color: rgba(77,185,255,.45);
+box-shadow:
+  0 0 0 2px rgba(77,185,255,.42),
+  0 0 24px rgba(77,185,255,.18),
+  0 18px 48px rgba(0,0,0,.36);
+}
+
+/* Step D — hero public card (Verification + Certification) */
+@keyframes stepDHeroGlow{
+0%, 100%{
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.12),
+    0 18px 44px rgba(0,0,0,.3),
+    0 0 24px rgba(77,185,255,.1);
+}
+50%{
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.12),
+    0 18px 44px rgba(0,0,0,.3),
+    0 0 32px rgba(77,185,255,.16);
+}
+}
+
+#stepDCard #pkgCardBundle.pkgCardHero{
+border-color: rgba(77,185,255,.45);
+background: linear-gradient(180deg, rgba(77,185,255,.08), rgba(10,18,32,.85));
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.12),
+  0 18px 44px rgba(0,0,0,.3),
+  0 0 24px rgba(77,185,255,.1);
+animation: stepDHeroGlow 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce){
+#stepDCard #pkgCardBundle.pkgCardHero{
+  animation: none;
+}
+}
+
+#stepDCard #pkgCardBundle.pkgCardHero:hover:not(.disabled){
+transform: translateY(-2px);
+border-color: rgba(77,185,255,.5);
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.18),
+  0 8px 28px rgba(0,0,0,.35),
+  0 0 28px rgba(77,185,255,.14);
+}
+
+/* Step D spacing: compact rhythm for desktop fit */
+#stepDCard #dSummary{ margin-top: 12px; }
+#stepDCard #dCost{ margin-top: 10px; }
+#dActionsRow{
+margin-top:14px;
+align-items:flex-start;
+}
+
+#dActionsRow > .muted{
+flex:0 0 100%;
+max-width:none;
+margin:0 0 10px;
+}
+
+
+/* Route accent (we set a class on the Step D card) */
+#stepDCard.route-owner .pkg-card.selected{
+border-color: rgba(34,197,94,.4);
+box-shadow:
+  0 0 0 2px rgba(34,197,94,.42),
+  0 0 24px rgba(34,197,94,.16),
+  0 18px 48px rgba(0,0,0,.36);
+}
+#stepDCard.route-owner .pkg-card:hover{
+border-color: rgba(34,197,94,.22);
+}
+#stepDCard.route-nonowner .pkg-card.selected{
+border-color: rgba(77,185,255,.45);
+box-shadow:
+  0 0 0 2px rgba(77,185,255,.42),
+  0 0 24px rgba(77,185,255,.18),
+  0 18px 48px rgba(0,0,0,.36);
+}
+#stepDCard.route-nonowner .pkg-card:hover{
+border-color: rgba(77,185,255,.22);
+}
+
+.pkg-card.disabled{
+/* Do NOT dim the whole card — we keep the upgrade box readable */
+opacity: 1;
+cursor: not-allowed;
+transform: none !important;
+box-shadow: none !important;
+border-color: #1f2937;
+}
+
+/* Step D: hide “One-time verification…” ONLY when bundle is disabled (InstantCheck) */
+.pkg-card.disabled .pkgPriceNote{
+display: none;
+}
+
+/* Step D — hide bundle select action when bundle is unavailable (InstantCheck) */
+.pkg-card.disabled #bundleSelectAction{
+display: none;
+}
+
+/* Dim only the unavailable content inside the disabled card */
+.pkg-card.disabled .pkgTop,
+.pkg-card.disabled .pkgList,
+.pkg-card.disabled .pkgNot,
+.pkg-card.disabled .pkgBottom,
+.pkg-card.disabled .pkgPriceNote{
+opacity: .42;
+}
+/* Keep upgrade box and CTA fully readable */
+.pkg-card.disabled .upgradeHint{
+opacity: 1 !important;
+}
+
+.pkg-card.disabled .upgradeTitle{
+color: #fff;
+}
+
+.pkg-card.disabled .upgradeBody{
+color: rgba(255,255,255,.90);
+}
+
+.pkg-card.disabled .upgradeMeta{
+color: rgba(255,255,255,.82);
+}
+
+.pkg-card.disabled .upgradeCta{
+opacity: 1 !important;
+color: #fff !important;
+}
+
+.pkg-card.disabled:hover{
+border-color: #1f2937;
+box-shadow: none;
+}
+
+/* Step C — Scale box (below label cards) */
+#scaleBox{
+margin-top: 14px;
+padding: 14px 16px;
+background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+border-color: rgba(255,255,255,.10);
+}
+#scaleBox h3{
+font-size: 15px;
+font-weight: 700;
+}
+#scaleBox .btn{
+white-space: nowrap;
+}
+
+  .kpi{font-size:28px;font-weight:800}
+  .check{color:var(--ok)} .warn{color:var(--warn)} .lock{color:var(--lock)}
+  .list li{margin:6px 0}
+  .radio{display:flex;gap:10px;align-items:flex-start}
+  .radio input{margin-top:4px}
+  .progress li{list-style:none;margin:6px 0}
+  .progress li.done{color:var(--ok)}
+  .code{font-family:ui-monospace,Menlo,monospace;background:#020617;border:1px solid #1f2937;border-radius:10px;padding:12px;overflow:auto}
+  .hidden { display: none !important; }
+
+.creditCostHint {
+margin-top: 6px;
+font-size: 0.85rem;
+color: rgba(255,255,255,0.65);
+}
+
+.creditInline {
+font-size: 0.92em;
+color: rgba(255,255,255,0.70);
+font-weight: 500;
+}
+
+.creditBelow {
+margin-top: 6px;
+font-size: 0.85rem;
+color: rgba(255,255,255,0.65);
+}
+
+/* --- Click feedback + selected state (Pre-PoC) --- */
+.btn { cursor: pointer; transition: transform .06s ease, box-shadow .12s ease, filter .12s ease; }
+.btn:active { transform: translateY(1px) scale(0.99); filter: brightness(0.98); }
+
+.route-card.selected {
+box-shadow: 0 0 0 2px rgba(77,185,255,.35), 0 16px 44px rgba(0,0,0,.35);
+}
+.route-card.selected.owner {
+box-shadow: 0 0 0 2px rgba(34,197,94,.35), 0 16px 44px rgba(0,0,0,.35);
+}
+/* --- Label selection state --- */
+/* C-UI4B-1 — Label product titles */
+.labelTitle{
+font-size: 18px;          /* duidelijk groter dan body */
+font-weight: 700;
+letter-spacing: .3px;
+color: var(--text);
+}
+/* Label title separation — more breathing room */
+.labelTitle{
+margin-bottom: 14px;
+padding-bottom: 12px;
+border-bottom: 1px solid rgba(77,185,255,.18);
+}
+
+/* Slightly more space before the one-line headline */
+.labelHeadline{
+margin-top: 8px; /* works even if inline styles exist */
+margin-bottom: 10px;
+}
+
+/* Make Verified+ top row feel compact and aligned (prevents "push" feeling) */
+.labelTopRow{
+align-items: flex-start;
+}
+
+.verifiedQrIcon{
+margin-top: 2px;
+}
+
+/* Price should breathe before CTA */
+.labelPrice{
+margin-top: 12px;
+margin-bottom: 14px;
+}
+
+/* C-UI4B-2 — Subtle recommended tag */
+.recoTag{
+font-size: 12px;
+font-weight: 600;
+letter-spacing: .2px;
+padding: 4px 8px;
+border-radius: 999px;
+border: 1px solid rgba(255,255,255,.14);
+color: rgba(255,255,255,.78);
+background: rgba(255,255,255,.04);
+transform: translateY(1px);
+}
+
+/* C-UI4B-5 — Verified+ subtle QR tease (abstract, non-scannable) */
+.labelTopRow{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+}
+
+/* C-UI4B-5b — Verified+ official QR verification icon */
+.verifiedQrIcon{
+width: 38px;
+height: 38px;
+object-fit: contain;
+opacity: .9;
+filter: drop-shadow(0 6px 14px rgba(0,0,0,.35));
+}
+
+.labelTopLeft{
+display:flex;
+align-items:center;
+gap:8px;
+flex-wrap:wrap;
+}
+
+/* C-UI4B-3 — One-line label headlines */
+.labelHeadline{
+font-size: 15px;
+line-height: 1.2;
+letter-spacing: .1px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+/* C-UI4B-4 — Label bullet lists */
+.labelBullets{
+margin: 6px 0 10px;
+padding-left: 18px;
+color: var(--muted);
+font-size: 14px;
+}
+/* C-UI4B-6 — Card layout for bottom-centered CTA */
+.label-card{
+display: flex;
+flex-direction: column;
+padding-top: 22px;
+padding-bottom: 22px;
+}
+
+/* CTA row sits at bottom */
+.labelCta{
+margin-top: auto;
+padding-top: 10px;
+display: flex;
+justify-content: center;
+}
+
+/* Fixed-height disclaimer zone to align CTAs */
+.labelNote{
+margin-top: 10px;
+font-size: 12.5px;
+color: rgba(255,255,255,.55);
+min-height: 34px;      /* ≈ 2 lines */
+line-height: 1.35;
+}
+
+.labelBullets li{
+margin: 4px 0;
+}
+
+/* C-UI4B-7 — Starting-from price line */
+.labelPrice{
+margin: 8px 0 0;
+font-size: 13px;
+color: rgba(255,255,255,.62);
+}
+
+.labelPrice strong{
+color: rgba(255,255,255,.78);
+font-weight: 700;
+}
+
+.label-card.selected{
+box-shadow: 0 0 0 2px rgba(77,185,255,.35), 0 16px 44px rgba(0,0,0,.35);
+}
+.entry-tip{
+margin-top: 12px;
+font-size: 13px;
+opacity: .9;
+text-align: center;
+max-width: 520px;
+}
+.entryBrandLogo{
+width: 260px;
+max-width: 70vw;
+height: auto;
+margin: 6px 0 14px;
+opacity: .92;
+filter: drop-shadow(0 0 18px rgba(77,185,255,.18));
+}
+/* Entry — brand strip bottom */
+.entryBrandStrip{
+width: 100%;
+margin-top: 26px;
+}
+
+.entryBrandDivider{
+width: 100%;
+height: 1px;
+background: rgba(255,255,255,.08);
+}
+
+.entryBrandPanel{
+width: 100%;
+background: rgba(0,0,0,.75);
+padding: 22px 0 26px;
+display: flex;
+justify-content: center;
+}
+
+.entryBrandLogoBottom{
+width: 300px;
+max-width: 78vw;
+height: auto;
+opacity: .92;
+filter: drop-shadow(0 0 18px rgba(77,185,255,.12));
+}
+/* Fixed bottom brand strip */
+.brandStrip{
+position: fixed;
+left: 0; right: 0;
+bottom: 42px;
+height: 120px;
+background: #000;
+border-top: 1px solid rgba(255,255,255,.08);
+z-index: 999;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.brandStripInner{
+width: min(980px, 92vw);
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.brandStripLogo{
+height: 72px;
+width: auto;
+opacity: .95;
+filter: none;       /* geen glow */
+box-shadow: none;   /* geen “plaatje”-rand */
+}
+
+body{ padding-bottom: 24px; }
+
+
+.bottomBar{
+position: relative;
+left: auto; right: auto; bottom: auto;
+z-index: auto;
+
+margin-top: 28px;
+
+background: rgba(0,0,0,.72);
+backdrop-filter: blur(10px);
+
+box-shadow: 0 -1px 0 rgba(77,185,255,.22), 0 -10px 30px rgba(77,185,255,.08);
+border-top: 1px solid rgba(255,255,255,.08);
+}
+
+
+
+.bottomBarTop{
+padding: 10px 0;
+background: rgba(0,0,0,.40);
+/* glow-lijn onder de footerstrook */
+box-shadow: 0 1px 0 rgba(77,185,255,.18);
+}
+
+.bottomBarDivider{
+height: 1px;
+background: rgba(77,185,255,.16);
+}
+
+
+.bottomBarInner{
+width: calc(100% - 36px);
+margin: 0 auto;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+
+.bottomBarBrand{
+padding: 10px 0 14px;
+background: #000;
+}
+
+.bottomBarInner.center{
+justify-content: center;
+}
+
+.bottomBarLogo{
+height: 110px;          /* LOGO duidelijk groter */
+width: auto;
+max-width: 92vw;
+opacity: .98;
+filter: none;
+box-shadow: none;
+}
+
+/* Step B — align buttons */
+.route-card{
+display:flex;
+flex-direction:column;
+min-height: 320px;
+}
+
+.route-card .btn{
+margin-top:auto;
+
+/* center the button */
+align-self: center;
+
+/* make it a bit bigger */
+padding: 12px 18px;
+font-size: 14px;
+border-radius: 12px;
+min-width: 220px;
+}
+
+/* Step B — DEMO hover popover */
+.demoTag.demoHover{
+position: relative;
+cursor: help;
+}
+
+.demoTag.demoHover .demoPopover{
+display:none;
+position:absolute;
+top: calc(100% + 10px);
+right: 0;
+width: min(360px, 72vw);
+padding: 10px 12px;
+border-radius: 12px;
+border: 1px solid rgba(245,158,11,.35);
+background: rgba(15,23,42,.96);
+box-shadow: 0 18px 60px rgba(0,0,0,.45);
+color: rgba(255,255,255,.9);
+font-weight: 500;
+line-height: 1.5;
+z-index: 20000;
+}
+
+.demoTag.demoHover:hover .demoPopover{
+display:block;
+}
+/* Step B — stronger visual differentiation */
+.route-card.owner{
+border-color: rgba(34,197,94,.40) !important;
+box-shadow: 0 0 0 1px rgba(34,197,94,.10), 0 18px 60px rgba(0,0,0,.30);
+}
+.route-card.owner h3{
+color: #a7f3d0;
+}
+
+.route-card:not(.owner){
+border-color: rgba(77,185,255,.35) !important;
+box-shadow: 0 0 0 1px rgba(77,185,255,.10), 0 18px 60px rgba(0,0,0,.30);
+}
+
+.btn.ownerBtn{
+/* keep the normal blue button */
+background: var(--brand);
+color:#04121f;
+
+/* add a green owner glow */
+box-shadow:
+  0 0 0 1px rgba(34,197,94,.28),
+  0 0 26px rgba(34,197,94,.18);
+}
+
+
+.btn.nonOwnerBtn{
+box-shadow: 0 0 0 1px rgba(77,185,255,.22), 0 0 22px rgba(77,185,255,.20);
+}
+
+.route-card h3{
+font-size: 20px;
+line-height: 1.15;
+margin-bottom: 10px;
+}
+/* B-UI6 — route button glows + colored titles + hover polish */
+
+/* Make route titles colored (Owner already has its own color rule) */
+#routeCardNonOwner h3{
+color: #bfe7ff;
+}
+
+/* Base glow (force override) */
+#routeCardOwner .btn.ownerBtn{
+box-shadow:
+  0 0 0 1px rgba(34,197,94,.30),
+  0 0 28px rgba(34,197,94,.22) !important;
+}
+
+#routeCardNonOwner .btn.nonOwnerBtn{
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.28),
+  0 0 28px rgba(77,185,255,.22) !important;
+}
+
+/* Hover polish: slightly stronger glow */
+#routeCardOwner .btn.ownerBtn:hover{
+transform: translateY(-1px);
+box-shadow:
+  0 0 0 1px rgba(34,197,94,.38),
+  0 0 34px rgba(34,197,94,.28) !important;
+}
+
+#routeCardNonOwner .btn.nonOwnerBtn:hover{
+transform: translateY(-1px);
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.36),
+  0 0 34px rgba(77,185,255,.28) !important;
+}
+/* B-UI6 — route button glows + colored titles + hover polish */
+
+/* Make route titles colored (Owner already has its own color rule) */
+#routeCardNonOwner h3{
+color: #bfe7ff;
+}
+
+/* Base glow (force override) */
+#routeCardOwner .btn.ownerBtn{
+box-shadow:
+  0 0 0 1px rgba(34,197,94,.30),
+  0 0 28px rgba(34,197,94,.22) !important;
+}
+
+#routeCardNonOwner .btn.nonOwnerBtn{
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.28),
+  0 0 28px rgba(77,185,255,.22) !important;
+}
+
+/* Hover polish: slightly stronger glow */
+#routeCardOwner .btn.ownerBtn:hover{
+transform: translateY(-1px);
+box-shadow:
+  0 0 0 1px rgba(34,197,94,.38),
+  0 0 34px rgba(34,197,94,.28) !important;
+}
+
+#routeCardNonOwner .btn.nonOwnerBtn:hover{
+transform: translateY(-1px);
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.36),
+  0 0 34px rgba(77,185,255,.28) !important;
+}
+
+/* C-UI4B-7 — Compact context header (Step C) */
+#contextHeader{
+padding: 10px 14px !important;
+margin-bottom: 6px !important;
+}
+
+#contextHeader .badge{
+padding: 3px 8px;
+font-size: 12px;
+}
+
+#contextHeader #ctxLine{
+margin-top: 4px !important; /* was inline 6px */
+}
+
+/* C-UI4B-7d — More breathing room under the blue divider */
+.labelTitle{
+margin-bottom: 20px !important;  /* was 14px */
+padding-bottom: 12px;           /* prima zo */
+}
+
+/* C-UI4B-7d — Price -> CTA more space */
+.labelPrice{
+margin-top: 14px !important;
+margin-bottom: 20px !important;
+}
+
+/* C-UI4B-7d — More space between label cards */
+.grid.cards{
+gap: 26px;
+}
+
+/* Normalize label headline margins (overrides inline margins) */
+.labelHeadline{
+margin: 0 0 10px !important;
+}
+
+/* C-UI4B-7d — Compact the route banner (Step C top area) */
+#routeBanner{
+padding: 10px 14px !important;     /* was .box padding:16px */
+margin-bottom: 6px !important;     /* override inline 12px */
+}
+
+#routeBanner #routeHint{
+margin-top: 4px !important;        /* override inline 6px */
+}
+/* C-UI4B-7d — More breathing room above CTA buttons in label cards */
+#home .label-card .btn{
+margin-top: 18px !important;
+}
+
+/* C-UI4B-7d — Label cards: slightly more spacing + pull up */
+#home .grid.cards{
+gap: 26px;          /* was 16px */
+margin-top: 8px;    /* pulls cards closer to title/subtitle */
+}
+
+/* D-UI7 — Step D: center + align Upgrade CTA */
+.dLabelTop{
+margin: 0 0 8px;
+color: rgba(255,255,255,.72);
+font-weight: 600;
+letter-spacing: .02em;
+display: flex;
+align-items: center;
+gap: 8px;
+font-size: 14px;
+}
+
+.dLabelPill{
+display: inline-flex;
+align-items: center;
+padding: 4px 10px;
+border-radius: 999px;
+
+background: rgba(77,185,255,.12);   /* subtiel blauw, niet wit */
+border: 1px solid rgba(77,185,255,.35);
+color: #ffffff;                     /* altijd leesbaar */
+
+font-weight: 600;
+letter-spacing: .2px;
+
+box-shadow:
+  inset 0 0 0 1px rgba(255,255,255,.06),
+  0 0 12px rgba(77,185,255,.18);
+}
+
+
+#bundleUpgradeAction{
+margin-top: 14px;
+}
+
+#bundleUpgradeAction .upgradeRow{
+justify-content: center; /* center button horizontally */
+}
+
+#bundleUpgradeAction .upgradeCta{
+margin: 8px auto 0;
+display: inline-flex;
+}
+
+/* Step D — action area: text on its own line, buttons below (aligned) */
+#dActionsRow{
+display: flex;
+flex-wrap: wrap;
+gap: 12px;
+align-items: center;
+}
+
+/* Force the “No payment yet” text to take full width (so buttons go below) */
+#dActionsRow > .muted{
+flex: 0 0 100%;
+max-width: 100%;
+margin: 0 0 10px;
+}
+
+/* Buttons sit together on the next line */
+#dActionsRow .btn{
+margin: 0;
+border: 1px solid rgba(77,185,255,.45);
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.10),
+  0 0 18px rgba(77,185,255,.10);
+transition:
+  transform .18s ease,
+  box-shadow .18s ease,
+  border-color .18s ease,
+  filter .18s ease;
+}
+
+#dActionsRow .btn:hover{
+transform: translateY(-1px);
+border-color: rgba(77,185,255,.72);
+box-shadow:
+  0 0 0 1px rgba(77,185,255,.18),
+  0 0 24px rgba(77,185,255,.16),
+  0 14px 40px rgba(0,0,0,.28);
+}
+
+#dActionsRow .btn:active{
+transform: translateY(0px);
+filter: brightness(.98);
+}
+
+/* Secondary button: keep its style but still consistent border/glow */
+#dActionsRow .btn.secondary{
+border: 1px solid rgba(255,255,255,.12);
+box-shadow:
+  0 0 0 1px rgba(255,255,255,.06),
+  0 0 16px rgba(77,185,255,.08);
+}
+
+/* Step E — make "Change video" + "Go back" more subtle */
+.btn.subtle{
+background: rgba(255,255,255,.04) !important;
+border: 1px solid rgba(255,255,255,.10) !important;
+color: rgba(255,255,255,.82) !important;
+box-shadow: none !important;
+}
+
+.btn.subtle:hover{
+background: rgba(255,255,255,.06) !important;
+border-color: rgba(77,185,255,.22) !important;
+color: rgba(255,255,255,.90) !important;
+}
+
+#dActionsRow .btn.secondary:hover{
+border-color: rgba(255,255,255,.18);
+box-shadow:
+  0 0 0 1px rgba(255,255,255,.10),
+  0 0 20px rgba(77,185,255,.12),
+  0 14px 40px rgba(0,0,0,.28);
+}
+
+
+
+/* STEP F — Enterprise layout polish */
+.fSummaryGrid{
+display:grid;
+grid-template-columns: 170px 1fr;
+column-gap: 16px;
+row-gap: 10px;
+margin-top: 14px;
+}
+.fSummaryGrid .fKey{
+color: rgba(255,255,255,.62);
+font-size: 12.5px;
+}
+.fSummaryGrid .fVal{
+font-weight: 700;
+}
+.fPrice{
+font-size: 28px;
+font-weight: 900;
+letter-spacing: .2px;
+}
+.fDivider{
+height: 1px;
+background: rgba(255,255,255,.08);
+margin-top: 12px;
+}
+
+/* ===== STEP F — Compact premium confirmation (desktop-first) ===== */
+#pay .stepF-card{
+padding: 14px 18px 18px;
+}
+
+#pay .stepF-title{
+margin: 0 0 2px;
+font-size: 22px;
+font-weight: 700;
+}
+
+#pay .stepF-intro{
+margin: 0 0 12px;
+font-size: 14px;
+line-height: 1.45;
+color: rgba(255,255,255,.75);
+}
+
+/* Verification summary card — compact */
+#pay .stepF-summaryCard{
+margin-top: 10px;
+padding: 12px 14px;
+border-radius: 14px;
+border: 1px solid rgba(77,185,255,.12);
+box-shadow: 0 0 0 1px rgba(77,185,255,.08), 0 0 16px rgba(77,185,255,.04);
+background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+transition: box-shadow .35s ease, border-color .35s ease, transform .35s ease;
+}
+
+#pay .stepF-summaryCard:hover{
+border-color: rgba(77,185,255,.45);
+box-shadow: 0 0 0 1px rgba(77,185,255,.25), 0 0 28px rgba(77,185,255,.22);
+transform: translateY(-1px);
+}
+
+#pay .stepF-summaryHead{
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+flex-wrap: wrap;
+}
+
+#pay .stepF-summaryTitle{
+font-weight: 800;
+font-size: 14px;
+color: rgba(255,255,255,.94);
+}
+
+#pay .stepF-summaryLock{
+font-size: 11px;
+letter-spacing: .02em;
+color: rgba(255,255,255,.55);
+}
+
+#pay .stepF-summaryCard .fSummaryGrid{
+margin-top: 10px;
+row-gap: 6px;
+column-gap: 12px;
+}
+
+#pay .stepF-summaryCard .fSummaryGrid .fKey{
+font-size: 12px;
+color: rgba(255,255,255,.6);
+}
+
+#pay .stepF-summaryCard .fSummaryGrid .fVal{
+font-size: 13px;
+font-weight: 600;
+}
+
+/* Price card — compact checkout snapshot */
+#pay .stepF-priceCard{
+margin-top: 10px;
+padding: 12px 14px 10px;
+border-radius: 14px;
+border: 1px solid rgba(255,255,255,.08);
+background: rgba(255,255,255,.02);
+}
+
+#pay .stepF-priceLabel{
+font-weight: 700;
+font-size: 11px;
+letter-spacing: .06em;
+text-transform: uppercase;
+color: rgba(255,255,255,.6);
+}
+
+#pay .stepF-priceRow{
+display: flex;
+align-items: baseline;
+justify-content: space-between;
+gap: 12px;
+margin-top: 6px;
+flex-wrap: wrap;
+}
+
+#pay .stepF-priceCard .fPrice{
+font-size: 24px;
+font-weight: 900;
+letter-spacing: .02em;
+color: rgba(255,255,255,.96);
+}
+
+#pay .stepF-priceNote{
+font-size: 12px;
+color: rgba(255,255,255,.62);
+}
+
+#pay .stepF-creditHint.creditCostHint{
+margin-top: 4px;
+font-size: 12px;
+color: rgba(77,185,255,.88);
+}
+
+#pay .stepF-divider.fDivider{
+margin-top: 8px;
+}
+
+/* Disclaimer + acknowledgement — compact trust block */
+#pay .stepF-ackCard{
+margin-top: 10px;
+padding: 8px 14px 8px;
+border-radius: 14px;
+border: 1px solid rgba(255,255,255,.06);
+background: rgba(255,255,255,.02);
+}
+
+#pay .stepF-disclaimer{
+font-size: 12px;
+line-height: 1.45;
+color: rgba(255,255,255,.65);
+}
+
+#pay .stepF-ackCard .stepF-divider.fDivider{
+margin-top: 5px;
+}
+
+#pay .stepF-ackLabel{
+display: block;
+cursor: pointer;
+margin-top: 5px;
+}
+
+#pay .stepF-ackRow{
+display: flex;
+gap: 10px;
+align-items: flex-start;
+}
+
+#pay .stepF-ackCheck{
+margin-top: 3px;
+flex-shrink: 0;
+}
+
+#pay .stepF-ackText{
+font-size: 13px;
+line-height: 1.5;
+color: rgba(255,255,255,.82);
+min-width: 0;
+}
+
+#pay .stepF-ackText .link{
+color: rgba(77,185,255,.9);
+text-decoration: none;
+}
+
+#pay .stepF-ackText .link:hover{
+text-decoration: underline;
+}
+
+/* CTA row — tight to acknowledgement */
+#pay .stepF-ctaRow{
+margin-top: 4px;
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+justify-content: flex-end;
+}
+
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Step G — Optional certification block: visually separated */
+.optionalSeparator{
+margin-top: 18px;
+font-size: 11px;
+letter-spacing: .12em;
+text-transform: uppercase;
+color: rgba(255,255,255,.55);
+}
+.optionalCard{
+border: 1px dashed rgba(77,185,255,.45);
+background: rgba(255,255,255,.012);
+}
+.linkLike{
+background: transparent;
+border: none;
+padding: 0;
+margin: 0;
+color: rgba(77,185,255,.95);
+font-weight: 650;
+cursor: pointer;
+text-decoration: none;
+}
+.linkLike:hover{ text-decoration: underline; }
+
+
+/* ===== Step G v2 Enhancements ===== */
+.heroCard{border:1px solid rgba(77,185,255,.45);box-shadow:0 0 0 1px rgba(77,185,255,.15),0 20px 60px rgba(0,0,0,.35);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));}
+.scopeLine{color:rgba(77,185,255,.95);font-weight:700;}
+.subtle{color:rgba(255,255,255,.65);}
+.progressWrap{margin-top:14px;}
+.progressBar{height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;}
+.progressFill{height:100%;width:0%;background:linear-gradient(90deg,#4DB9FF,#7ED3FF);transition:width .6s ease;}
+.eta{margin-top:6px;font-size:12px;color:rgba(255,255,255,.6);}
+.reassurance{margin-top:16px;padding:12px 14px;border-top:1px dashed rgba(255,255,255,.18);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:12px;color:rgba(255,255,255,.7);}
+.footerActions{margin-top:18px;display:flex;gap:10px;justify-content:flex-end;}
+.btn.tertiary{background:transparent;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.85);}
+.btn.link{background:transparent;border:none;color:rgba(255,255,255,.7);}
+.invoiceBox{margin-top:14px;border:1px dashed rgba(255,255,255,.22);padding:12px;border-radius:12px;}
+
+/* Step G — Processing (progress) — compact premium */
+#progress .progressBox.stepG-card{
+padding: 14px 18px 18px;
+min-height: 0;
+display: block;
+}
+
+#progress .stepG-title{
+margin: 0 0 2px;
+font-size: 22px;
+font-weight: 700;
+}
+
+#progress .stepG-intro{
+margin: 0 0 12px;
+font-size: 14px;
+line-height: 1.45;
+color: rgba(255,255,255,.72);
+}
+
+/* PART 1 — Hero progress card: richer surface, subtle sheen, stronger border */
+#progress .stepG-progressCard.progressWrap{
+margin-top: 10px;
+padding: 12px 14px;
+border-radius: 14px;
+border: 1px solid rgba(77,185,255,.2);
+background: linear-gradient(180deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,.02) 40%, rgba(255,255,255,.015) 100%);
+box-shadow:
+  inset 0 1px 0 rgba(255,255,255,.06),
+  0 0 0 1px rgba(77,185,255,.1),
+  0 0 20px rgba(77,185,255,.05),
+  0 6px 20px rgba(0,0,0,.18);
+}
+
+#progress .stepG-progressHead{
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+flex-wrap: wrap;
+}
+
+/* PART 2 — Status hierarchy: stage primary, pct secondary, ETA tertiary */
+#progress .stepG-stage{
+font-size: 14px;
+font-weight: 700;
+color: rgba(255,255,255,.95);
+letter-spacing: .01em;
+}
+
+#progress .stepG-meta{
+display: flex;
+align-items: center;
+gap: 6px;
+font-size: 13px;
+}
+
+#progress .stepG-pct{
+font-weight: 700;
+font-size: 13px;
+color: rgba(255,255,255,.88);
+}
+
+#progress .stepG-metaDot{
+opacity: .45;
+color: rgba(255,255,255,.5);
+}
+
+#progress .stepG-etaLabel{
+font-size: 11px;
+color: rgba(255,255,255,.5);
+}
+
+#progress .stepG-eta{
+font-weight: 600;
+font-size: 12px;
+color: rgba(255,255,255,.7);
+}
+
+/* Refined progress bar */
+#progress .progressBar.stepG-bar{
+margin-top: 10px;
+height: 10px;
+border-radius: 999px;
+background: rgba(255,255,255,.08);
+overflow: hidden;
+box-shadow: inset 0 1px 2px rgba(0,0,0,.15);
+}
+
+#progress .progressFill{
+height: 100%;
+border-radius: 999px;
+background: linear-gradient(180deg, rgba(255,255,255,.12) 0%, transparent 35%, transparent 100%), linear-gradient(90deg, rgba(77,185,255,.92), rgba(34,197,94,.82));
+box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 10px rgba(77,185,255,.12), 0 0 0 1px rgba(0,0,0,.06) inset;
+transition: width .4s ease;
+}
+
+#progress .stepG-progressSub{
+margin-top: 8px;
+font-size: 12px;
+line-height: 1.45;
+color: rgba(255,255,255,.6);
+}
+
+/* PART 5 — Scope-lock micro-indicator */
+#progress .stepG-scopeLock{
+margin-top: 8px;
+padding-top: 6px;
+padding-left: 10px;
+border-top: 1px solid rgba(255,255,255,.06);
+font-size: 11px;
+line-height: 1.4;
+color: rgba(255,255,255,.48);
+position: relative;
+}
+
+#progress .stepG-scopeLock::before{
+content: '';
+position: absolute;
+left: 0;
+top: 50%;
+transform: translateY(-50%);
+width: 6px;
+height: 6px;
+border-radius: 50%;
+background: rgba(86,211,143,.9);
+box-shadow: 0 0 4px rgba(86,211,143,.45);
+}
+
+/* PART 3 — Trust/reassurance card: accent, title hierarchy, bullets */
+#progress .stepG-waitCard.waitInfo{
+margin-top: 10px;
+padding: 10px 14px 10px 12px;
+border-radius: 14px;
+border: 1px solid rgba(255,255,255,.08);
+border-left: 2px solid rgba(77,185,255,.25);
+background: linear-gradient(90deg, rgba(77,185,255,.03) 0%, rgba(255,255,255,.02) 20%, rgba(255,255,255,.02) 100%);
+box-shadow: 0 0 0 1px rgba(255,255,255,.03);
+}
+
+#progress .stepG-waitTitle{
+font-weight: 700;
+font-size: 13px;
+margin-bottom: 6px;
+color: rgba(255,255,255,.9);
+letter-spacing: .01em;
+}
+
+#progress .stepG-waitList{
+margin: 0;
+padding-left: 20px;
+line-height: 1.5;
+font-size: 12px;
+color: rgba(255,255,255,.75);
+}
+
+#progress .stepG-waitList li{
+margin: 5px 0;
+position: relative;
+}
+
+#progress .stepG-waitList li::marker{
+color: rgba(77,185,255,.48);
+}
+
+/* PART 4 — Tip as footer-note: quieter, connected */
+#progress .stepG-tip{
+margin: 8px 0 0;
+padding-top: 6px;
+font-size: 11px;
+line-height: 1.5;
+color: rgba(255,255,255,.48);
+}
+
+/* Legacy fallbacks for progress (unchanged IDs) */
+.progressBox{min-height: calc(100vh - 140px); display:flex; flex-direction:column; justify-content:flex-start;}
+.progressWrap{border:1px solid rgba(255,255,255,.10); border-radius:16px; padding:14px 14px 12px; background:rgba(255,255,255,.03);}
+.progressTop{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+.progressMeta{display:flex; align-items:center; gap:8px; font-size:13px;}
+.progressMeta .dot{opacity:.5}
+.progressBar{height:12px; border-radius:999px; background:rgba(255,255,255,.08); overflow:hidden; margin-top:10px;}
+.progressFill{height:100%; border-radius:999px; background:linear-gradient(90deg, rgba(77,185,255,.95), rgba(34,197,94,.85)); box-shadow: 0 0 0 1px rgba(255,255,255,.06) inset;}
+.waitInfo{border:1px dashed rgba(77,185,255,.35); border-radius:16px; padding:12px 14px; background:rgba(77,185,255,.05);}
+.waitTitle{font-weight:650; margin-bottom:8px; letter-spacing:.02em;}
+.waitList{margin:0; padding-left:18px; color: rgba(229,231,235,.92); line-height:1.7;}
+.waitList li{margin:4px 0;}
+/* Keep footer at bottom */
+main{padding-bottom:72px;}
+#siteFooter{position:fixed; left:0; right:0; bottom:0; height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 18px; border-top:1px solid rgba(255,255,255,.08); background:rgba(0,0,0,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index:9999;}
+/* Step G — Results emphasis */
+.heroCard{border:1px solid rgba(77,185,255,.35); box-shadow: 0 18px 60px rgba(0,0,0,.35);}
+.scopeLine{border-radius:12px; padding:10px 12px; background:rgba(77,185,255,.06); border:1px solid rgba(77,185,255,.18); color:rgba(229,231,235,.92);}
+.optionalSeparator{margin-top:14px; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:rgba(148,163,184,.8);}
+.optionalCard{border:1px dashed rgba(148,163,184,.35); background:rgba(255,255,255,.02);}
+.gActions{display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:14px;}
+#result .gActions{margin-bottom:32px;}
+.btn.small{padding:10px 12px; font-size:13px;}
+
+/* ===== Step H — Result layout (two-card desktop) ===== */
+#result .gResultStage .title.gResultTitle{
+margin: 0 0 2px 0;
+font-size: 1.15rem;
+font-weight: 650;
+letter-spacing: .02em;
+}
+
+#result .gResultLayout{
+display: grid;
+grid-template-columns: 1.35fr 1fr;
+gap: 22px;
+align-items: stretch;
+margin-top: 8px;
+}
+
+#result .gResultLayout > .gCertCard{
+margin-top: 0;
+}
+
+/* Certification footer: full-width strip below the two cards (desktop) */
+#result .gCertFooter{
+margin-top: 16px;
+}
+
+#result .gCertFooter:has(#gPublishCertWrap.hidden){
+display: none;
+}
+
+@media (min-width: 901px){
+#result .gCertFooter{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  align-items: stretch;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(77,185,255,.18);
+  background: linear-gradient(180deg, rgba(255,255,255,.03) 0%, rgba(255,255,255,.015) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+}
+#result .gCertFooter #gPublishCertWrap{
+  display: contents;
+}
+#result .gCertFooter .gCertCodeSection{
+  margin-bottom: 0;
+  padding-right: 24px;
+}
+#result .gCertFooter .gCertActionSection{
+  padding-top: 0;
+  padding-left: 24px;
+  border-top: none;
+  border-left: 1px solid rgba(77,185,255,.18);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px 20px;
+  align-items: start;
+}
+#result .gCertFooter .gCertConfirmLabel{
+  grid-column: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+#result .gCertFooter .gCertActionRow{
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  margin-top: 0;
+}
+#result .gCertFooter .gCertError{
+  grid-column: 1 / -1;
+}
+#result .gCertFooter .gCertSuccessActions{
+  grid-column: 1 / -1;
+}
+#result .gCertFooter #gCertPublishBtn{
+  padding: 12px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid rgba(77,185,255,.25);
+  box-shadow: 0 0 0 1px rgba(77,185,255,.08), 0 2px 8px rgba(0,0,0,.15);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+#result .gCertFooter #gCertPublishBtn:hover:not(:disabled){
+  border-color: rgba(77,185,255,.4);
+  box-shadow: 0 0 0 1px rgba(77,185,255,.15), 0 0 24px rgba(77,185,255,.1), 0 2px 8px rgba(0,0,0,.15);
+}
+}
+
+@media (max-width: 900px){
+#result .gResultLayout{
+  grid-template-columns: 1fr;
+}
+#result .gResultLayout > .gCertCard{
+  margin-top: 12px;
+}
+#result .gCertFooter{
+  margin-top: 14px;
+}
+}
+
+/* ===== Step H — Outcome Report (result section) ===== */
+#result #gResultHeader.gOutcomeReportCard{
+margin-top: 0;
+padding: 18px 20px;
+border-radius: 16px;
+border: 1px solid rgba(77,185,255,.32);
+background: linear-gradient(180deg, rgba(255,255,255,.045) 0%, rgba(255,255,255,.02) 50%, rgba(255,255,255,.015) 100%);
+box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 0 0 1px rgba(77,185,255,.14), 0 10px 36px rgba(0,0,0,.22), 0 0 72px rgba(77,185,255,.08), 0 0 120px rgba(100,200,180,.04);
+}
+
+#result .gOutcomeReport{
+display: flex;
+flex-direction: column;
+gap: 0;
+}
+
+/* Outcome summary: title, intro, headline, reason */
+#result .gOutcomeSummary{
+min-width: 0;
+position: relative;
+padding-left: 12px;
+border-left: 3px solid rgba(77,185,255,.18);
+}
+
+#result .gReportSectionLabel{
+font-size: 11px;
+font-weight: 600;
+letter-spacing: .08em;
+text-transform: uppercase;
+color: rgba(255,255,255,.48);
+margin-bottom: 6px;
+}
+
+#result .gReportSectionLabel.gOutcomeHeading{
+font-size: 14px;
+font-weight: 650;
+letter-spacing: .025em;
+text-transform: none;
+color: rgba(255,255,255,.82);
+margin-bottom: 8px;
+}
+
+#result .gOutcomeIntro{
+font-size: 12px;
+line-height: 1.45;
+color: rgba(255,255,255,.55);
+margin: 0 0 6px 0;
+}
+
+#result .gReportScopeLabel{
+margin-bottom: 4px;
+}
+
+#result .gOutcomeScopeWrap .gReportScopeLabel{
+margin-top: 0;
+margin-bottom: 3px;
+font-size: 10px;
+letter-spacing: .07em;
+}
+
+#result #gResultHeader #gStatusBadge{
+display: none;
+}
+
+#result .gStatusRow{
+display: flex;
+align-items: center;
+gap: 8px;
+margin-top: 4px;
+}
+
+#result #gResultHeader #gStatusIcon{
+font-size: 14px;
+color: rgba(255,255,255,.5);
+}
+
+#result #gResultHeader #gStatusLine{
+font-size: 20px;
+font-weight: 700;
+color: rgba(255,255,255,.98);
+letter-spacing: .03em;
+line-height: 1.3;
+}
+
+#result #gResultHeader #gExplanation{
+margin-top: 8px;
+font-size: 14px;
+line-height: 1.52;
+color: rgba(255,255,255,.72);
+max-width: 100%;
+}
+
+#result #gResultHeader[data-status="verified"] #gExplanation{
+color: rgba(160,220,180,.92);
+}
+
+#result #gResultHeader[data-status="notes"] #gExplanation{
+color: rgba(230,200,140,.95);
+}
+
+#result #gResultHeader[data-status="not_verified"] #gExplanation{
+color: rgba(240,180,170,.92);
+}
+
+/* Score module: circle + facts */
+#result .gScoreModule{
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 24px;
+margin-top: 14px;
+padding-top: 14px;
+border-top: 1px solid rgba(255,255,255,.08);
+}
+
+#result .gScoreCircleWrap{
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 8px;
+}
+
+#result .gScoreCircle{
+width: 88px;
+height: 88px;
+border-radius: 50%;
+border: 2px solid rgba(77,185,255,.28);
+background: linear-gradient(180deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.03) 100%);
+box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(77,185,255,.08), 0 0 24px rgba(77,185,255,.06);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 0;
+}
+
+#result .gScoreCircle #gScore{
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 0;
+font-size: 20px;
+font-weight: 700;
+color: rgba(255,255,255,.96);
+letter-spacing: .02em;
+margin: 0;
+line-height: 1.2;
+text-align: center;
+}
+
+#result .gScoreCircle #gScore .gScoreValue{
+font-size: 26px;
+line-height: 1.15;
+}
+
+#result .gScoreCircle #gScore .gScoreMax{
+font-size: 12px;
+font-weight: 600;
+letter-spacing: .04em;
+color: rgba(255,255,255,.65);
+}
+
+#result #gResultHeader[data-status="verified"] .gScoreCircle #gScore .gScoreValue{
+color: rgba(160,220,180,.95);
+}
+
+#result #gResultHeader[data-status="notes"] .gScoreCircle #gScore .gScoreValue{
+color: rgba(230,200,140,.95);
+}
+
+#result #gResultHeader[data-status="not_verified"] .gScoreCircle #gScore .gScoreValue{
+color: rgba(240,180,170,.92);
+}
+
+#result .gScoreModuleLabel{
+font-size: 11px;
+font-weight: 600;
+letter-spacing: .06em;
+text-transform: uppercase;
+color: rgba(255,255,255,.55);
+}
+
+#result .gFactsPanel{
+flex: 1;
+min-width: 0;
+}
+
+#result .gScoreModule .gFactsMeta{
+display: grid;
+grid-template-columns: auto 1fr;
+grid-auto-rows: auto;
+gap: 10px 24px;
+align-items: baseline;
+}
+
+#result .gScoreModule .gFactsMeta .gFactsRow{
+display: contents;
+}
+
+#result .gScoreModule .gFactsMeta .gFactsLabel{
+font-size: 11px;
+font-weight: 500;
+letter-spacing: .03em;
+color: rgba(255,255,255,.48);
+justify-self: start;
+}
+
+#result .gScoreModule .gFactsMeta .gFactsVal{
+font-size: 13px;
+font-weight: 500;
+line-height: 1.4;
+color: rgba(255,255,255,.88);
+text-align: right;
+justify-self: end;
+min-width: 0;
+}
+
+#result .gScoreModule .gFactsMeta .gFactsValStatus::after{
+content: '\00a0\2713';
+color: rgba(168,228,188,.95);
+font-size: .92em;
+font-weight: 600;
+}
+
+#result .gScoreModule .gFactsMeta .gFactsValNext::after{
+content: '\00a0\2192';
+color: rgba(77,185,255,.78);
+font-size: .96em;
+}
+
+#result #gResultHeader #gGuidanceLine{
+margin-top: 6px;
+padding-top: 0;
+border-top: none;
+font-size: 12px;
+line-height: 1.5;
+color: rgba(255,255,255,.5);
+}
+
+#result #gScopeLine.gScopeStrip{
+margin-top: 2px;
+padding: 8px 12px;
+border-top: 1px solid rgba(255,255,255,.12);
+font-size: 12px;
+font-weight: 600;
+letter-spacing: .03em;
+color: rgba(255,255,255,.82);
+line-height: 1.4;
+background: rgba(255,255,255,.02);
+border-radius: 6px;
+display: flex;
+align-items: center;
+min-height: 2.25em;
+}
+
+#result .gOutcomeScopeWrap{
+margin-top: 12px;
+padding-top: 10px;
+border-top: 1px solid rgba(255,255,255,.1);
+}
+
+#result .gOutcomeScopeWrap #gScopeLine.gScopeStrip{
+margin-top: 2px;
+}
+
+/* ===== Step H — Certification & public verification card ===== */
+#result .gCertCard{
+margin-top: 12px;
+padding: 14px 16px;
+border-radius: 16px;
+border: 1px solid rgba(77,185,255,.24);
+background: linear-gradient(180deg, rgba(255,255,255,.035) 0%, rgba(255,255,255,.015) 100%);
+box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+#result .gCertCardHead{
+margin-bottom: 10px;
+}
+
+#result .gCertCardTitle{
+font-size: 15px;
+font-weight: 650;
+color: rgba(255,255,255,.94);
+margin: 0 0 2px 0;
+letter-spacing: .02em;
+}
+
+#result .gCertCardSupport{
+font-size: 12px;
+line-height: 1.5;
+color: rgba(255,255,255,.62);
+margin: 0;
+}
+
+#result .gCertWhatNext{
+padding-top: 10px;
+border-top: 1px solid rgba(255,255,255,.08);
+}
+
+#result .gCertSectionLabel{
+font-size: 11px;
+font-weight: 600;
+letter-spacing: .06em;
+text-transform: uppercase;
+color: rgba(255,255,255,.5);
+margin-bottom: 5px;
+}
+
+#result .gCertWhatNextBody{
+font-size: 12px;
+line-height: 1.5;
+color: rgba(255,255,255,.72);
+}
+
+#result .gCertWhatNextIntro{
+margin: 0 0 6px 0;
+font-size: 12px;
+line-height: 1.4;
+color: rgba(255,255,255,.78);
+}
+
+#result .gCertDeliverablesList{
+list-style: none;
+margin: 0;
+padding: 0;
+}
+
+#result .gCertDeliverablesList li{
+position: relative;
+padding-left: 14px;
+margin-bottom: 4px;
+font-size: 12px;
+line-height: 1.4;
+color: rgba(255,255,255,.72);
+}
+
+#result .gCertDeliverablesList li::before{
+content: '';
+position: absolute;
+left: 0;
+top: 6px;
+width: 4px;
+height: 4px;
+border-radius: 50%;
+background: rgba(77,185,255,.5);
+}
+
+#result .gCertWhatNextBody #gImportantText{
+display: block;
+margin-top: 8px;
+}
+
+#result .gCertPublishBlock{
+margin-top: 0;
+padding-top: 0;
+}
+
+#result .gCertCodeSection{
+margin-bottom: 10px;
+}
+
+#result .gCertCodeBlock{
+padding: 8px 12px;
+border-radius: 10px;
+border: 1px solid rgba(77,185,255,.2);
+background: rgba(255,255,255,.04);
+font-size: 15px;
+font-weight: 600;
+letter-spacing: .12em;
+color: rgba(255,255,255,.95);
+font-variant-numeric: tabular-nums;
+}
+
+#result .gCertCodeBlock #gCertCodeDisplay{
+letter-spacing: .12em;
+}
+
+#result .gCertPendingNote{
+font-size: 12px;
+margin-top: 4px;
+}
+
+#result .gCertActionSection{
+padding-top: 10px;
+border-top: 1px solid rgba(255,255,255,.06);
+}
+
+#result .gCertConfirmLabel{
+display: flex;
+gap: 8px;
+align-items: flex-start;
+font-size: 13px;
+line-height: 1.45;
+color: rgba(255,255,255,.78);
+cursor: pointer;
+}
+
+#result .gCertFooter .gCertConfirmLabel span{
+flex: 1;
+min-width: 0;
+}
+
+#result .gCertConfirmLabel input{
+margin-top: 3px;
+flex-shrink: 0;
+}
+
+#result .gCertActionRow{
+margin-top: 8px;
+}
+
+#result .gCertError{
+margin-top: 6px;
+font-size: 12px;
+color: #ffb4b4;
+}
+
+#result .gCertSuccessActions{
+margin-top: 8px;
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+}
+
+@media (max-width: 640px){
+#result .gScoreModule{
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 18px;
+}
+#result .gScoreCircleWrap{
+  align-items: center;
+}
+#result .gFactsPanel{
+  margin-top: 4px;
+}
+}
+

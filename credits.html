@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VACTification — Credits wallet</title>
+  <link rel="stylesheet" href="./css/app.css" />
+  <style>
+    body { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; }
+    .topBar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .topBar h1 { margin: 0; font-size: 20px; font-weight: 800; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; background: rgba(245,158,11,.2); color: #ffd48a; border: 1px solid rgba(245,158,11,.35); }
+    .card { border: 1px solid rgba(255,255,255,.10); border-radius: 14px; padding: 16px; margin-bottom: 16px; background: rgba(255,255,255,.03); }
+    .card h2 { margin: 0 0 10px; font-size: 14px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .bigCredits { font-size: 36px; font-weight: 900; margin: 8px 0 4px; }
+    .valueLine { font-size: 13px; color: var(--muted); }
+    .packGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .packCard { border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 12px; }
+    .packCard .credits { font-weight: 800; font-size: 16px; }
+    .packCard .meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .packCard .price { font-weight: 800; margin-top: 8px; }
+    .packCard .buyBtn { margin-top: 10px; width: 100%; }
+    .ledgerList { list-style: none; margin: 0; padding: 0; }
+    .ledgerList li { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .ledgerList li:last-child { border-bottom: 0; }
+    .ledgerDelta { font-weight: 700; }
+    .ledgerDelta.add { color: var(--ok); }
+    .ledgerDelta.spend { color: var(--warn); }
+    .btnRow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .modalOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 16px; }
+    .modalCard { width: min(420px, 92vw); border-radius: 16px; border: 1px solid rgba(255,255,255,.10); background: linear-gradient(180deg, rgba(15,23,42,.96), rgba(2,6,23,.92)); padding: 20px; }
+    .hidden { display: none !important; }
+    .modalOverlay .hidden { display: none !important; }
+    .modalOverlay > .modalCard { display: block; }
+    .signInRequiredModal .modalActions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+    .profileCard { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+    .profileLeft { display:flex; align-items:center; gap:12px; min-width:0; }
+    .avatarCircle { width:44px; height:44px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-weight:900; letter-spacing:.02em; background: rgba(77,185,255,.14); border: 1px solid rgba(77,185,255,.25); color: #cfefff; flex: 0 0 auto; }
+    .profileText { min-width:0; }
+    .profileName { font-weight:900; margin:0; line-height:1.1; }
+    .profileEmail { font-size:12px; color: var(--muted); margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width: 420px; }
+    .profileMeta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .roleBadge { padding: 4px 10px; border-radius: 999px; font-size: 11px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: rgba(255,255,255,.85); }
+    .planChip { padding: 4px 10px; border-radius: 999px; font-size: 11px; border: 1px solid rgba(77,185,255,.22); background: rgba(77,185,255,.10); color: #cfefff; }
+    .planChip.hidden { display:none !important; }
+    /* Premium polish (Step 3) */
+    .card.premiumCard{
+      background: rgba(255,255,255,.035);
+      border: 1px solid rgba(255,255,255,.11);
+      box-shadow: 0 14px 34px rgba(0,0,0,.26);
+      position: relative;
+      overflow: hidden;
+    }
+    .card.accentTop::before{
+      content:"";
+      position:absolute; left:0; right:0; top:0;
+      height:2px;
+      background: linear-gradient(90deg, rgba(77,185,255,0), rgba(77,185,255,.95), rgba(77,185,255,0));
+      opacity:.85;
+    }
+    .card.accentGlow::after{
+      content:"";
+      position:absolute;
+      right:-120px; top:-140px;
+      width:300px; height:300px;
+      background: radial-gradient(circle, rgba(77,185,255,.16), rgba(77,185,255,0) 60%);
+      pointer-events:none;
+    }
+    .bigCredits{
+      letter-spacing: -0.02em;
+      line-height: 1.0;
+    }
+    .valueLine{
+      margin-top: 6px;
+    }
+    .profileCard{
+      padding-top: 14px;
+      padding-bottom: 14px;
+    }
+    .roleBadge, .planChip{
+      backdrop-filter: blur(6px);
+    }
+    .packCard{
+      background: rgba(255,255,255,.02);
+    }
+    .ledgerList li{
+      padding: 10px 0;
+    }
+    /* Executive fintech polish */
+    :root{
+      --cardRadius: 18px;
+      --cardBorder: rgba(255,255,255,.12);
+      --cardBg: rgba(255,255,255,.03);
+      --accent: #4DB9FF;
+    }
+    .card, .card.premiumCard{ border-radius: var(--cardRadius); }
+    .btnRow{ gap: 10px; }
+    .btn.secondary{
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+    .btn.secondary:hover{
+      border-color: rgba(77,185,255,.25);
+      background: rgba(255,255,255,.05);
+    }
+    .btn:focus{
+      outline: none;
+    }
+    .btn:focus-visible{
+      box-shadow: 0 0 0 3px rgba(77,185,255,.18);
+    }
+    .walletHeader{
+      margin-top: 10px;
+      display:flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .walletHeaderDivider{
+      height:1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.14), rgba(255,255,255,0));
+      opacity:.9;
+    }
+    .profileCard{
+      padding: 16px 16px;
+    }
+    .avatarCircle{
+      box-shadow: 0 10px 22px rgba(77,185,255,.06);
+    }
+    .profileName{
+      font-size: 14px;
+      letter-spacing: .01em;
+    }
+    .profileEmail{
+      font-size: 12px;
+      opacity: .9;
+    }
+    .balanceHeroLabel{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      opacity: .85;
+    }
+    .balancePlanInline{
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(77,185,255,.30);
+      background: rgba(77,185,255,.06);
+      font-size: 11px;
+      letter-spacing: .02em;
+      text-transform: none;
+      color: var(--accent);
+      font-weight: 800;
+      box-shadow: 0 10px 22px rgba(77,185,255,.08);
+    }
+    .balancePlanInline.hidden{ display: none !important; }
+    .bigCredits{
+      font-size: 44px; /* keep bold but more "hero" */
+    }
+    .balanceMetaRow{
+      margin-top: 10px;
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .kpiPill{
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      font-size: 11px;
+      color: rgba(255,255,255,.82);
+    }
+    .kpiPill strong{
+      color: rgba(255,255,255,.92);
+      font-weight: 900;
+    }
+    .emptyState{
+      padding: 14px 0 4px 0;
+      color: rgba(255,255,255,.72);
+      font-size: 13px;
+    }
+    .emptyStateTitle{
+      font-weight: 900;
+      color: rgba(255,255,255,.88);
+      margin-bottom: 4px;
+    }
+    .emptyStateHint{
+      color: rgba(255,255,255,.65);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="signInRequiredModal" class="modalOverlay hidden">
+    <div class="modalCard signInRequiredModal">
+      <div class="title">Sign in required</div>
+      <p class="muted" style="line-height:1.55; margin:0;">Credits wallet is available for signed-in accounts. Sign in to view your balance and buy credits.</p>
+      <div class="modalActions">
+        <button type="button" class="btn secondary" onclick="window.location.href='./pricingB2C.html'">View pricing</button>
+        <button type="button" class="btn secondary" onclick="closeSignInModal()">Close</button>
+        <button type="button" class="btn" onclick="window.location.href='./platform.html'">Sign in</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="signedOutShell" class="hidden" style="margin-bottom:20px;">
+    <div class="topBar">
+      <h1>Credits wallet</h1>
+      <span class="badge">Demo</span>
+    </div>
+    <p class="muted" style="margin:8px 0 0; font-size:13px;">Sign in to view your balance and buy credits.</p>
+  </div>
+
+  <div id="signedInView" class="hidden">
+    <div class="topBar">
+      <h1>Credits wallet</h1>
+      <span class="badge">Demo</span>
+    </div>
+    <div class="walletHeader" id="walletHeader">
+      <div class="btnRow" style="margin-top:0; margin-bottom:8px;">
+        <a id="backToDashboardLink" href="./b2b.html" class="btn secondary" style="display:none;">Back to dashboard</a>
+        <a href="./platform.html" class="btn secondary">Back to platform</a>
+        <a id="viewPricingLink" href="./pricingB2C.html" class="btn ghost">View pricing</a>
+      </div>
+      <div class="card profileCard premiumCard" id="walletProfileCard" style="margin-top:10px;">
+        <div class="profileLeft">
+          <div class="avatarCircle" id="profileAvatar">—</div>
+          <div class="profileText">
+            <div class="profileName" id="profileName">—</div>
+            <div class="profileEmail" id="profileEmail">—</div>
+          </div>
+        </div>
+        <div class="profileMeta">
+          <span class="roleBadge" id="profileRoleBadge">—</span>
+          <span class="planChip hidden" id="profilePlanChip">—</span>
+        </div>
+      </div>
+      <div class="walletHeaderDivider"></div>
+    </div>
+
+    <div class="card premiumCard accentTop accentGlow" id="balanceCard">
+      <div class="balanceHeroLabel">
+        <span>Current balance</span>
+        <span id="balancePlanInline" class="balancePlanInline hidden">—</span>
+      </div>
+      <div class="bigCredits" id="creditsBalance">—</div>
+      <div class="valueLine" id="creditsValue">—</div>
+      <div class="balanceMetaRow">
+        <div class="kpiPill">Wallet type: <strong id="walletTypePill">—</strong></div>
+        <div class="kpiPill">Role: <strong id="walletRolePill">—</strong></div>
+        <div class="kpiPill">Available this month: <strong id="walletAvailPill">—</strong></div>
+        <div class="kpiPill">Valid until: <strong id="walletValidUntilPill">—</strong></div>
+      </div>
+    </div>
+
+    <section id="b2cCreditPacks" class="card premiumCard">
+      <h2>Buy credits</h2>
+      <div class="packGrid" id="buyPackGrid"></div>
+    </section>
+
+    <section id="enterpriseCreditBlock" class="card premiumCard hidden">
+      <h2>Enterprise credit management</h2>
+      <p class="muted" style="margin:0 0 14px; line-height:1.5; font-size:13px;">Credits are managed via your plan. For additional volume, request an enterprise top-up or upgrade your plan.</p>
+      <div class="btnRow" style="margin-top:12px;">
+        <a id="managePlanBtn" href="./pricingB2B.html" class="btn">Manage plan / top up</a>
+        <a href="mailto:sales@vactification.com" class="btn ghost">Contact support</a>
+      </div>
+    </section>
+
+    <div class="card premiumCard">
+      <h2>Recent activity</h2>
+      <div class="emptyState" id="recentEmptyState">
+        <div class="emptyStateTitle">No recent activity</div>
+        <div class="emptyStateHint">Activity will appear here after purchases, plan changes, or API usage.</div>
+      </div>
+      <ul class="ledgerList" id="ledgerList"></ul>
+    </div>
+  </div>
+
+  <div id="checkoutModal" class="modalOverlay hidden">
+    <div class="modalCard">
+      <div class="title" style="margin-bottom:8px;">Secure payment (Demo)</div>
+      <p class="muted" style="font-size:13px;">No real charge. Simulated checkout.</p>
+
+      <div id="checkoutScreen1">
+        <div class="card" style="margin-top:12px;">
+          <div style="display:flex; justify-content:space-between;"><span class="muted">Amount</span><strong id="checkoutAmount">—</strong></div>
+        </div>
+        <div style="margin-top:12px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="radio" name="payMethod" value="ideal" checked> iDEAL</label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px;"><input type="radio" name="payMethod" value="card"> Credit / debit card</label>
+        </div>
+        <div style="margin-top:14px; display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn secondary" onclick="closeCheckout()">Cancel</button>
+          <button type="button" class="btn" onclick="checkoutContinue()">Continue</button>
+        </div>
+      </div>
+
+      <div id="checkoutScreen2" class="hidden">
+        <div class="card" style="margin-top:12px;">
+          <div style="font-weight:800;">Processing…</div>
+          <p class="muted" style="margin:8px 0 0;">Confirming payment (demo).</p>
+        </div>
+      </div>
+
+      <div id="checkoutScreen3" class="hidden">
+        <div class="card" style="margin-top:12px;">
+          <div style="font-weight:900; margin-bottom:6px;">Payment successful</div>
+          <p class="muted" style="font-size:13px;"><span id="successAmount">—</span> · <span id="successMethod">—</span> · Ref <span id="successRef">—</span></p>
+        </div>
+        <div style="margin-top:14px;"><button type="button" class="btn" id="checkoutCloseBtn">Close</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/core/auth.js"></script>
+  <script>
+    (function(){
+      var checkoutModal = document.getElementById('checkoutModal');
+      var screen1 = document.getElementById('checkoutScreen1');
+      var screen2 = document.getElementById('checkoutScreen2');
+      var screen3 = document.getElementById('checkoutScreen3');
+      var pendingPack = null;
+      var lastBuyButton = null;
+
+      function titleCasePlan(s){
+        if(!s) return '';
+        s = String(s).toLowerCase();
+        if(s === 'scale') return 'Scale';
+        if(s === 'core') return 'Core';
+        if(s === 'institutional') return 'Institutional';
+        return s.charAt(0).toUpperCase() + s.slice(1);
+      }
+      function deriveName(user){
+        if(user && user.name) return user.name;
+        var email = (user && user.email) ? String(user.email) : '';
+        var prefix = email.split('@')[0] || '';
+        if(!prefix) return '—';
+        var name = prefix.replace(/[._-]+/g, ' ').trim();
+        if(!name) return '—';
+        return name.split(/\s+/).map(function(w){ return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }).join(' ');
+      }
+      function initialsFrom(nameOrEmail){
+        var s = (nameOrEmail || '').trim();
+        if(!s) return '?';
+        var parts = s.split(/\s+/).filter(Boolean);
+        if(parts.length >= 2) return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+        return s.charAt(0).toUpperCase();
+      }
+
+      function closeSignInModal(){
+        var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+        if(!user){
+          window.location.href = './pricingB2C.html';
+          return;
+        }
+        var el = document.getElementById('signInRequiredModal');
+        if(el) el.classList.add('hidden');
+      }
+      window.closeSignInModal = closeSignInModal;
+
+      function showView(){
+        var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+        var role = (user && user.role) ? String(user.role).toLowerCase() : 'guest';
+        var inView = document.getElementById('signedInView');
+        var shell = document.getElementById('signedOutShell');
+        var signInModal = document.getElementById('signInRequiredModal');
+        if(!user){
+          if(inView) inView.classList.add('hidden');
+          if(shell) shell.classList.remove('hidden');
+          if(signInModal) signInModal.classList.remove('hidden');
+          return;
+        }
+        if(signInModal) signInModal.classList.add('hidden');
+        if(shell) shell.classList.add('hidden');
+        if(inView) inView.classList.remove('hidden');
+
+        var b2c = document.getElementById('b2cCreditPacks');
+        var ent = document.getElementById('enterpriseCreditBlock');
+        var viewPricingLink = document.getElementById('viewPricingLink');
+        var managePlanBtn = document.getElementById('managePlanBtn');
+        var isEnterprise = (role === 'enterprise' || role === 'api_enterprise');
+
+        if(isEnterprise){
+          if(b2c) b2c.classList.add('hidden');
+          if(ent) ent.classList.remove('hidden');
+          if(viewPricingLink) viewPricingLink.style.display = 'none';
+          if(managePlanBtn) managePlanBtn.href = (role === 'api_enterprise') ? './pricingAPI.html' : './pricingB2B.html';
+        } else {
+          if(b2c) b2c.classList.remove('hidden');
+          if(ent) ent.classList.add('hidden');
+          if(viewPricingLink){ viewPricingLink.style.display = ''; viewPricingLink.href = './pricingB2C.html'; }
+        }
+        var backDash = document.getElementById('backToDashboardLink');
+        if(backDash){
+          if(role === 'enterprise'){
+            backDash.href = './b2b.html';
+            backDash.style.display = '';
+          } else if(role === 'api_enterprise'){
+            backDash.href = './api.html';
+            backDash.style.display = '';
+          } else {
+            backDash.style.display = 'none';
+          }
+        }
+        var avatarEl = document.getElementById('profileAvatar');
+        var nameEl = document.getElementById('profileName');
+        var emailEl = document.getElementById('profileEmail');
+        var roleEl = document.getElementById('profileRoleBadge');
+        var planEl = document.getElementById('profilePlanChip');
+        if(nameEl) nameEl.textContent = deriveName(user);
+        if(emailEl) emailEl.textContent = user.email || '—';
+        if(avatarEl) avatarEl.textContent = initialsFrom(nameEl ? nameEl.textContent : (user.email || '—'));
+        if(roleEl){
+          if(role === 'enterprise') roleEl.textContent = 'Enterprise';
+          else if(role === 'api_enterprise') roleEl.textContent = 'API Enterprise';
+          else roleEl.textContent = 'Consumer';
+        }
+        if(planEl){
+          if(role === 'api_enterprise' && user.api_plan){
+            planEl.textContent = titleCasePlan(user.api_plan) + ' plan';
+            planEl.classList.remove('hidden');
+          } else {
+            planEl.classList.add('hidden');
+          }
+        }
+        var typePill = document.getElementById('walletTypePill');
+        var rolePill = document.getElementById('walletRolePill');
+        if(typePill){
+          if(role === 'api_enterprise') typePill.textContent = 'API';
+          else if(role === 'enterprise') typePill.textContent = 'Enterprise';
+          else typePill.textContent = 'Consumer';
+        }
+        if(rolePill){
+          if(role === 'enterprise') rolePill.textContent = 'Enterprise';
+          else if(role === 'api_enterprise') rolePill.textContent = 'API Enterprise';
+          else rolePill.textContent = 'Consumer';
+        }
+        var planInline = document.getElementById('balancePlanInline');
+        if(planInline){
+          if(role === 'api_enterprise' && user.api_plan){
+            planInline.textContent = 'Active plan: ' + titleCasePlan(user.api_plan);
+            planInline.classList.remove('hidden');
+          } else if(role === 'enterprise' && user.b2b_plan){
+            var raw = String(user.b2b_plan || '').trim();
+            var displayPlan = raw;
+            if(/^\d+$/.test(raw)) displayPlan = 'VACTification ' + raw + ' Plan';
+            planInline.textContent = 'Active plan: ' + displayPlan;
+            planInline.classList.remove('hidden');
+          } else {
+            planInline.classList.add('hidden');
+          }
+        }
+        var availPill = document.getElementById('walletAvailPill');
+        var validPill = document.getElementById('walletValidUntilPill');
+        var monthly = 0, used = 0, available = 0, validUntil = '—';
+        if(role === 'api_enterprise'){
+          monthly = Number(user.api_credits_monthly) || 0;
+          used = Number(user.api_credits_used_month) || 0;
+          available = Math.max(0, monthly - used);
+          if(user.api_plan_renew_at) validUntil = new Date(user.api_plan_renew_at).toLocaleDateString();
+          else if(user.api_plan_updated_at){ var d = new Date(user.api_plan_updated_at); d.setDate(d.getDate() + 30); validUntil = d.toLocaleDateString(); }
+        } else if(role === 'enterprise'){
+          monthly = Number(user.b2b_credits_monthly) || 0;
+          used = Number(user.b2b_credits_used_month) || 0;
+          if(monthly > 0){
+            available = Math.max(0, monthly - used);
+            if(user.b2b_plan_renew_at) validUntil = new Date(user.b2b_plan_renew_at).toLocaleDateString();
+            else if(user.b2b_plan_updated_at){ var d = new Date(user.b2b_plan_updated_at); d.setDate(d.getDate() + 30); validUntil = d.toLocaleDateString(); }
+          } else {
+            available = Number(user.credits) || 0;
+          }
+        } else {
+          available = Number(user.credits) || 0;
+          validUntil = 'No expiry (demo)';
+        }
+        if(availPill) availPill.textContent = monthly > 0 ? (available + ' / ' + monthly) : String(available);
+        if(validPill) validPill.textContent = validUntil;
+        render();
+      }
+
+      function render(){
+        var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+        if(!user) return;
+        var credits = window.VACAuth.getCredits ? window.VACAuth.getCredits() : (user.credits || 0);
+        var base = window.VACAuth && window.VACAuth.getCreditBaseValue ? window.VACAuth.getCreditBaseValue() : 1.99;
+        var balanceEl = document.getElementById('creditsBalance');
+        var valueEl = document.getElementById('creditsValue');
+        if(balanceEl) balanceEl.textContent = credits;
+        if(valueEl) valueEl.textContent = 'Value at base rate: €' + (credits * base).toFixed(2);
+
+        var packs = window.VACAuth && window.VACAuth.getCreditPacks ? window.VACAuth.getCreditPacks() : [];
+        var grid = document.getElementById('buyPackGrid');
+        if(grid){
+          grid.innerHTML = '';
+          packs.forEach(function(p){
+            var value = (p.credits * base);
+            var save = value - p.price;
+            var pct = value > 0 ? ((save / value) * 100).toFixed(0) : 0;
+            var effective = (p.price / p.credits).toFixed(2);
+            var div = document.createElement('div');
+            div.className = 'packCard';
+            div.innerHTML = '<div class="credits">' + p.credits + ' credits</div>' +
+              '<div class="meta">Save ' + pct + '% · €' + effective + '/credit</div>' +
+              '<div class="price">€' + p.price.toFixed(2) + '</div>' +
+              '<button type="button" class="btn buyBtn" data-credits="' + p.credits + '" data-price="' + p.price + '">Buy</button>';
+            var buyBtn = div.querySelector('.buyBtn');
+            buyBtn.onclick = function(){ lastBuyButton = buyBtn; openCheckout(p); };
+            grid.appendChild(div);
+          });
+        }
+
+        var ledger = window.VACAuth && window.VACAuth.getLedger ? window.VACAuth.getLedger() : [];
+        var list = document.getElementById('ledgerList');
+        if(list){
+          list.innerHTML = '';
+          ledger.slice(0, 8).forEach(function(entry){
+            var d = entry.ts ? new Date(entry.ts) : null;
+            var dateStr = d ? d.toLocaleString() : '—';
+            var delta = entry.credits_delta != null ? entry.credits_delta : 0;
+            var note = entry.note || '—';
+            var eurStr = entry.eur != null ? ' €' + Number(entry.eur).toFixed(2) : '';
+            var cls = delta >= 0 ? 'add' : 'spend';
+            var sign = delta >= 0 ? '+' : '';
+            list.innerHTML += '<li><span>' + dateStr + ' · ' + note + eurStr + '</span><span class="ledgerDelta ' + cls + '">' + sign + delta + '</span></li>';
+          });
+        }
+        var emptyState = document.getElementById('recentEmptyState');
+        if(emptyState) emptyState.style.display = (list && list.children.length > 0) ? 'none' : '';
+      }
+
+      function openCheckout(pack){
+        pendingPack = pack;
+        document.getElementById('checkoutAmount').textContent = '€' + pack.price.toFixed(2) + ' · ' + pack.credits + ' credits';
+        screen1.classList.remove('hidden');
+        screen2.classList.add('hidden');
+        screen3.classList.add('hidden');
+        checkoutModal.classList.remove('hidden');
+      }
+
+      window.closeCheckout = function(){
+        checkoutModal.classList.add('hidden');
+        pendingPack = null;
+        if(lastBuyButton && lastBuyButton.focus) lastBuyButton.focus();
+      };
+
+      function checkoutContinue(){
+        var method = (document.querySelector('input[name="payMethod"]:checked') || {}).value || 'ideal';
+        screen1.classList.add('hidden');
+        screen2.classList.remove('hidden');
+        var ref = 'DEMO-' + Date.now();
+        setTimeout(function(){
+          screen2.classList.add('hidden');
+          screen3.classList.remove('hidden');
+          document.getElementById('successAmount').textContent = '€' + pendingPack.price.toFixed(2);
+          document.getElementById('successMethod').textContent = method === 'ideal' ? 'iDEAL' : 'Card';
+          document.getElementById('successRef').textContent = ref;
+          if(window.VACAuth && window.VACAuth.addCredits){
+            window.VACAuth.addCredits(pendingPack.credits, { eur: pendingPack.price, note: 'Credit pack purchase', ref: ref });
+          }
+          pendingPack = null;
+          render();
+        }, 1500);
+      }
+
+      window.checkoutContinue = checkoutContinue;
+      window.refreshCreditsUI = render;
+
+      var closeBtn = document.getElementById('checkoutCloseBtn');
+      if(closeBtn) closeBtn.onclick = function(){ closeCheckout(); };
+
+      if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showView);
+      else showView();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VACTification — Certification</title>
+
+  <!-- Same stylesheet as index/verify -->
+  <link rel="stylesheet" href="./css/app.css">
+
+  <style>
+.qrWrap { display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+.qrFrame { position:relative; width:206px; height:206px; padding:10px; border-radius:18px; background:#fff; border:none; box-shadow: 0 10px 26px rgba(0,0,0,.35); box-sizing:border-box; overflow:hidden; }
+.qrFrame::after { content:""; position:absolute; inset:0; background:radial-gradient(circle at 20% 15%, rgba(77,185,255,0.10) 0%, rgba(77,185,255,0.00) 45%), linear-gradient(135deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.00) 55%); opacity:0.08; pointer-events:none; z-index:0; }
+#qrImg { width:100%; height:100%; display:block; object-fit:contain; border-radius:12px; position:relative; z-index:1; image-rendering:pixelated; image-rendering:crisp-edges; }
+.qrLogo { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:112px; height:112px; padding:0; border-radius:22px; background:transparent; outline:none; box-shadow:none; display:flex; align-items:center; justify-content:center; box-sizing:border-box; z-index:2; }
+.qrLogo::before { content:""; position:absolute; width:96px; height:96px; border-radius:20px; background:#ffffff; left:50%; top:50%; transform:translate(-50%,-50%); box-shadow: 0 8px 22px rgba(0,0,0,0.22); z-index:1; }
+.qrLogo img { width:112px; height:112px; object-fit:contain; position:relative; z-index:3; transform:scale(1.25); filter:drop-shadow(0 0 10px rgba(77,185,255,0.25)) drop-shadow(0 0 2px rgba(77,185,255,0.18)); }
+.qrMeta { min-width: 240px; }
+.qrMeta .muted { word-break: break-all; }
+#checksList li { padding-left:20px; position:relative; }
+#checksList li::before { content:"✓"; position:absolute; left:0; color:var(--ok); font-weight:700; }
+.box { min-width:0; }
+.videoCard { margin-top: 12px; }
+.videoCard .muted { font-weight: 700; margin-bottom: 6px; }
+.thumbBox { margin-top: 10px; min-height: 120px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; text-align: center; padding: 16px; }
+.thumbBox img { max-width: 100%; max-height: 200px; object-fit: contain; border-radius: 8px; }
+.dashGrid { display: flex; flex-direction: column; gap: 16px; min-width: 0; margin-top: 12px; }
+.dashRow1 { display: grid; grid-template-columns: 1fr; gap: 16px; min-width: 0; align-items: stretch; }
+.dashRow2 { display: grid; grid-template-columns: 1fr; gap: 16px; min-width: 0; align-items: stretch; }
+.leftStack { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.leftStack .card:last-child { flex: 1 1 auto; min-height: 0; }
+.technicalDetails { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); color: var(--muted); }
+.dashFullWidth { min-width: 0; display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+@media (min-width: 980px) {
+  .certPage main { max-width: 1200px; margin-left: auto; margin-right: auto; }
+  .dashRow1 { grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+  .dashRow2 { grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+}
+  </style>
+
+  <!-- Supabase (same as verify.html pattern) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body class="certPage">
+  <header>
+    <div class="logo">
+      <img src="images/vactification-logo2.jpg" alt="VACTification" class="logoMark">
+      <span>VACTification</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid" style="margin-top:18px;">
+      <div class="box">
+        <h1 class="title" style="margin:0 0 6px;">Certification</h1>
+        <p class="muted" style="margin:0 0 14px;">
+          This page shows a publicly verifiable certification status.
+        </p>
+
+        <!-- Video verified (personal context) -->
+        <div class="card videoCard" id="videoCard">
+          <div class="muted" style="font-weight:700; margin-bottom:6px;">Video verified</div>
+          <div id="videoFileName" class="muted" style="font-size:14px; margin-bottom:4px;">—</div>
+          <div id="videoInfoLine" class="muted" style="font-size:12px; margin-bottom:0;">—</div>
+          <div class="thumbBox" id="thumbBox">
+            <span id="thumbPlaceholder">Preview not stored in Pre-PoC</span>
+            <img id="videoThumb" alt="" style="display:none;">
+          </div>
+        </div>
+
+        <div class="dashGrid">
+          <div class="dashRow1">
+            <!-- Verified+ Summary -->
+            <div class="card" id="verifiedPlusSummaryCard" style="margin-top:0; display:none;">
+              <div class="muted" style="font-weight:700; margin-bottom:6px;">Verified+ Summary</div>
+              <div id="trustScoreDisplay" style="font-size:42px; font-weight:800; line-height:1.2; margin-bottom:8px;">—</div>
+              <div id="verifiedPlusConclusion" class="muted" style="line-height:1.5; margin-bottom:8px;">—</div>
+              <div id="checkedAtDisplay" class="muted" style="font-size:13px;">—</div>
+            </div>
+
+            <!-- Verification code -->
+            <div class="card" id="codeCard" style="margin-top:0;">
+              <div class="muted" style="font-weight:700; margin-bottom:6px;">Verification code</div>
+              <div id="codeBox" class="code">—</div>
+              <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                <span id="statusBadge" class="badge">STATUS: —</span>
+                <span id="scopeBadge" class="badge">SCOPE: —</span>
+              </div>
+              <div class="muted" id="statusText" style="margin-top:10px; line-height:1.6;">—</div>
+            </div>
+          </div>
+
+          <div class="dashRow2">
+            <div class="leftStack">
+              <!-- Findings -->
+              <div class="card" id="findingsCard" style="margin-top:0; display:none;">
+                <div class="muted" style="font-weight:700; margin-bottom:6px;">Findings</div>
+                <ul id="findingsList" style="margin:0; padding-left:20px; line-height:1.6;"></ul>
+              </div>
+
+              <!-- Checks performed (Verified+) -->
+              <div class="card" id="checksCard" style="margin-top:0; display:none;">
+                <div class="muted" style="font-weight:700; margin-bottom:8px;">Checks performed (Verified+)</div>
+                <ul id="checksList" style="margin:0; padding-left:20px; line-height:1.8; list-style:none; padding-left:0;"></ul>
+                <div id="attentionPointsWrap" style="margin-top:12px; display:none;">
+                  <div class="muted" style="font-weight:700; margin-bottom:6px;">Attention points</div>
+                  <ul id="attentionPointsList" style="margin:0; padding-left:20px; line-height:1.6;"></ul>
+                </div>
+              </div>
+
+              <!-- Technical details (run metadata, not issues) -->
+              <div id="technicalDetailsWrap" class="technicalDetails" style="display:none;">
+                <div class="muted" style="font-weight:600; margin-bottom:4px; font-size:12px;">Technical details</div>
+                <ul id="technicalDetailsList" style="margin:0; padding-left:18px; line-height:1.5; font-size:12px;"></ul>
+              </div>
+            </div>
+
+            <!-- QR verification -->
+            <div class="card" id="qrCard" style="margin-top:0;">
+              <div class="muted" style="font-weight:700; margin-bottom:6px;">QR verification</div>
+              <div class="qrWrap">
+                <div class="qrFrame" id="qrFrame">
+                  <img id="qrImg" alt="Verification QR" />
+                  <div class="qrLogo" id="qrLogo">
+                    <img id="qrLogoImg" src="images/vactification-qr-mark.png" alt="VACTification verification mark">
+                  </div>
+                </div>
+                <div class="qrMeta">
+                  <div id="verifyLinkText" class="muted" style="margin-top:0; font-size:12px; word-break:break-all;">—</div>
+                  <button class="btn ghost" id="openVerifyBtn" type="button" style="margin-top:10px;">Open public verify page</button>
+                  <div id="qrLocalHint" class="muted" style="margin-top:6px; font-size:12px;"></div>
+                  <div id="qrErrorText" class="muted" style="margin-top:8px; font-size:12px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashFullWidth">
+          <!-- How to use your certification -->
+          <div class="card" style="margin-top:0;">
+            <div class="muted" style="font-weight:700; margin-bottom:6px;">How to use your certification</div>
+            <ol style="margin:0; padding-left:20px; line-height:1.7;">
+              <li>Share your verification code with viewers (e.g. in the video description or pinned comment).</li>
+              <li>Use the QR code on thumbnails, end cards, or printed materials so people can scan to verify.</li>
+              <li><strong>QR tips:</strong> Keep a quiet zone (no text or graphics) around the QR; use at least 2×2 cm when printed; ensure good contrast (dark on light or light on dark).</li>
+              <li>Alternatively, paste the verify link in your description or pinned comment so users can open it without scanning.</li>
+            </ol>
+          </div>
+
+          <!-- Downloads -->
+          <div class="card" id="downloadsCard" style="margin-top:0;">
+            <div class="muted" style="font-weight:700; margin-bottom:6px;">Downloads</div>
+            <p class="muted" id="downloadsHint" style="margin:0 0 10px; font-size:13px;">Will be available in your package email soon.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn secondary" id="downloadInvoiceBtn" type="button" disabled>Download invoice (PDF)</button>
+              <button class="btn secondary" id="downloadReportBtn" type="button" disabled>Download verification report (PDF)</button>
+            </div>
+          </div>
+
+          <!-- Package delivery (mock) -->
+          <div class="card" style="margin-top:0;">
+            <div class="muted" style="font-weight:700; margin-bottom:6px;">Your Verified+ package</div>
+            <p class="muted" style="margin:0 0 12px; line-height:1.6;">You will receive an email with: verification code, QR, invoice, usage guide, and report.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn secondary" type="button" disabled>Email package</button>
+              <button class="btn secondary" type="button" disabled>Download guide (PDF)</button>
+              <button class="btn secondary" type="button" disabled>Download all (ZIP)</button>
+            </div>
+            <p class="muted" style="margin:10px 0 0; font-size:12px;">Coming soon in Pre-PoC.</p>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:14px;">
+          <a class="btn secondary" href="./index.html">Verify another video</a>
+          <button class="btn ghost" id="copyBtn" type="button" disabled>Copy code</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter">
+    <span>Independent technical video verification</span>
+    <span>© VACTification</span>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = "https://vzhmfhtedjkyqhjcxslu.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_r-bHWSAOOv0r-Zbd2dJjpw_2iQgB8Fo";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const params = new URLSearchParams(location.search);
+    const codeParam = params.get('code') || params.get('id') || '';
+
+    const codeBox = document.getElementById('codeBox');
+    const statusBadge = document.getElementById('statusBadge');
+    const scopeBadge = document.getElementById('scopeBadge');
+    const statusText = document.getElementById('statusText');
+    const copyBtn = document.getElementById('copyBtn');
+    const qrImg = document.getElementById('qrImg');
+    const qrFrame = document.getElementById('qrFrame');
+    const qrLogo = document.getElementById('qrLogo');
+    const qrLogoImg = document.getElementById('qrLogoImg');
+    const qrErrorText = document.getElementById('qrErrorText');
+    const verifyLinkText = document.getElementById('verifyLinkText');
+    const openVerifyBtn = document.getElementById('openVerifyBtn');
+    const qrCard = document.getElementById('qrCard');
+    const verifiedPlusSummaryCard = document.getElementById('verifiedPlusSummaryCard');
+    const findingsCard = document.getElementById('findingsCard');
+    const findingsList = document.getElementById('findingsList');
+    const checksCard = document.getElementById('checksCard');
+    const checksList = document.getElementById('checksList');
+    const attentionPointsWrap = document.getElementById('attentionPointsWrap');
+    const attentionPointsList = document.getElementById('attentionPointsList');
+    const trustScoreDisplay = document.getElementById('trustScoreDisplay');
+    const verifiedPlusConclusion = document.getElementById('verifiedPlusConclusion');
+    const checkedAtDisplay = document.getElementById('checkedAtDisplay');
+
+    const VERIFIED_PLUS_CHECK_NAMES = [
+      'Video file has not been altered after recording',
+      'Timestamps and metadata are consistent',
+      'No signs of cut or splice in critical segments',
+      'Audio matches video and is continuous',
+      'Source and capture chain is plausible',
+      'No conflicting format or encoding clues',
+      'Thumbnail and preview match the content',
+      'Duration and key moments align with claim',
+      'No hidden or duplicate tracks',
+      'Integrity score meets Verified+ threshold',
+      'Public verification record is published',
+      'Code and QR link to correct verification page'
+    ];
+
+    function parseReasonPublic(val) {
+      if (val == null || val === '') return [];
+      const s = typeof val === 'string' ? val.trim() : String(val);
+      if (!s) return [];
+      if ((s.startsWith('[') || s.startsWith('{'))) {
+        try {
+          const parsed = JSON.parse(s);
+          if (Array.isArray(parsed)) {
+            return parsed.filter(x => x != null).map(x => typeof x === 'string' ? x.trim() : String(x)).filter(Boolean);
+          }
+          if (parsed && typeof parsed === 'object') {
+            return Object.values(parsed).filter(x => x != null).map(x => typeof x === 'string' ? x.trim() : String(x)).filter(Boolean);
+          }
+        } catch (e) { /* fall through to split */ }
+      }
+      return s.split(/\n|;/).map(x => x.trim()).filter(Boolean);
+    }
+
+    function parseFindingsJson(val) {
+      if (val == null) return [];
+      let obj = val;
+      if (typeof val === 'string') {
+        const t = val.trim();
+        if (!t || (!t.startsWith('[') && !t.startsWith('{'))) return [];
+        try { obj = JSON.parse(t); } catch (e) { return []; }
+      }
+      if (Array.isArray(obj)) {
+        return obj.filter(x => x != null).map(x => typeof x === 'string' ? x.trim() : String(x)).filter(Boolean);
+      }
+      if (obj && typeof obj === 'object') {
+        const out = [];
+        for (const k of ['items', 'findings', 'issues']) {
+          if (Array.isArray(obj[k])) {
+            obj[k].filter(x => x != null).map(x => typeof x === 'string' ? x.trim() : String(x)).filter(Boolean).forEach(s => out.push(s));
+          }
+        }
+        Object.values(obj).filter(x => x != null && typeof x === 'string').map(x => x.trim()).filter(Boolean).forEach(s => out.push(s));
+        return out.length ? [...new Set(out)] : [];
+      }
+      return [];
+    }
+
+    function getFindings(data) {
+      if (!data) return [];
+      const fromJson = parseFindingsJson(data.findings_json);
+      if (fromJson.length) return fromJson;
+      return parseReasonPublic(data.reason_public);
+    }
+
+    function isIsoTimestamp(str) {
+      if (typeof str !== 'string' || !str.trim()) return false;
+      return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(str.trim());
+    }
+
+    function isLikelyRunMeta(str) {
+      if (typeof str !== 'string' || !str.trim()) return false;
+      const s = str.trim().toLowerCase();
+      return isIsoTimestamp(str) || s.includes('prepoc') || s.includes('v0.') || s.includes('v1.') || s.includes('integrity-');
+    }
+
+    let cachedVerifyBase = null;
+    async function resolveVerifyPath() {
+      if (cachedVerifyBase) return cachedVerifyBase;
+      const candidates = ['./verify.html', './Verify%20page/verify.html', './Verify page/verify.html'];
+      for (const c of candidates) {
+        const url = new URL(c, window.location.href).toString();
+        try {
+          const r = await fetch(url, { method: 'HEAD' });
+          if (r.ok) { cachedVerifyBase = url; return url; }
+        } catch (e) { /* try next */ }
+      }
+      cachedVerifyBase = new URL(candidates[0], window.location.href).toString();
+      return cachedVerifyBase;
+    }
+
+    function setLoading() {
+      if (codeBox) codeBox.textContent = 'Loading…';
+      if (statusBadge) statusBadge.textContent = 'STATUS: —';
+      if (scopeBadge) scopeBadge.textContent = 'SCOPE: —';
+      if (statusText) statusText.textContent = 'Loading verification…';
+      if (copyBtn) copyBtn.disabled = true;
+      if (qrImg) { qrImg.src = ''; qrImg.style.display = 'block'; }
+      if (qrFrame) qrFrame.style.display = '';
+      if (qrLogo) qrLogo.style.display = '';
+      if (qrErrorText) qrErrorText.textContent = '';
+      if (verifyLinkText) verifyLinkText.textContent = '—';
+      if (openVerifyBtn) openVerifyBtn.onclick = null;
+      if (qrCard) qrCard.style.display = '';
+      if (verifiedPlusSummaryCard) verifiedPlusSummaryCard.style.display = 'none';
+      if (findingsCard) findingsCard.style.display = 'none';
+      if (checksCard) checksCard.style.display = 'none';
+      const tdWrapLoad = document.getElementById('technicalDetailsWrap');
+      if (tdWrapLoad) tdWrapLoad.style.display = 'none';
+      const pl = document.getElementById('thumbPlaceholder');
+      const vt = document.getElementById('videoThumb');
+      const vf = document.getElementById('videoFileName');
+      const vi = document.getElementById('videoInfoLine');
+      if (vf) vf.textContent = '—';
+      if (vi) vi.textContent = '—';
+      if (pl) pl.style.display = '';
+      if (vt) { vt.style.display = 'none'; vt.removeAttribute('src'); }
+      const reportBtn = document.getElementById('downloadReportBtn');
+      if (reportBtn) { reportBtn.disabled = true; reportBtn.onclick = null; }
+    }
+
+    function setNotFound() {
+      if (codeBox) codeBox.textContent = codeParam || '—';
+      if (statusBadge) statusBadge.textContent = 'STATUS: —';
+      if (scopeBadge) scopeBadge.textContent = 'SCOPE: —';
+      if (statusText) statusText.textContent = 'Not found. No public verification record for this code.';
+      if (copyBtn) copyBtn.disabled = true;
+      if (qrFrame) qrFrame.style.display = 'none';
+      if (qrLogo) qrLogo.style.display = 'none';
+      if (qrErrorText) qrErrorText.textContent = '';
+      if (verifyLinkText) verifyLinkText.textContent = '—';
+      if (qrCard) qrCard.style.display = 'none';
+      if (verifiedPlusSummaryCard) verifiedPlusSummaryCard.style.display = 'none';
+      if (findingsCard) findingsCard.style.display = 'none';
+      if (checksCard) checksCard.style.display = 'none';
+      const tdWrapNotFound = document.getElementById('technicalDetailsWrap');
+      if (tdWrapNotFound) tdWrapNotFound.style.display = 'none';
+      const pl = document.getElementById('thumbPlaceholder');
+      const vt = document.getElementById('videoThumb');
+      const vf = document.getElementById('videoFileName');
+      const vi = document.getElementById('videoInfoLine');
+      if (vf) vf.textContent = '—';
+      if (vi) vi.textContent = '—';
+      if (pl) pl.style.display = '';
+      if (vt) { vt.style.display = 'none'; vt.removeAttribute('src'); }
+      const reportBtn = document.getElementById('downloadReportBtn');
+      if (reportBtn) { reportBtn.disabled = true; reportBtn.onclick = null; }
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: '2-digit' });
+      } catch (e) {
+        return String(iso);
+      }
+    }
+
+    async function loadVerification(code) {
+      setLoading();
+
+      const { data, error } = await sb
+        .from('owner_verifications')
+        .select('public_code, trust_score, label_type, checked_at, public_status, reason_public, findings_json, file_name, file_size, file_hash, report_url')
+        .eq('public_code', code)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Certification lookup error:', error);
+        setNotFound();
+        return;
+      }
+
+      if (!data) {
+        setNotFound();
+        return;
+      }
+
+      const publicCode = data.public_code ?? codeParam;
+      const score = Number(data.trust_score);
+      const checkedAt = data.checked_at;
+      const findings = getFindings(data);
+      const issueFindings = findings.filter(f => !isLikelyRunMeta(f));
+      const metaFindings = findings.filter(f => isLikelyRunMeta(f));
+
+      const videoFileName = document.getElementById('videoFileName');
+      const videoInfoLine = document.getElementById('videoInfoLine');
+      const thumbPlaceholder = document.getElementById('thumbPlaceholder');
+      const videoThumb = document.getElementById('videoThumb');
+      if (videoFileName) videoFileName.textContent = (data.file_name != null && data.file_name !== '') ? String(data.file_name) : '—';
+      if (videoInfoLine) {
+        const infoParts = [];
+        if (data.file_size != null && data.file_size !== '') infoParts.push('Size: ' + String(data.file_size));
+        if (data.file_hash != null && data.file_hash !== '') infoParts.push('Hash: ' + String(data.file_hash).slice(0, 24) + (String(data.file_hash).length > 24 ? '…' : ''));
+        videoInfoLine.textContent = infoParts.length ? infoParts.join(' · ') : '—';
+      }
+      if (thumbPlaceholder && videoThumb) {
+        const thumbUrl = data.thumbnail_url != null && data.thumbnail_url !== '' ? String(data.thumbnail_url) : '';
+        if (thumbUrl) {
+          videoThumb.src = thumbUrl;
+          videoThumb.alt = data.file_name ? String(data.file_name) : 'Video preview';
+          videoThumb.style.display = 'block';
+          thumbPlaceholder.style.display = 'none';
+        } else {
+          videoThumb.style.display = 'none';
+          videoThumb.removeAttribute('src');
+          thumbPlaceholder.style.display = '';
+        }
+      }
+
+      if (codeBox) codeBox.textContent = publicCode;
+      if (scopeBadge) scopeBadge.textContent = 'SCOPE: ' + (data.label_type || '—');
+      if (statusBadge) statusBadge.textContent = 'STATUS: ' + (data.public_status || '—');
+
+      let textParts = [];
+      if (data.trust_score != null) textParts.push('Trust score: ' + data.trust_score);
+      if (checkedAt) textParts.push('Checked at: ' + formatDate(checkedAt));
+      if (data.reason_public) textParts.push(data.reason_public);
+      if (statusText) statusText.textContent = textParts.length ? textParts.join('\n') : 'Public verification record found.';
+
+      if (verifiedPlusSummaryCard) verifiedPlusSummaryCard.style.display = '';
+      if (trustScoreDisplay) trustScoreDisplay.textContent = (Number.isNaN(score) ? '—' : Math.max(0, Math.min(100, score))) + ' / 100';
+      if (verifiedPlusConclusion) verifiedPlusConclusion.textContent = issueFindings.length > 0 ? 'Some issues were found. Review the findings and attention points below.' : 'Verified. No issues found in the Verified+ checks.';
+      if (checkedAtDisplay) checkedAtDisplay.textContent = checkedAt ? 'Checked on ' + formatDate(checkedAt) : '—';
+
+      if (findingsCard) findingsCard.style.display = '';
+      if (findingsList) {
+        findingsList.innerHTML = '';
+        if (issueFindings.length) issueFindings.forEach(f => { const li = document.createElement('li'); li.textContent = f; findingsList.appendChild(li); });
+        else { const li = document.createElement('li'); li.textContent = 'No issues found in the Verified+ checks.'; li.style.listStyle = 'none'; li.style.paddingLeft = '0'; findingsList.appendChild(li); }
+      }
+
+      if (checksCard) checksCard.style.display = '';
+      if (checksList) {
+        checksList.innerHTML = '';
+        VERIFIED_PLUS_CHECK_NAMES.forEach(name => { const li = document.createElement('li'); li.textContent = name; checksList.appendChild(li); });
+      }
+      if (attentionPointsWrap && attentionPointsList) {
+        if (issueFindings.length > 0) {
+          attentionPointsWrap.style.display = '';
+          attentionPointsList.innerHTML = '';
+          issueFindings.forEach(f => { const li = document.createElement('li'); li.textContent = f; attentionPointsList.appendChild(li); });
+        } else {
+          attentionPointsWrap.style.display = 'none';
+        }
+      }
+
+      const technicalDetailsWrap = document.getElementById('technicalDetailsWrap');
+      const technicalDetailsList = document.getElementById('technicalDetailsList');
+      if (technicalDetailsWrap && technicalDetailsList) {
+        if (metaFindings.length > 0) {
+          technicalDetailsWrap.style.display = '';
+          technicalDetailsList.innerHTML = '';
+          metaFindings.forEach(f => { const li = document.createElement('li'); li.textContent = f; technicalDetailsList.appendChild(li); });
+        } else {
+          technicalDetailsWrap.style.display = 'none';
+        }
+      }
+
+      if (copyBtn) {
+        copyBtn.disabled = false;
+        copyBtn.onclick = async () => {
+          try { await navigator.clipboard.writeText(publicCode); } catch (e) {}
+        };
+      }
+
+      const verifyBase = await resolveVerifyPath();
+      const verifyUrlObj = new URL(verifyBase);
+      verifyUrlObj.searchParams.set('code', publicCode);
+      const verifyUrlStr = verifyUrlObj.toString();
+
+      if (verifyLinkText) verifyLinkText.textContent = verifyUrlStr;
+      if (openVerifyBtn) {
+        openVerifyBtn.onclick = () => window.open(verifyUrlStr, '_blank');
+      }
+      const qrLocalHint = document.getElementById('qrLocalHint');
+      if (qrLocalHint && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        qrLocalHint.textContent = 'Tip: this QR points to localhost. On mobile it works after deploying (Vercel) or using your PC LAN IP.';
+      }
+
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=800x800&margin=4&ecc=H&color=1B3555&bgcolor=FFFFFF&data=${encodeURIComponent(verifyUrlStr)}&_=${Date.now()}`;
+      if (qrErrorText) qrErrorText.textContent = '';
+      if (qrFrame) qrFrame.style.display = '';
+      if (qrLogo) qrLogo.style.display = '';
+      if (qrImg) {
+        qrImg.onerror = () => {
+          if (qrErrorText) qrErrorText.textContent = 'QR image failed to load. You can still use the public verify link above.';
+          if (qrFrame) qrFrame.style.display = 'none';
+          if (qrLogo) qrLogo.style.display = 'none';
+        };
+        qrImg.src = qrUrl;
+        qrImg.style.display = 'block';
+      }
+
+      const reportUrlRaw = data.report_url != null && data.report_url !== '' ? String(data.report_url).trim() : '';
+      let reportUrlValid = false;
+      try { if (reportUrlRaw) new URL(reportUrlRaw); reportUrlValid = !!reportUrlRaw; } catch (e) {}
+      const reportBtn = document.getElementById('downloadReportBtn');
+      if (reportBtn) {
+        reportBtn.disabled = !reportUrlValid;
+        if (reportUrlValid) reportBtn.onclick = () => window.open(reportUrlRaw, '_blank');
+        else reportBtn.onclick = null;
+      }
+    }
+
+    if (!codeParam) {
+      if (codeBox) codeBox.textContent = 'Missing code in URL';
+      if (statusBadge) statusBadge.textContent = 'STATUS: —';
+      if (scopeBadge) scopeBadge.textContent = 'SCOPE: —';
+      if (statusText) statusText.textContent = 'No code provided. Open this page as: certification.html?code=YOURCODE';
+      if (qrCard) qrCard.style.display = 'none';
+      if (verifiedPlusSummaryCard) verifiedPlusSummaryCard.style.display = 'none';
+      if (findingsCard) findingsCard.style.display = 'none';
+      if (checksCard) checksCard.style.display = 'none';
+      const tdWrapNoCode = document.getElementById('technicalDetailsWrap');
+      if (tdWrapNoCode) tdWrapNoCode.style.display = 'none';
+    } else {
+      loadVerification(codeParam);
+    }
+  </script>
+</body>
+</html>

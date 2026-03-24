@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VACTification — B2B Plans (Non-API)</title>
+  <link rel="stylesheet" href="./css/app.css" />
+  <style>
+    body { max-width: 960px; margin: 0 auto; padding: 10px 16px 16px; }
+    .pricingHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .pricingHeader h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .pricingHeader .subtitle { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.35; }
+    .btnRow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .section { margin-bottom: 14px; }
+    .section h2 { font-size: 15px; font-weight: 700; margin: 0 0 8px; color: var(--text); }
+    .section .muted { font-size: 12px; line-height: 1.5; margin-top: 4px; }
+    .planGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 900px) { .planGrid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .planGrid { grid-template-columns: 1fr; } }
+    .planCard { display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,.10); border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,.03); }
+    .planCard .planName { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .planCard .creditsMonth { font-size: 15px; font-weight: 700; color: var(--brand); margin-bottom: 2px; }
+    .planCard .priceMonth { font-size: 17px; font-weight: 650; margin: 6px 0 2px; letter-spacing: .02em; }
+    .planCard .effective { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .planCard .typicalUse { font-size: 11px; color: var(--muted); line-height: 1.35; min-height: 2.8em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .planCard .planCta { margin-top: auto; padding-top: 10px; }
+    .termsCard { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,.04); }
+    .termsCard h2 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: var(--text); }
+    .termsCard .termsIntro { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 8px; }
+    .termsCard ul { margin: 0; padding-left: 18px; line-height: 1.5; font-size: 12px; color: var(--muted); }
+    .termsCard ul strong { color: var(--text); }
+    .bottomRow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    @media (max-width: 640px) { .bottomRow { grid-template-columns: 1fr; } }
+    .customCard { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,.04); }
+    .customCard h2 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+    .customCard .customCopy { margin: 0 0 8px; font-size: 12px; }
+    .customCard ul { margin: 0; padding-left: 18px; line-height: 1.5; font-size: 12px; }
+    .customCard .apiNote { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); font-size: 11px; color: var(--muted); }
+    .customCard .planCta { margin-top: 10px; }
+    .pageFooter { border-top: 1px solid rgba(255,255,255,.08); margin-top: 10px; padding-top: 10px; padding-bottom: 6px; }
+    .pageFooter .footerRow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .pageFooter .footerBrand { display: flex; align-items: center; gap: 8px; }
+    .pageFooter .footerBrand .footerName { font-weight: 700; font-size: 14px; }
+    .pageFooter .footerBrand .footerEnv { font-size: 11px; color: var(--muted); margin-left: 2px; }
+    .pageFooter .footerLinks { font-size: 12px; color: var(--muted); }
+    .pageFooter .footerLinks a { color: var(--muted); text-decoration: none; margin-left: 10px; }
+    .pageFooter .footerLinks a:hover { color: var(--text); }
+    .pageFooter .footerCopy { font-size: 11px; color: var(--muted); margin-top: 8px; }
+    .currentPlanLine { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .currentPlanLine strong { color: var(--brand); }
+    .planCard.currentPlan { border-color: rgba(77,185,255,.35); box-shadow: 0 0 0 1px rgba(77,185,255,.2); }
+    .planCard .currentPlanBadge { font-size: 10px; font-weight: 700; color: var(--brand); margin-bottom: 4px; display: none; }
+    .planCard.currentPlan .currentPlanBadge { display: block; }
+    .planModalOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 20px; }
+    .planModalOverlay.hidden { display: none !important; }
+    .planModalCard { position: relative; max-width: 420px; width: 100%; border-radius: 14px; border: 1px solid rgba(255,255,255,.12); background: rgba(14,24,38,.96); box-shadow: 0 20px 50px rgba(0,0,0,.5); padding: 20px; }
+    .planModalCard .planModalClose { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border: none; background: rgba(255,255,255,.08); color: var(--text); border-radius: 8px; cursor: pointer; font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+    .planModalCard .planModalClose:hover { background: rgba(255,255,255,.12); }
+    .planModalCard .planModalTitle { font-size: 16px; font-weight: 700; margin: 0 0 10px; padding-right: 36px; }
+    .planModalCard .planModalMeta { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.4; }
+    .planModalCard .planModalWhat { font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    .planModalCard .planModalWhatList { margin: 0 0 18px; padding-left: 18px; font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .planModalCard .planModalError { font-size: 12px; color: rgba(248,180,100,.95); margin-bottom: 10px; display: none; }
+    .planModalCard .planModalError.show { display: block; }
+    .planModalCard .planModalActions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .planModalCard .planModalActions .btn { margin-right: 0; }
+    .toastPlan { font-size: 13px; padding: 10px 14px; border-radius: 10px; background: rgba(77,185,255,.12); border: 1px solid rgba(77,185,255,.25); margin-bottom: 10px; display: none; }
+    .toastPlan.show { display: block; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="gateNote" class="hidden card" style="max-width: 480px; margin: 24px auto; padding: 24px; text-align: center;">
+    <p class="muted" style="margin: 0 0 16px;">This page is for enterprise demo accounts.</p>
+    <a href="./platform.html" class="btn">Back to platform</a>
+  </div>
+
+  <div id="mainContent">
+    <div class="pricingHeader">
+      <div>
+        <h1>VACTification — B2B Plans (Non-API)</h1>
+        <p class="subtitle">Self-service governance verification with monthly credit plans. Choose a plan or contact us for custom volume.</p>
+        <p id="currentPlanLine" class="currentPlanLine hidden"></p>
+      </div>
+      <div class="btnRow">
+        <a href="./b2b.html" class="btn secondary">Back to B2B dashboard</a>
+        <a href="./platform.html" class="btn ghost">Back to platform</a>
+      </div>
+    </div>
+
+    <section class="section">
+      <div id="planToast" class="toastPlan hidden"></div>
+      <div class="planGrid">
+        <div class="planCard" data-plan="100">
+          <div class="currentPlanBadge">Current plan</div>
+          <div class="planName">VACTification 100 Plan</div>
+          <div class="creditsMonth">100 credits/month</div>
+          <div class="priceMonth">€ 140,-</div>
+          <div class="effective">€1.40 per credit</div>
+          <div class="typicalUse">Typical use: light verification volume for small teams or pilots.</div>
+          <div class="planCta"><button type="button" class="btn" data-plan="100">Select plan</button></div>
+        </div>
+        <div class="planCard" data-plan="250">
+          <div class="currentPlanBadge">Current plan</div>
+          <div class="planName">VACTification 250 Plan</div>
+          <div class="creditsMonth">250 credits/month</div>
+          <div class="priceMonth">€ 345,-</div>
+          <div class="effective">€1.38 per credit</div>
+          <div class="typicalUse">Typical use: regular verification workflow for editorial or content teams.</div>
+          <div class="planCta"><button type="button" class="btn" data-plan="250">Select plan</button></div>
+        </div>
+        <div class="planCard" data-plan="500">
+          <div class="currentPlanBadge">Current plan</div>
+          <div class="planName">VACTification 500 Plan</div>
+          <div class="creditsMonth">500 credits/month</div>
+          <div class="priceMonth">€ 675,-</div>
+          <div class="effective">€1.35 per credit</div>
+          <div class="typicalUse">Typical use: higher volume verification and recurring campaigns.</div>
+          <div class="planCta"><button type="button" class="btn" data-plan="500">Select plan</button></div>
+        </div>
+        <div class="planCard" data-plan="750">
+          <div class="currentPlanBadge">Current plan</div>
+          <div class="planName">VACTification 750 Plan</div>
+          <div class="creditsMonth">750 credits/month</div>
+          <div class="priceMonth">€ 975,-</div>
+          <div class="effective">€1.30 per credit</div>
+          <div class="typicalUse">Typical use: sustained high-volume verification needs.</div>
+          <div class="planCta"><button type="button" class="btn" data-plan="750">Select plan</button></div>
+        </div>
+      </div>
+
+      <div class="bottomRow">
+        <div class="termsCard">
+          <h2 class="title">Subscription terms (monthly plans)</h2>
+          <p class="termsIntro muted">Applicable to standard monthly credit plans.</p>
+          <ul>
+            <li><strong>Credit mapping:</strong> InstantCheck = 1 credit; Verified+ (verification only) = 3 credits; Verified+ Full Package = 4 credits.</li>
+            <li><strong>Monthly reset:</strong> Credits refresh each billing month (no rollover).</li>
+            <li><strong>Cancel anytime:</strong> Monthly cancellation in demo (MVP billing).</li>
+            <li><strong>Top-ups:</strong> Allowed during the month; top-up credits also expire at month end.</li>
+            <li><strong>Governance:</strong> Publishing / certification is included when using Verified+ Full Package.</li>
+          </ul>
+        </div>
+        <div class="customCard">
+          <h2 class="title">Custom (Sales-Managed)</h2>
+          <p class="muted customCopy">From 200 credits/month — volume-based pricing with API advisory.</p>
+          <ul class="muted">
+            <li>200–499: €1.37/credit</li>
+            <li>500–999: €1.33/credit</li>
+            <li>1000–2499: €1.29/credit</li>
+            <li>2500+: €1.25/credit</li>
+          </ul>
+          <p class="apiNote">From 1500+ credits/month we recommend API integration for operational efficiency (optional).</p>
+          <div class="planCta"><button type="button" class="btn secondary" id="contactAdvisoryBtn">Contact Advisory Team</button></div>
+        </div>
+      </div>
+
+      <footer class="pageFooter">
+        <div class="footerRow">
+          <div class="footerBrand">
+            <span class="footerName">VACTification</span>
+            <span class="footerEnv muted">Pre-PoC demonstration environment</span>
+          </div>
+          <div class="footerLinks">
+            <a href="javascript:void(0)" onclick="alert('Demo: Terms'); return false;">Terms</a>
+            <a href="javascript:void(0)" onclick="alert('Demo: Privacy'); return false;">Privacy</a>
+            <a href="javascript:void(0)" onclick="alert('Demo: Refunds (Pre-PoC)'); return false;">Refunds (Pre-PoC)</a>
+            <a href="javascript:void(0)" onclick="alert('Demo: Contact'); return false;">Contact</a>
+          </div>
+        </div>
+        <div class="footerCopy">© VACTification</div>
+      </footer>
+    </section>
+  </div>
+
+  <div id="planModalOverlay" class="planModalOverlay hidden" aria-hidden="true">
+    <div class="planModalCard" onclick="event.stopPropagation()">
+      <button type="button" class="planModalClose" id="planModalClose" aria-label="Close">×</button>
+      <div class="planModalTitle" id="planModalTitle">—</div>
+      <div class="planModalMeta" id="planModalMeta">—</div>
+      <div class="planModalWhat">What happens next</div>
+      <ul class="planModalWhatList">
+        <li>Plan becomes active immediately in this demo</li>
+        <li>Credits refresh monthly (no rollover)</li>
+        <li>Top-ups available during the month (expire month-end)</li>
+        <li>Billing is shown in MVP (Pre-PoC demo)</li>
+      </ul>
+      <div id="planModalError" class="planModalError"></div>
+      <div class="planModalActions">
+        <button type="button" class="btn" id="planModalApply">Apply plan (demo)</button>
+        <button type="button" class="btn secondary" id="planModalCancel">Cancel</button>
+        <a href="./b2b.html" class="btn ghost" style="text-decoration:none;">Back to B2B dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/core/auth.js"></script>
+  <script>
+    (function(){
+      var PLAN_DATA = {
+        '100': { name: 'VACTification 100 Plan', credits: 100, price: 140, effective: '1.40' },
+        '250': { name: 'VACTification 250 Plan', credits: 250, price: 345, effective: '1.38' },
+        '500': { name: 'VACTification 500 Plan', credits: 500, price: 675, effective: '1.35' },
+        '750': { name: 'VACTification 750 Plan', credits: 750, price: 975, effective: '1.30' }
+      };
+
+      var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+      var isEnterprise = user && String(user.role || '').toLowerCase() === 'enterprise';
+      var gateNote = document.getElementById('gateNote');
+      var mainContent = document.getElementById('mainContent');
+
+      /* Pricing page should be visible to all users */
+      if (gateNote) gateNote.classList.add('hidden');
+      if (mainContent) mainContent.classList.remove('hidden');
+
+      var modalOverlay = document.getElementById('planModalOverlay');
+      var modalTitle = document.getElementById('planModalTitle');
+      var modalMeta = document.getElementById('planModalMeta');
+      var modalError = document.getElementById('planModalError');
+      var modalApply = document.getElementById('planModalApply');
+      var modalCancel = document.getElementById('planModalCancel');
+      var planModalClose = document.getElementById('planModalClose');
+      var currentPlanLine = document.getElementById('currentPlanLine');
+      var planToast = document.getElementById('planToast');
+      var pendingPlanKey = null;
+
+      function openPlanModal(planKey) {
+        var plan = PLAN_DATA[planKey];
+        if (!plan) return;
+        pendingPlanKey = planKey;
+        if (modalTitle) modalTitle.textContent = plan.name;
+        if (modalMeta) modalMeta.textContent = plan.credits + ' credits/month · € ' + plan.price + ',- · €' + plan.effective + ' per credit';
+        if (modalError) { modalError.textContent = ''; modalError.classList.remove('show'); }
+        if (modalOverlay) { modalOverlay.classList.remove('hidden'); modalOverlay.setAttribute('aria-hidden', 'false'); }
+      }
+
+      function closePlanModal() {
+        pendingPlanKey = null;
+        if (modalOverlay) { modalOverlay.classList.add('hidden'); modalOverlay.setAttribute('aria-hidden', 'true'); }
+      }
+
+      function updateCurrentPlanUI() {
+        var u = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+        var planKey = u && u.b2b_plan;
+        var plan = planKey && PLAN_DATA[planKey];
+        document.querySelectorAll('.planCard').forEach(function(card) {
+          card.classList.toggle('currentPlan', card.getAttribute('data-plan') === planKey);
+        });
+        if (currentPlanLine) {
+          if (plan) {
+            currentPlanLine.textContent = '';
+            currentPlanLine.innerHTML = 'Current plan: <strong>' + plan.name + '</strong> — ' + plan.credits + ' credits/month';
+            currentPlanLine.classList.remove('hidden');
+          } else {
+            currentPlanLine.classList.add('hidden');
+            currentPlanLine.textContent = '';
+          }
+        }
+      }
+
+      function showToast(msg) {
+        if (!planToast) return;
+        planToast.textContent = msg;
+        planToast.classList.add('show');
+        setTimeout(function() { planToast.classList.remove('show'); }, 5000);
+      }
+
+      function onApplyPlan() {
+        if (!pendingPlanKey) return;
+        var plan = PLAN_DATA[pendingPlanKey];
+        if (!plan) return;
+        var u = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+        if (!u || String(u.role || '').toLowerCase() !== 'enterprise') {
+          if (modalError) {
+            modalError.textContent = 'Sign in with an enterprise account to apply a plan.';
+            modalError.classList.add('show');
+          }
+          return;
+        }
+        u.b2b_plan = String(pendingPlanKey);
+        u.b2b_plan_price = plan.price;
+        u.b2b_credits_monthly = plan.credits;
+        u.b2b_plan_updated_at = Date.now();
+        u.b2b_plan_renew_at = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        if (u.b2b_credits_used_month == null) u.b2b_credits_used_month = 0;
+        u.credits = plan.credits;
+        if (window.VACAuth && window.VACAuth.setUser) window.VACAuth.setUser(u);
+        closePlanModal();
+        showToast('Plan applied: ' + plan.name + ' — ' + plan.credits + ' credits/month');
+        updateCurrentPlanUI();
+      }
+
+      if (modalOverlay) {
+        modalOverlay.addEventListener('click', function(e) { if (e.target === modalOverlay) closePlanModal(); });
+      }
+      if (planModalClose) planModalClose.addEventListener('click', closePlanModal);
+      if (modalCancel) modalCancel.addEventListener('click', closePlanModal);
+      if (modalApply) modalApply.addEventListener('click', onApplyPlan);
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modalOverlay && !modalOverlay.classList.contains('hidden')) closePlanModal();
+      });
+
+      document.querySelectorAll('.planCard button[data-plan]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var key = btn.getAttribute('data-plan');
+          if (key) openPlanModal(key);
+        });
+      });
+
+      updateCurrentPlanUI();
+
+      function onContactAdvisory() {
+        alert('Demo: Contact Advisory Team — sales flow will be available in MVP');
+      }
+      var contactBtn = document.getElementById('contactAdvisoryBtn');
+      if (contactBtn) contactBtn.addEventListener('click', onContactAdvisory);
+    })();
+  </script>
+</body>
+</html>

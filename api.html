@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VACTification — API Dashboard</title>
+
+  <link rel="stylesheet" href="./css/app.css">
+
+  <!-- Supabase JS (UMD) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Reuse your existing config constants -->
+  <script src="./js/core/config.js"></script>
+
+  <style>
+    :root{
+      --acc:#4DB9FF;
+      --bg0:#070B14;
+      --bg1:#0B1224;
+      --ink:#EAF2FF;
+      --mut:rgba(234,242,255,.72);
+      --line:rgba(255,255,255,.10);
+      --glass:rgba(255,255,255,.06);
+      --shadow: 0 18px 55px rgba(0,0,0,.55);
+      --ok: rgba(34,197,94,.95);
+      --warn: rgba(250,204,21,.95);
+      --bad: rgba(248,113,113,.95);
+    }
+
+    body.api{
+      margin:0;
+      background:
+        radial-gradient(1100px 650px at 18% 8%, rgba(77,185,255,.16) 0%, rgba(77,185,255,0) 60%),
+        radial-gradient(900px 600px at 85% 25%, rgba(120,90,255,.09) 0%, rgba(120,90,255,0) 55%),
+        linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 55%, #070A12 100%);
+      color: var(--ink);
+      min-height:100vh;
+    }
+
+    .shell{
+      display:grid;
+      grid-template-columns: 260px 1fr;
+      min-height:100vh;
+    }
+    @media (max-width: 980px){
+      .shell{ grid-template-columns: 1fr; }
+      .side{ display:none; }
+    }
+
+    .side{
+      padding: 18px 14px;
+      border-right: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      backdrop-filter: blur(10px);
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      box-shadow: 0 10px 34px rgba(0,0,0,.35);
+    }
+    .brand img{
+      width: 40px; height: 40px;
+      object-fit: contain;
+      border-radius: 12px;
+      filter: drop-shadow(0 0 18px rgba(77,185,255,.16));
+    }
+    .brand .t{
+      display:flex; flex-direction:column; gap:2px; min-width:0;
+    }
+    .brand .t .name{
+      font-weight: 900;
+      letter-spacing:.2px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+    .brand .t .sub{
+      color: var(--mut);
+      font-size: 12.5px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav{
+      margin-top: 14px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .nav a{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+      color: rgba(234,242,255,.88);
+      text-decoration:none;
+      font-weight: 900;
+      font-size: 13px;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+    .nav a:hover{
+      transform: translateY(-1px);
+      border-color: rgba(77,185,255,.22);
+      background: rgba(77,185,255,.08);
+    }
+    .nav a.active{
+      border-color: rgba(77,185,255,.30);
+      background: rgba(77,185,255,.10);
+      box-shadow: 0 12px 30px rgba(77,185,255,.10);
+    }
+    .nav a small{
+      color: var(--mut);
+      font-weight: 900;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .main{
+      padding: 18px 18px 42px;
+      max-width: 1260px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: 0 10px 40px rgba(0,0,0,.45);
+      backdrop-filter: blur(10px);
+    }
+    .topbar .left{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+    }
+    .topbar .left .h{
+      font-size: 16px;
+      font-weight: 950;
+      letter-spacing:.2px;
+    }
+    .topbar .left .s{
+      color: var(--mut);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .topbar .topbarRight{
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: nowrap;
+    }
+    .topbar #userWidgetSlot{
+      margin-left: auto;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+      color: rgba(234,242,255,.80);
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:99px;
+      background: rgba(77,185,255,.95);
+      box-shadow: 0 0 0 4px rgba(77,185,255,.12);
+    }
+    .btnP.pulse{
+      box-shadow: 0 0 0 2px rgba(77,185,255,.25), 0 0 16px rgba(77,185,255,.15);
+    }
+    .pill.attn{
+      background: rgba(77,185,255,0.14);
+      border: 1px solid rgba(77,185,255,0.38);
+      color: rgba(220,245,255,0.95);
+      box-shadow: 0 0 0 rgba(77,185,255,0.0);
+      animation: newItemsPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes newItemsPulse{
+      0%   { box-shadow: 0 0 0 rgba(77,185,255,0.0); transform: translateY(0); }
+      50%  { box-shadow: 0 0 14px rgba(77,185,255,0.32); transform: translateY(-0.5px); }
+      100% { box-shadow: 0 0 0 rgba(77,185,255,0.0); transform: translateY(0); }
+    }
+
+    .rowActions{
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .toast{
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: rgba(0,0,0,.75);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(234,242,255,.95);
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity .2s ease, transform .2s ease;
+      pointer-events: none;
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 980px){
+      .kpis{ grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi{
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      padding: 12px 12px;
+    }
+    .kpi .lbl{
+      color: var(--mut);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing:.2px;
+    }
+    .kpi .val{
+      margin-top: 6px;
+      font-size: 26px;
+      font-weight: 980;
+      letter-spacing:.2px;
+    }
+    .kpi .hint{
+      margin-top: 4px;
+      color: rgba(234,242,255,.55);
+      font-size: 12px;
+    }
+
+    .row{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1100px){
+      .row{ grid-template-columns: 1fr; }
+    }
+
+    .cardX{
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .cardX .hd{
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .cardX .hd .t{
+      font-weight: 950;
+      letter-spacing:.2px;
+    }
+    .cardX .hd .sub{
+      color: var(--mut);
+      font-size: 12.5px;
+    }
+    .cardX .bd{
+      padding: 14px;
+    }
+
+    .btnRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .btnP{
+      appearance:none;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.20);
+      color: rgba(234,242,255,.92);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 950;
+      cursor:pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+      font-size: 13px;
+    }
+    .btnP:hover{
+      transform: translateY(-1px);
+      border-color: rgba(77,185,255,.28);
+      background: rgba(77,185,255,.10);
+    }
+    .btnP.primary{
+      border-color: rgba(77,185,255,.34);
+      background: linear-gradient(180deg, rgba(77,185,255,.22), rgba(77,185,255,.12));
+      box-shadow: 0 10px 26px rgba(77,185,255,.12);
+    }
+    .btnP.ghost{
+      background: transparent;
+      border-color: rgba(255,255,255,.10);
+      color: rgba(234,242,255,.82);
+    }
+
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    .muted{ color: var(--mut); }
+
+    .keyBox{
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      padding: 12px;
+    }
+    .keyTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom: 8px;
+    }
+    .keyTop .kTitle{
+      font-weight: 980;
+    }
+    .keyVal{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap: wrap;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      padding: 10px 10px;
+    }
+    .keyVal .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .keyVal .btnP { padding: 8px 10px; border-radius: 12px; }
+    .codePill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      font-weight: 950;
+      letter-spacing:.15px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    table{ width:100%; border-collapse: collapse; font-size: 13px; }
+    th, td{ padding: 10px 10px; border-bottom: 1px solid rgba(255,255,255,.08); text-align:left; vertical-align: middle; }
+    th{
+      color: rgba(234,242,255,.70);
+      font-weight: 950;
+      letter-spacing:.2px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    th .thHint{
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+      text-transform: none;
+      opacity: 0.85;
+    }
+
+    .jobCode,
+    td .jobCode,
+    td .code,
+    td .batchCode{
+      display: inline-block;
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      vertical-align: bottom;
+    }
+
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 6px 10px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      font-weight: 950; letter-spacing:.15px; font-size: 12px; white-space: nowrap;
+    }
+    .chip .d{ width:8px;height:8px;border-radius:99px;background: rgba(77,185,255,.95); }
+    .chip.ok .d{ background: var(--ok); box-shadow: 0 0 0 4px rgba(34,197,94,.10); }
+    .chip.warn .d{ background: var(--warn); box-shadow: 0 0 0 4px rgba(250,204,21,.10); }
+    .chip.bad .d{ background: var(--bad); box-shadow: 0 0 0 4px rgba(248,113,113,.10); }
+
+    .notice{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      color: rgba(234,242,255,.75);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    pre{
+      margin:0;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+      padding: 12px;
+      overflow:auto;
+      color: rgba(234,242,255,.86);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    /* Logged-in user widget (demo only) */
+    .userWidget{ display:flex; align-items:center; gap:10px; position:relative; }
+    .userWidgetTrigger{
+      display:flex; align-items:center; gap:10px;
+      padding:4px 8px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.06);
+      border-radius:12px;
+      cursor:pointer; color:inherit; font:inherit;
+    }
+    .userWidgetTrigger:hover{ background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.18); }
+    .userAvatar{ width:28px; height:28px; border-radius:999px; object-fit:cover; display:block; }
+    .userName{ font-weight:700; font-size:13px; opacity:.95; }
+    .rolePill{ font-size:11px; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); }
+    .userWidgetDropdown{
+      position:absolute; top:100%; right:0; margin-top:6px;
+      min-width:160px; padding:6px 0;
+      border-radius:12px; border:1px solid rgba(255,255,255,.14);
+      background:rgba(11,18,36,.98);
+      box-shadow:0 10px 32px rgba(0,0,0,.4);
+      z-index:1000;
+    }
+    .userWidgetDropdown button, .userWidgetDropdown .userMenuBtn{
+      display:block; width:100%; text-align:left;
+      padding:8px 14px; border:none; background:none;
+      color:rgba(234,242,255,.9); font-size:13px; cursor:pointer;
+    }
+    .userWidgetDropdown button:hover, .userWidgetDropdown .userMenuBtn:hover{ background:rgba(255,255,255,.08); }
+    .creditBlockOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 20px; }
+    .creditBlockOverlay.hidden { display: none !important; }
+    .creditBlockCard { max-width: 420px; width: 100%; border-radius: 14px; border: 1px solid rgba(255,255,255,.10); background: rgba(14,24,38,.96); box-shadow: 0 20px 50px rgba(0,0,0,.5); padding: 20px; }
+    #apiSimType {
+      background: rgba(14,24,38,.92);
+      color: rgba(234,242,255,.92);
+      border: 1px solid rgba(255,255,255,.14);
+    }
+    #apiSimType:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(77,185,255,.18);
+      border-color: rgba(77,185,255,.30);
+    }
+    #apiSimType option {
+      background: rgb(10,18,30);
+      color: rgba(234,242,255,.95);
+    }
+  </style>
+</head>
+
+<body class="api">
+  <div class="shell">
+
+    <!-- SIDE NAV -->
+    <aside class="side">
+      <div class="brand">
+        <img src="images/newlogo2026.png" alt="VACTification">
+        <div class="t">
+          <div class="name">VACTification</div>
+          <div class="sub">API Dashboard</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="active" href="./api.html">Dashboard <small id="navCount">—</small></a>
+        <a href="javascript:void(0)" onclick="alert('Demo: API keys module (Pre-PoC)')">API Keys <small>Demo</small></a>
+        <a href="javascript:void(0)" onclick="alert('Demo: Webhooks module (Pre-PoC)')">Webhooks <small>Demo</small></a>
+        <a href="javascript:void(0)" onclick="alert('Demo: Docs module (Pre-PoC)')">Docs <small>Demo</small></a>
+        <a href="./platform.html">Back to platform <small>↩</small></a>
+      </nav>
+
+      <div class="notice">
+        <b>Pre-PoC note:</b> API keys, usage and webhooks are shown in demo mode. Verification feed is loaded from the public verification view where possible.
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <div class="topbar">
+        <div class="left">
+          <div class="h">API Dashboard — Upload Queue (Batch)</div>
+          <div class="s">Integration view for partners (media, platforms, government). Keys, usage and batch submission surface.</div>
+        </div>
+        <div class="topbarRight">
+          <div class="pill"><span class="dot"></span> Live feed: <span id="liveMode">—</span></div>
+          <span id="newItemsBadge" class="pill attn" style="display:none;">New items</span>
+          <button id="refreshApiBtn" class="btnP primary" type="button" onclick="refreshApi()">Refresh</button>
+          <div id="userWidgetSlot"></div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="lbl">Requests (last 24h)</div>
+          <div class="val" id="kReq">—</div>
+          <div class="hint">Demo usage signal</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Success rate</div>
+          <div class="val" id="kOk">—</div>
+          <div class="hint">Operational stability</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Avg score (last loaded)</div>
+          <div class="val" id="kAvg">—</div>
+          <div class="hint">From verification feed</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Queue items</div>
+          <div class="val" id="kTotal">—</div>
+          <div class="hint">From feed (live/demo)</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- TABLE -->
+        <section class="cardX">
+          <div class="hd">
+            <div>
+              <div class="t">Upload queue (API)</div>
+              <div class="sub muted">Source: <span class="mono">public_verifications</span> (Supabase) • realistic demo queue</div>
+            </div>
+            <div class="btnRow">
+              <button class="btnP ghost" type="button" onclick="alert('Demo: create batch job')">Create batch</button>
+              <button class="btnP primary" type="button" onclick="alert('Demo: upload via signed URL')">Upload files</button>
+            </div>
+          </div>
+
+          <div class="bd" style="padding:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:30%;">Job</th>
+                  <th style="width:14%;">State</th>
+                  <th style="width:14%;">Level</th>
+                  <th style="width:12%;">Score</th>
+                  <th style="width:18%;">Checked</th>
+                  <th style="width:12%;">
+                    <span>Actions</span>
+                    <div class="thHint muted">Publishing via Governance Console</div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="qBody">
+                <tr>
+                  <td colspan="6" class="muted" style="padding:14px;">Loading…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL -->
+        <aside class="cardX">
+          <div class="hd">
+            <div>
+              <div class="t">API settings</div>
+              <div class="sub muted">Partner configuration (Pre-PoC)</div>
+            </div>
+            <div class="pill">Region: EU</div>
+          </div>
+
+          <div class="bd">
+            <div class="notice">
+              <b>Simulate API request</b>
+              <div style="margin-top:10px;">
+                <label style="display:block; font-size:12px; margin-bottom:4px;">Label type</label>
+                <select id="apiSimType" style="width:100%; padding:8px; border-radius:8px;">
+                  <option value="instant">InstantCheck (1 credit)</option>
+                  <option value="verified_verify">Verified+ verify-only (3 credits)</option>
+                  <option value="verified_full">Verified+ full (4 credits)</option>
+                </select>
+                <label style="display:block; font-size:12px; margin:10px 0 4px;">Video URL (demo)</label>
+                <input type="text" id="simulateVideoUrl" placeholder="https://example.com/video.mp4" style="width:100%; padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,.12); background: rgba(0,0,0,.2); color: inherit; font-size:12px;">
+              </div>
+              <div style="margin-top:12px;">
+                <button type="button" class="btnP primary" id="simulateApiBtn">Simulate request</button>
+              </div>
+              <p class="muted" style="font-size:11px; margin:8px 0 0; line-height:1.4;">This is a demo action. It consumes credits, writes to activity, and logs the call.</p>
+            </div>
+
+            <div class="notice">
+              <b>Credit usage (demo)</b>
+              <div style="margin-top:8px; font-size:12px;">
+                <div>Remaining: <strong id="apiCreditsRemaining">—</strong></div>
+                <div style="margin-top:4px;">Used this month: <strong id="apiCreditsUsedMonth">—</strong></div>
+                <div style="margin-top:4px;">Current plan: <strong id="apiUsagePlanName">—</strong></div>
+                <div style="margin-top:4px;">Monthly commit: <strong id="apiUsageMonthlyCommit">—</strong> credits/month</div>
+                <div style="margin-top:4px;">Renews on: <strong id="apiUsageRenewal">—</strong></div>
+                <div id="apiOverageRow" style="display:none; margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.08); font-size:12px; color: var(--mut);">
+                  Overage active — <strong id="apiOverageCredits">—</strong> credits over commit.
+                  <span style="display:block; margin-top:4px;">Extra billing now: <strong id="apiOverageCost">—</strong> <span class="muted" style="font-size:11px;">(demo)</span></span>
+                </div>
+              </div>
+              <div style="margin-top:8px; font-size:11px; color: var(--mut);">Recent calls</div>
+              <ul id="apiRecentCallsList" style="margin:4px 0 0; padding-left:18px; font-size:12px; max-height:120px; overflow:auto;"></ul>
+            </div>
+
+            <div class="keyBox">
+              <div class="keyTop">
+                <div class="kTitle">Primary API key</div>
+                <span class="codePill">Masked</span>
+              </div>
+              <div class="keyVal">
+                <div class="mono" id="apiKeyText">sk_live_••••••••••••••••A23X0</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+                  <button class="btnP" type="button" onclick="copyKey()">Copy</button>
+                  <button class="btnP ghost" type="button" onclick="rotateKey()">Rotate</button>
+                </div>
+              </div>
+              <div class="notice" style="margin-top:10px;">
+                <b>Note:</b> In Pre-PoC, key rotation is simulated. In MVP, keys are scoped per org + environment and audited.
+              </div>
+            </div>
+
+            <div class="notice">
+              <b>Webhook:</b> https://partner.example.com/vact/webhook (demo)
+              <div style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btnP" type="button" onclick="alert('Demo: test webhook')">Test webhook</button>
+                <button class="btnP ghost" type="button" onclick="alert('Demo: edit webhook')">Edit</button>
+              </div>
+            </div>
+
+            <div class="notice" id="dataNotice" style="display:none;"></div>
+
+            <div class="notice">
+              <b>Quick start:</b>
+              <div style="margin-top:10px;">
+                <pre class="mono" id="curlBlock">curl -X POST https://api.vactification.com/v1/verify \
+  -H "Authorization: Bearer sk_live_xxxxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"source_url":"https://example.com/video.mp4","level":"verified_plus"}'</pre>
+              </div>
+              <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+                <button class="btnP" type="button" onclick="copyCurl()">Copy snippet</button>
+                <button class="btnP ghost" type="button" onclick="alert('Demo: open docs')">Docs</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div style="margin-top:14px; color: rgba(234,242,255,.55); font-size:12px;">
+        Pre-PoC demonstration environment. Public verification remains independently checkable via code + QR.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ===== Supabase client =====
+    const canUseSupabase = (typeof window.supabase !== 'undefined')
+      && (typeof SUPABASE_URL !== 'undefined')
+      && (typeof SUPABASE_ANON_KEY !== 'undefined')
+      && String(SUPABASE_URL || '').startsWith('http');
+
+    const sb = (canUseSupabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let lastSeenTs = null;
+    let hasNewItems = false;
+    let pollTimer = null;
+
+    // ===== Verify path resolver (pad-resilient) =====
+    let cachedVerifyBase = null;
+
+    async function resolveVerifyPath(){
+      if(cachedVerifyBase) return cachedVerifyBase;
+
+      const candidates = [
+        './verify.html',
+        './Verify%20page/verify.html',
+        './Verify page/verify.html'
+      ];
+
+      for(const u of candidates){
+        try{
+          const r = await fetch(u, { method: 'HEAD' });
+          if(r && r.ok){
+            cachedVerifyBase = new URL(u, window.location.href).toString();
+            return cachedVerifyBase;
+          }
+        }catch(e){}
+      }
+
+      cachedVerifyBase = new URL(candidates[0], window.location.href).toString();
+      return cachedVerifyBase;
+    }
+
+    async function openVerify(code){
+      const base = await resolveVerifyPath();
+      const url = (base.includes('?'))
+        ? (base + '&code=' + encodeURIComponent(code))
+        : (base + '?code=' + encodeURIComponent(code));
+      window.open(url, '_blank');
+    }
+
+    async function buildVerifyUrl(code){
+      const base = await resolveVerifyPath();
+      return (base.includes('?'))
+        ? (base + '&code=' + encodeURIComponent(code))
+        : (base + '?code=' + encodeURIComponent(code));
+    }
+
+    function statusChipByScore(score){
+      const s = Number(score ?? 0);
+      if(s === 100) return { cls:'ok', label:'Completed' };
+      if(s >= 75) return { cls:'warn', label:'Completed (notes)' };
+      return { cls:'bad', label:'Flagged' };
+    }
+
+    function levelFromLabel(label){
+      const t = String(label || '').toLowerCase();
+      if(t.includes('verified')) return 'Verified+';
+      if(t.includes('forensic')) return 'Forensic';
+      return 'InstantCheck';
+    }
+
+    function fmtDate(iso){
+      try{
+        if(!iso) return "—";
+        const d = new Date(iso);
+        if(isNaN(d.getTime())) return "—";
+        return d.toLocaleString();
+      }catch(e){ return "—"; }
+    }
+
+    function setText(id, v){
+      const el = document.getElementById(id);
+      if(el) el.textContent = v;
+    }
+
+    function setNotice(msg){
+      const n = document.getElementById('dataNotice');
+      if(!n) return;
+      n.style.display = msg ? '' : 'none';
+      n.innerHTML = msg || '';
+    }
+
+    function newestTsFromRows(rows){
+      if(!Array.isArray(rows) || !rows.length) return null;
+      let best = null;
+      for(const r of rows){
+        const ts = r.checked_at || r.created_at || r.verified_at;
+        if(!ts) continue;
+        if(!best || new Date(ts) > new Date(best)) best = ts;
+      }
+      return best;
+    }
+
+    function updateNewItemsUi(){
+      const badge = document.getElementById('newItemsBadge');
+      const refreshBtn = document.getElementById('refreshApiBtn');
+      if(badge) badge.style.display = hasNewItems ? '' : 'none';
+      if(refreshBtn){
+        if(hasNewItems) refreshBtn.classList.add('pulse');
+        else refreshBtn.classList.remove('pulse');
+      }
+    }
+
+    async function pollNewItems(){
+      if(!sb) return;
+      try{
+        const { data, error } = await sb
+          .from('public_verifications')
+          .select('checked_at')
+          .order('checked_at', { ascending: false })
+          .limit(1);
+        if(error || !Array.isArray(data) || !data.length) return;
+        const row = data[0];
+        const ts = row.checked_at || row.created_at || row.verified_at;
+        if(!ts) return;
+        if(lastSeenTs != null && new Date(ts) > new Date(lastSeenTs)){
+          hasNewItems = true;
+          updateNewItemsUi();
+        }
+      }catch(e){ /* silent */ }
+    }
+
+    // ===== Demo values (investor-safe, realistic) =====
+    function seedUsage(){
+      // stable-ish demo numbers (per session)
+      const base = 420 + Math.floor(Math.random() * 180);
+      const ok = 98.7 + (Math.random() * 0.9);
+      setText('kReq', String(base));
+      setText('kOk', ok.toFixed(1) + '%');
+    }
+
+    // Fallback demo queue
+    const demoRows = [
+      { public_code: "VAC-API-2K8Q", trust_score: 100, label_type: "verified_plus", checked_at: new Date(Date.now()-  55*60*1000).toISOString(), public_status: "verified" },
+      { public_code: "VAC-API-7P1M", trust_score: 90,  label_type: "verified_plus", checked_at: new Date(Date.now()- 110*60*1000).toISOString(), public_status: "notes" },
+      { public_code: "VAC-API-0D4A", trust_score: 62,  label_type: "verified_plus", checked_at: new Date(Date.now()- 260*60*1000).toISOString(), public_status: "not_verified" },
+      { public_code: "VAC-API-9H2T", trust_score: 100, label_type: "instantcheck", checked_at: new Date(Date.now()- 24*60*60*1000).toISOString(), public_status: "verified" },
+      { public_code: "VAC-API-5N6X", trust_score: 86,  label_type: "instantcheck", checked_at: new Date(Date.now()- 40*60*60*1000).toISOString(), public_status: "notes" }
+    ];
+
+    async function loadFeed(){
+      if(!sb){
+        return { mode:'demo', rows: demoRows, note:'Supabase client not available — demo queue loaded.' };
+      }
+
+      try{
+        const { data, error } = await sb
+          .from('public_verifications')
+          .select('public_code, trust_score, label_type, checked_at, public_status')
+          .order('checked_at', { ascending: false })
+          .limit(25);
+
+        if(error){
+          console.warn('[API] Supabase read error — fallback demo', error);
+          return { mode:'demo', rows: demoRows, note:'Supabase read failed — demo queue loaded.' };
+        }
+
+        const rows = Array.isArray(data) ? data : [];
+        if(!rows.length){
+          return { mode:'demo', rows: demoRows, note:'No public records found yet — demo queue loaded.' };
+        }
+
+        return { mode:'live', rows, note:'' };
+      }catch(e){
+        console.warn('[API] Supabase threw — fallback demo', e);
+        return { mode:'demo', rows: demoRows, note:'Supabase call threw — demo queue loaded.' };
+      }
+    }
+
+    function computeAvg(rows){
+      if(!rows.length) return 0;
+      const nums = rows.map(r => Number(r.trust_score ?? 0)).filter(n => !isNaN(n));
+      if(!nums.length) return 0;
+      const sum = nums.reduce((a,b) => a+b, 0);
+      return sum / nums.length;
+    }
+
+    function renderRows(rows){
+      const body = document.getElementById('qBody');
+      if(!body) return;
+
+      if(!rows.length){
+        body.innerHTML = `<tr><td colspan="6" class="muted" style="padding:14px;">No jobs found.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map((r) => {
+        const code = String(r.public_code || '').trim();
+        const score = (r.trust_score ?? '—');
+        const checked = fmtDate(r.checked_at);
+        const level = levelFromLabel(r.label_type);
+        const chip = statusChipByScore(r.trust_score);
+
+        const safeCode = code.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:950; letter-spacing:.1px;">Batch job — <span class="jobCode mono">${safeCode || '—'}</span></div>
+              <div class="muted" style="margin-top:4px;">Source: signed URL (demo) • Output: verification + certification</div>
+            </td>
+            <td>
+              <span class="chip ${chip.cls}">
+                <span class="d"></span>${chip.label}
+              </span>
+            </td>
+            <td style="font-weight:950;">${level}</td>
+            <td style="font-weight:980; font-size:14px;">${score} <span class="muted" style="font-weight:900;">/ 100</span></td>
+            <td class="muted">${checked}</td>
+            <td>
+              <div class="rowActions">
+                <button class="btnP" type="button" data-action="open-verify" data-code="${safeCode}" title="Open public verification page" aria-label="Open public verification page">View</button>
+                <button class="btnP ghost" type="button" data-action="copy-verify-link" data-code="${safeCode}" title="Copy public verification link" aria-label="Copy public verification link">⧉</button>
+                <button class="btnP ghost" type="button" data-action="open-cert" data-code="${safeCode}" title="Open certification page" aria-label="Open certification page">Certificate</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function attachDelegation(){
+      const body = document.getElementById('qBody');
+      if(!body) return;
+
+      body.addEventListener('click', async function(e){
+        const copyBtn = e.target.closest('[data-action="copy-verify-link"]');
+        if(copyBtn){
+          e.preventDefault();
+          const code = copyBtn.getAttribute('data-code');
+          if(code != null){
+            const url = await buildVerifyUrl(code);
+            await copyText(url);
+            showToast('Copied');
+          }
+          return;
+        }
+        const certBtn = e.target.closest('[data-action="open-cert"]');
+        if(certBtn){
+          e.preventDefault();
+          const code = certBtn.getAttribute('data-code');
+          if(code != null){
+            window.open('./certification.html?code=' + encodeURIComponent(code), '_blank');
+          }
+          return;
+        }
+        const verifyBtn = e.target.closest('[data-action="open-verify"]');
+        if(verifyBtn){
+          e.preventDefault();
+          const code = verifyBtn.getAttribute('data-code') || '';
+          openVerify(code);
+        }
+      });
+    }
+
+    async function copyText(txt){
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(txt);
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try{
+        document.execCommand('copy');
+      }finally{
+        document.body.removeChild(ta);
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg){
+      const el = document.getElementById('toast');
+      if(!el) return;
+      el.textContent = msg || 'Copied';
+      el.style.display = '';
+      el.classList.add('show');
+      if(toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(function(){
+        el.classList.remove('show');
+        toastTimeout = setTimeout(function(){
+          el.style.display = 'none';
+        }, 220);
+      }, 1400);
+    }
+    window.showToast = showToast;
+
+    function copyKey(){
+      const el = document.getElementById('apiKeyText');
+      if(!el) return;
+      // Copy a realistic (non-masked) demo key
+      const demoKey = 'sk_live_demo_' + Math.random().toString(36).slice(2, 10) + '_A23X0';
+      copyText(demoKey).then(function(){
+        showToast('Demo key copied');
+      }).catch(function(){});
+    }
+
+    function rotateKey(){
+      // Simulate key rotation visually
+      const el = document.getElementById('apiKeyText');
+      if(!el) return;
+      const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+      el.textContent = 'sk_live_••••••••••••••••' + suffix;
+      showToast('Key rotated (demo).');
+    }
+
+    function copyCurl(){
+      const el = document.getElementById('curlBlock');
+      if(!el) return;
+      copyText(el.textContent).then(function(){
+        showToast('Snippet copied');
+      }).catch(function(){});
+    }
+
+    async function refreshApi(){
+      setText('liveMode', 'Loading…');
+      setNotice('');
+      const body = document.getElementById('qBody');
+      if(body) body.innerHTML = `<tr><td colspan="6" class="muted" style="padding:14px;">Loading…</td></tr>`;
+
+      seedUsage();
+
+      const res = await loadFeed();
+      setText('liveMode', res.mode === 'live' ? 'Live' : 'Demo');
+      if(res.note) setNotice(`<b>Notice:</b> ${res.note}`);
+
+      setText('kTotal', String(res.rows.length));
+      setText('navCount', String(res.rows.length));
+
+      const avg = computeAvg(res.rows);
+      setText('kAvg', avg ? avg.toFixed(0) : '—');
+
+      renderRows(res.rows);
+
+      lastSeenTs = newestTsFromRows(res.rows);
+      hasNewItems = false;
+      updateNewItemsUi();
+
+      if(pollTimer == null){
+        pollTimer = setInterval(pollNewItems, 15000);
+      }
+    }
+
+    // Boot
+    attachDelegation();
+    refreshApi();
+  </script>
+  <div id="creditBlockOverlay" class="creditBlockOverlay hidden" aria-hidden="true">
+    <div id="creditBlockCard" class="creditBlockCard" onclick="event.stopPropagation()">
+      <div id="creditBlockTitle" style="font-size:18px; font-weight:700; margin-bottom:6px;">Insufficient credits</div>
+      <p id="creditBlockBody" style="line-height:1.6; margin:0 0 14px; color: var(--mut);">—</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a id="creditBlockPrimary" href="./pricingAPI.html" class="btnP primary" style="text-decoration:none;">Manage plan / top up</a>
+        <a id="creditBlockSecondary" href="./credits.html" class="btnP" style="text-decoration:none;">Open credits wallet</a>
+        <button type="button" id="creditBlockCancel" class="btnP ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div id="apiOverageAckOverlay" class="creditBlockOverlay hidden" aria-hidden="true">
+    <div class="creditBlockCard" onclick="event.stopPropagation()">
+      <div id="apiOverageAckTitle" style="font-size:18px; font-weight:700; margin-bottom:6px;">Overage starting</div>
+      <p id="apiOverageAckBody" style="line-height:1.6; margin:0 0 14px; color: var(--mut);">Your monthly commit is fully used. Further requests will be billed as overage (demo).</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" id="apiOverageAckContinue" class="btnP primary">Continue</button>
+        <a id="apiOverageAckManage" href="./pricingAPI.html" class="btnP" style="text-decoration:none;">Manage plan / top up</a>
+        <button type="button" id="apiOverageAckCancel" class="btnP ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" style="display:none;">Copied</div>
+  <script src="./js/core/auth.js"></script>
+  <script>
+  (function(){
+    function openCreditBlockModal(needed, available, isOverageLimit){
+      var overlay = document.getElementById('creditBlockOverlay');
+      var titleEl = document.getElementById('creditBlockTitle');
+      var bodyEl = document.getElementById('creditBlockBody');
+      var primaryBtn = document.getElementById('creditBlockPrimary');
+      if (!overlay) return;
+      if (isOverageLimit) {
+        if (titleEl) titleEl.textContent = 'Overage limit reached';
+        if (bodyEl) bodyEl.textContent = 'You have reached the demo overage limit (-200). To continue, manage your plan or top up.';
+      } else {
+        if (titleEl) titleEl.textContent = 'Insufficient credits';
+        if (bodyEl) bodyEl.textContent = 'Insufficient credits. You need ' + needed + ' credit' + (needed !== 1 ? 's' : '') + ', but only ' + available + ' are available. To continue, manage your plan or top up.';
+      }
+      if (primaryBtn) { primaryBtn.href = './pricingAPI.html'; primaryBtn.textContent = 'Manage plan / top up'; }
+      overlay.classList.remove('hidden');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+    function closeCreditBlockModal(){
+      var overlay = document.getElementById('creditBlockOverlay');
+      if (overlay) { overlay.classList.add('hidden'); overlay.setAttribute('aria-hidden', 'true'); }
+    }
+    function overageAckKey(user){
+      var email = (user && user.email) ? String(user.email) : '';
+      var planUpdated = (user && user.api_plan_updated_at != null) ? String(user.api_plan_updated_at) : '';
+      return 'vac_api_overage_ack__' + email + '__' + planUpdated;
+    }
+    function hasOverageAck(user){
+      try { return !!localStorage.getItem(overageAckKey(user)); } catch (e) { return false; }
+    }
+    function setOverageAck(user){
+      try { localStorage.setItem(overageAckKey(user), '1'); } catch (e) {}
+    }
+    var pendingOverageCost = null;
+    var pendingOverageTypeLabel = null;
+    var pendingOverageVideoRef = null;
+    function openOverageAckModal(){
+      var overlay = document.getElementById('apiOverageAckOverlay');
+      if (overlay) { overlay.classList.remove('hidden'); overlay.setAttribute('aria-hidden', 'false'); }
+    }
+    function closeOverageAckModal(){
+      var overlay = document.getElementById('apiOverageAckOverlay');
+      if (overlay) { overlay.classList.add('hidden'); overlay.setAttribute('aria-hidden', 'true'); }
+    }
+    function runPendingOverageSpend(){
+      var cost = pendingOverageCost;
+      var typeLabel = pendingOverageTypeLabel;
+      var videoRef = pendingOverageVideoRef != null ? pendingOverageVideoRef : '';
+      pendingOverageCost = null;
+      pendingOverageTypeLabel = null;
+      pendingOverageVideoRef = null;
+      if (cost == null || cost < 0) return;
+      var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+      if (!user) return;
+      setOverageAck(user);
+      var result = window.VACAuth && window.VACAuth.spendCredits && window.VACAuth.spendCredits(cost, { note: 'API request — ' + typeLabel, ref: 'API-' + Date.now() });
+      if (!result || !result.ok) {
+        openCreditBlockModal(cost, Number(user.credits) || 0, result && result.error === 'Overage limit reached');
+        return;
+      }
+      user = window.VACAuth.getUser();
+      user.api_credits_used_month = (Number(user.api_credits_used_month) || 0) + cost;
+      user.api_calls = Array.isArray(user.api_calls) ? user.api_calls : [];
+      user.api_calls.unshift({ ts: new Date().toISOString(), type: typeLabel, cost: cost, ref: videoRef, status: 'success' });
+      user.api_calls = user.api_calls.slice(0, 50);
+      if (window.VACAuth.setUser) window.VACAuth.setUser(user);
+      refreshApiCreditsUI();
+      var toastEl = document.getElementById('toast');
+      if (toastEl) { toastEl.textContent = 'API request simulated — ' + cost + ' credit' + (cost !== 1 ? 's' : '') + ' used.'; toastEl.style.display = 'block'; toastEl.classList.add('show'); setTimeout(function(){ toastEl.classList.remove('show'); setTimeout(function(){ toastEl.style.display = 'none'; }, 220); }, 2000); }
+    }
+    var API_PLAN_NAMES = { core: 'API Core', scale: 'API Scale', institutional: 'API Institutional' };
+    function refreshApiCreditsUI(){
+      var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+      var remainingEl = document.getElementById('apiCreditsRemaining');
+      var usedEl = document.getElementById('apiCreditsUsedMonth');
+      var listEl = document.getElementById('apiRecentCallsList');
+      var planNameEl = document.getElementById('apiUsagePlanName');
+      var monthlyEl = document.getElementById('apiUsageMonthlyCommit');
+      var renewalEl = document.getElementById('apiUsageRenewal');
+      var remainingWithinCommit = user ? Math.max(0, Number(user.credits) || 0) : 0;
+      if (remainingEl) remainingEl.textContent = user ? remainingWithinCommit : '—';
+      if (usedEl) usedEl.textContent = user ? (Number(user.api_credits_used_month) || 0) : '—';
+      if (planNameEl) planNameEl.textContent = (user && user.api_plan && API_PLAN_NAMES[user.api_plan]) ? API_PLAN_NAMES[user.api_plan] : '—';
+      if (monthlyEl) monthlyEl.textContent = (user && user.api_credits_monthly != null) ? Number(user.api_credits_monthly) : '—';
+      var renewStr = '—';
+      if (user && user.api_plan_renew_at) {
+        try { var d = new Date(user.api_plan_renew_at); if (!isNaN(d.getTime())) renewStr = d.toLocaleDateString(); } catch (e) {}
+      } else if (user && user.api_plan_updated_at) {
+        try { var d = new Date(user.api_plan_updated_at); if (!isNaN(d.getTime())) { d.setDate(d.getDate() + 30); renewStr = d.toLocaleDateString(); } } catch (e) {}
+      }
+      if (renewalEl) renewalEl.textContent = renewStr;
+      var overageRow = document.getElementById('apiOverageRow');
+      var overageCreditsEl = document.getElementById('apiOverageCredits');
+      var overageCostEl = document.getElementById('apiOverageCost');
+      var used = user ? (Number(user.api_credits_used_month) || 0) : 0;
+      var commit = user ? (Number(user.api_credits_monthly) || 0) : 0;
+      if (commit > 0 && used > commit) {
+        var over = used - commit;
+        if (overageRow) overageRow.style.display = '';
+        if (overageCreditsEl) overageCreditsEl.textContent = over;
+        var costStr = '—';
+        var price = user ? (Number(user.api_plan_price) || 0) : 0;
+        if (price > 0 && commit > 0) {
+          var rate = (price / commit) * 1.10;
+          var extraBillingNow = over * rate;
+          costStr = '€' + extraBillingNow.toFixed(2);
+        }
+        if (overageCostEl) overageCostEl.textContent = costStr;
+      } else {
+        if (overageRow) overageRow.style.display = 'none';
+        if (overageCreditsEl) overageCreditsEl.textContent = '—';
+        if (overageCostEl) overageCostEl.textContent = '—';
+      }
+      if (listEl) {
+        var calls = (user && Array.isArray(user.api_calls)) ? user.api_calls : [];
+        listEl.innerHTML = calls.slice(0, 10).map(function(c){
+          var ts = c.ts ? new Date(c.ts).toLocaleString() : '—';
+          return '<li>' + ts + ' · ' + (c.type || '—') + ' · ' + (c.cost != null ? c.cost : '—') + ' cr</li>';
+        }).join('') || '<li class="muted">No recent calls</li>';
+      }
+    }
+    function getSimulateCost(){
+      var sel = document.getElementById('apiSimType');
+      var v = sel ? sel.value : 'instant';
+      if (v === 'instant') return 1;
+      if (v === 'verified_verify') return 3;
+      if (v === 'verified_full') return 4;
+      return 1;
+    }
+    function getSimulateTypeLabel(){
+      var sel = document.getElementById('apiSimType');
+      var v = sel ? sel.value : 'instant';
+      if (v === 'instant') return 'InstantCheck';
+      if (v === 'verified_verify') return 'Verified+ verify-only';
+      if (v === 'verified_full') return 'Verified+ full';
+      return 'InstantCheck';
+    }
+    function onSimulateApiRequest(){
+      var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+      var role = user ? String(user.role || '').toLowerCase() : '';
+      if (role !== 'api_enterprise') {
+        var toastEl = document.getElementById('toast');
+        if (toastEl) { toastEl.textContent = 'Sign in as API Enterprise to simulate requests.'; toastEl.style.display = 'block'; toastEl.classList.add('show'); setTimeout(function(){ toastEl.classList.remove('show'); }, 2500); }
+        return;
+      }
+      var cost = getSimulateCost();
+      var available = Number(user.credits) || 0;
+      var typeLabel = getSimulateTypeLabel();
+      var videoRefEl = document.getElementById('simulateVideoUrl');
+      var videoRef = (videoRefEl && videoRefEl.value) ? String(videoRefEl.value).trim() : '';
+      if (role !== 'api_enterprise' && available < cost) {
+        openCreditBlockModal(cost, available, false);
+        return;
+      }
+      if (role === 'api_enterprise' && available >= 0 && (available - cost) < 0 && !hasOverageAck(user)) {
+        pendingOverageCost = cost;
+        pendingOverageTypeLabel = typeLabel;
+        pendingOverageVideoRef = videoRef;
+        openOverageAckModal();
+        return;
+      }
+      var result = window.VACAuth && window.VACAuth.spendCredits && window.VACAuth.spendCredits(cost, { note: 'API request — ' + typeLabel, ref: 'API-' + Date.now() });
+      if (!result || !result.ok) {
+        openCreditBlockModal(cost, available, result && result.error === 'Overage limit reached');
+        return;
+      }
+      user = window.VACAuth.getUser();
+      user.api_credits_used_month = (Number(user.api_credits_used_month) || 0) + cost;
+      user.api_calls = Array.isArray(user.api_calls) ? user.api_calls : [];
+      user.api_calls.unshift({ ts: new Date().toISOString(), type: typeLabel, cost: cost, ref: videoRef, status: 'success' });
+      user.api_calls = user.api_calls.slice(0, 50);
+      if (window.VACAuth.setUser) window.VACAuth.setUser(user);
+      refreshApiCreditsUI();
+      var toastEl = document.getElementById('toast');
+      if (toastEl) { toastEl.textContent = 'API request simulated — ' + cost + ' credit' + (cost !== 1 ? 's' : '') + ' used.'; toastEl.style.display = 'block'; toastEl.classList.add('show'); setTimeout(function(){ toastEl.classList.remove('show'); setTimeout(function(){ toastEl.style.display = 'none'; }, 220); }, 2000); }
+    }
+    function wireApiCredits(){
+      var overlay = document.getElementById('creditBlockOverlay');
+      var cancelBtn = document.getElementById('creditBlockCancel');
+      var simBtn = document.getElementById('simulateApiBtn');
+      if (overlay) overlay.addEventListener('click', function(e){ if (e.target === overlay) closeCreditBlockModal(); });
+      if (cancelBtn) cancelBtn.addEventListener('click', closeCreditBlockModal);
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && overlay && !overlay.classList.contains('hidden')) closeCreditBlockModal(); });
+      if (simBtn) simBtn.addEventListener('click', onSimulateApiRequest);
+      var overageAckOverlay = document.getElementById('apiOverageAckOverlay');
+      var overageAckContinue = document.getElementById('apiOverageAckContinue');
+      var overageAckCancel = document.getElementById('apiOverageAckCancel');
+      if (overageAckOverlay) overageAckOverlay.addEventListener('click', function(e){ if (e.target === overageAckOverlay) { closeOverageAckModal(); pendingOverageCost = null; pendingOverageTypeLabel = null; pendingOverageVideoRef = null; } });
+      if (overageAckCancel) overageAckCancel.addEventListener('click', function(){ closeOverageAckModal(); pendingOverageCost = null; pendingOverageTypeLabel = null; pendingOverageVideoRef = null; });
+      document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape' && overageAckOverlay && !overageAckOverlay.classList.contains('hidden')) {
+          closeOverageAckModal();
+          pendingOverageCost = null;
+          pendingOverageTypeLabel = null;
+          pendingOverageVideoRef = null;
+        }
+      });
+      if (overageAckContinue) overageAckContinue.addEventListener('click', function(){ closeOverageAckModal(); runPendingOverageSpend(); });
+      refreshApiCreditsUI();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireApiCredits);
+    else wireApiCredits();
+  })();
+  </script>
+  <script>
+  (function(){
+    function renderUserWidget(){
+      var slot = document.getElementById('userWidgetSlot');
+      if(!slot) return;
+      var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+      if(!user) return;
+
+      var isEnterprise = String(user.role || '').toLowerCase() === 'enterprise';
+      var isApiEnterprise = String(user.role || '').toLowerCase() === 'api_enterprise';
+      var roleLabel = isEnterprise ? 'Enterprise' : isApiEnterprise ? 'API Enterprise' : 'Consumer';
+      var dropdownHtml = '<button type="button" class="userMenuBtn" data-action="profile">Profile</button>' +
+        '<button type="button" class="userMenuBtn" data-action="credits">My credit wallet</button>';
+      if(isEnterprise){
+        dropdownHtml += '<button type="button" class="userMenuBtn" data-action="governance">Open Governance Console</button>';
+      }
+      if(isApiEnterprise){
+        dropdownHtml += '<button type="button" class="userMenuBtn" data-action="reset-demo-wallet">Reset demo wallet</button>';
+      }
+      dropdownHtml += '<button type="button" class="userMenuBtn" data-action="signout">Sign out</button>';
+
+      var html = '<div class="userWidget" id="userWidgetRoot">' +
+        '<button type="button" class="userWidgetTrigger" id="userWidgetTrigger" aria-haspopup="true" aria-expanded="false">' +
+          '<img class="userAvatar" src="' + (user.avatar || '') + '" alt="">' +
+          '<span class="userName">' + (user.name || user.email || '') + '</span>' +
+          '<span class="rolePill">' + roleLabel + '</span>' +
+        '</button>' +
+        '<div class="userWidgetDropdown" id="userWidgetDropdown" hidden>' + dropdownHtml + '</div>' +
+      '</div>';
+      slot.innerHTML = html;
+
+      var root = document.getElementById('userWidgetRoot');
+      var trigger = document.getElementById('userWidgetTrigger');
+      var dropdown = document.getElementById('userWidgetDropdown');
+
+      function closeDropdown(){
+        if(dropdown) dropdown.hidden = true;
+        if(trigger) trigger.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('click', onOutsideClick);
+      }
+      function openDropdown(){
+        if(dropdown) dropdown.hidden = false;
+        if(trigger) trigger.setAttribute('aria-expanded', 'true');
+        setTimeout(function(){ document.addEventListener('click', onOutsideClick); }, 0);
+      }
+      function onOutsideClick(e){
+        if(root && !root.contains(e.target)) closeDropdown();
+      }
+
+      if(trigger){
+        trigger.onclick = function(e){
+          e.stopPropagation();
+          if(dropdown && dropdown.hidden) openDropdown();
+          else closeDropdown();
+        };
+      }
+      if(dropdown){
+        dropdown.onclick = function(e){ e.stopPropagation(); };
+        var actions = dropdown.querySelectorAll('[data-action]');
+        for(var i = 0; i < actions.length; i++){
+          actions[i].onclick = function(){
+            var action = this.getAttribute('data-action');
+            if(action === 'profile') { if (window.showToast) window.showToast('Profile (demo)'); }
+            else if(action === 'credits'){
+              window.location.href = './credits.html';
+            } else if(action === 'governance'){
+              try{ sessionStorage.setItem('vac_enterprise_return', 'api'); }catch(err){}
+              window.location.href = './b2b.html';
+            } else if(action === 'reset-demo-wallet'){
+              var resetResult = window.VACAuth && window.VACAuth.resetDemoWallet && window.VACAuth.resetDemoWallet();
+              if(resetResult && resetResult.ok){
+                var toastEl = document.getElementById('toast');
+                if(toastEl){ toastEl.textContent = 'Demo wallet reset.'; toastEl.style.display = 'block'; toastEl.classList.add('show'); setTimeout(function(){ toastEl.classList.remove('show'); setTimeout(function(){ toastEl.style.display = 'none'; }, 220); }, 2500); }
+                setTimeout(function(){ location.reload(); }, 900);
+              } else {
+                var toastEl = document.getElementById('toast');
+                if(toastEl){ toastEl.textContent = (resetResult && resetResult.error) ? resetResult.error : 'Could not reset'; toastEl.style.display = 'block'; toastEl.classList.add('show'); setTimeout(function(){ toastEl.classList.remove('show'); setTimeout(function(){ toastEl.style.display = 'none'; }, 220); }, 2500); }
+              }
+            }
+            else if(action === 'signout'){
+              if(window.VACAuth && window.VACAuth.signOut) window.VACAuth.signOut();
+              window.location.href = './platform.html';
+            }
+            closeDropdown();
+          };
+        }
+      }
+    }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderUserWidget);
+    else renderUserWidget();
+  })();
+  </script>
+</body>
+</html>

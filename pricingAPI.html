@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VACTification — Enterprise API Pricing</title>
+  <link rel="stylesheet" href="./css/app.css" />
+  <style>
+    body { max-width: 960px; margin: 0 auto; padding: 10px 16px 16px; }
+    .pricingHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .pricingHeader h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .pricingHeader .subtitle { margin: 2px 0 0; font-size: 13px; color: var(--muted); line-height: 1.35; }
+    .btnRow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .section { margin-bottom: 22px; }
+    .section h2 { font-size: 15px; font-weight: 700; margin: 0 0 8px; color: var(--text); }
+    .section .muted { font-size: 12px; line-height: 1.5; margin-top: 4px; color: var(--muted); }
+    .heroBullets { margin: 0; padding-left: 20px; line-height: 1.6; font-size: 13px; color: var(--muted); }
+    .planGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 780px) { .planGrid { grid-template-columns: 1fr; } }
+    .planCard { display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,.10); border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,.03); }
+    .planCard .planName { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .planCard .creditsMonth { font-size: 15px; font-weight: 700; color: var(--brand); margin-bottom: 2px; }
+    .planCard .priceMonth { font-size: 17px; font-weight: 650; margin: 6px 0 2px; letter-spacing: .02em; }
+    .planCard .effective { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .planCard .overusage { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+    .planCard .planCta { margin-top: auto; padding-top: 10px; }
+    .infoBlock { border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,.03); font-size: 12px; line-height: 1.5; color: var(--muted); margin-bottom: 14px; }
+    .infoBlock h2 { font-size: 15px; font-weight: 700; margin: 0 0 8px; color: var(--text); }
+    .infoBlock ul { margin: 0; padding-left: 18px; }
+    .customBlock { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 14px 16px; background: rgba(255,255,255,.04); margin-bottom: 14px; }
+    .customBlock h2 { font-size: 15px; font-weight: 700; margin: 0 0 8px; color: var(--text); }
+    .customBlock p { margin: 0 0 6px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .customBlock .planCta { margin-top: 12px; }
+    .platformLink { display: inline-block; margin-bottom: 12px; font-size: 13px; }
+    .platformLink a { color: var(--brand); text-decoration: none; }
+    .platformLink a:hover { text-decoration: underline; }
+    .pageFooter { border-top: 1px solid rgba(255,255,255,.08); margin-top: 14px; padding-top: 10px; padding-bottom: 6px; }
+    .pageFooter .footerRow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .pageFooter .footerBrand { display: flex; align-items: center; gap: 8px; }
+    .pageFooter .footerBrand .footerName { font-weight: 700; font-size: 14px; }
+    .pageFooter .footerBrand .footerEnv { font-size: 11px; color: var(--muted); margin-left: 2px; }
+    .pageFooter .footerLinks { font-size: 12px; color: var(--muted); }
+    .pageFooter .footerLinks a { color: var(--muted); text-decoration: none; margin-left: 10px; }
+    .pageFooter .footerLinks a:hover { color: var(--text); }
+    .pageFooter .footerCopy { font-size: 11px; color: var(--muted); margin-top: 8px; }
+    .toastApi { font-size: 13px; padding: 10px 14px; border-radius: 10px; background: rgba(77,185,255,.12); border: 1px solid rgba(77,185,255,.25); margin-bottom: 10px; display: none; }
+    .toastApi.show { display: block; }
+    .currentPlanLine { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .currentPlanLine.hidden { display: none !important; }
+    .currentPlanLine strong { color: var(--brand); }
+    .planCard.currentPlan { border-color: rgba(77,185,255,.35); background: rgba(77,185,255,.06); }
+    .apiPlanModalOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 20px; }
+    .apiPlanModalOverlay.hidden { display: none !important; }
+    .apiPlanModalCard { position: relative; max-width: 420px; width: 100%; border-radius: 14px; border: 1px solid rgba(255,255,255,.10); background: rgba(14,24,38,.96); box-shadow: 0 20px 50px rgba(0,0,0,.5); padding: 20px; }
+    .apiPlanModalCard .apiPlanModalClose { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border: none; background: rgba(255,255,255,.08); color: var(--text); border-radius: 8px; cursor: pointer; font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+    .apiPlanModalCard .apiPlanModalClose:hover { background: rgba(255,255,255,.12); }
+    .apiPlanModalCard .apiPlanModalTitle { font-size: 16px; font-weight: 700; margin: 0 0 10px; padding-right: 36px; }
+    .apiPlanModalCard .apiPlanModalMeta { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.4; }
+    .apiPlanModalCard .apiPlanModalWhat { font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    .apiPlanModalCard .apiPlanModalWhatList { margin: 0 0 18px; padding-left: 18px; font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .apiPlanModalCard .apiPlanModalActions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="pricingHeader">
+    <div>
+      <h1>Enterprise API Integration</h1>
+      <p class="subtitle">Automated verification infrastructure for high-volume environments.</p>
+    </div>
+    <div class="btnRow">
+      <a href="./api.html" class="btn secondary">Open API dashboard</a>
+      <a href="./platform.html" class="btn ghost">Back to platform</a>
+    </div>
+  </div>
+
+  <section class="section">
+    <h2 style="margin-bottom:8px;">Overview</h2>
+    <ul class="heroBullets">
+      <li>Machine-to-machine verification (no manual UI required)</li>
+      <li>Flexible label selection per request</li>
+      <li>Governed verification outputs (auditable, traceable)</li>
+      <li>Scalable credit architecture with overusage billing</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>API plans</h2>
+    <p id="currentPlanLine" class="currentPlanLine hidden"></p>
+    <div id="apiToast" class="toastApi"></div>
+    <div class="planGrid">
+      <div class="planCard" data-plan="core">
+        <div class="planName">API Core</div>
+        <div class="creditsMonth">1200 credits / month</div>
+        <div class="priceMonth">€ 1500,-</div>
+        <div class="effective">€1.25 per credit</div>
+        <div class="overusage">Overusage: €1.38 per credit</div>
+        <div class="planCta"><button type="button" class="btn apiPlanBtn" data-plan="core">Select plan</button></div>
+      </div>
+      <div class="planCard" data-plan="scale">
+        <div class="planName">API Scale</div>
+        <div class="creditsMonth">2400 credits / month</div>
+        <div class="priceMonth">€ 2900,-</div>
+        <div class="effective">€1.21 per credit</div>
+        <div class="overusage">Overusage: €1.33 per credit</div>
+        <div class="planCta"><button type="button" class="btn apiPlanBtn" data-plan="scale">Select plan</button></div>
+      </div>
+      <div class="planCard" data-plan="institutional">
+        <div class="planName">API Institutional</div>
+        <div class="creditsMonth">4800 credits / month</div>
+        <div class="priceMonth">€ 5600,-</div>
+        <div class="effective">€1.17 per credit</div>
+        <div class="overusage">Overusage: €1.29 per credit</div>
+        <div class="planCta"><button type="button" class="btn apiPlanBtn" data-plan="institutional">Select plan</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="infoBlock">
+      <h2>Credit structure</h2>
+      <ul>
+        <li>InstantCheck — 1 credit</li>
+        <li>Verified+ (verification only) — 3 credits</li>
+        <li>Verified+ (full package) — 4 credits</li>
+      </ul>
+    </div>
+    <div class="infoBlock">
+      <h2>Overusage billing</h2>
+      <p class="muted" style="margin:0;">Monthly minimum commitment applies. Additional usage is billed at 110% of your committed tier rate (demo).</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="customBlock">
+      <h2>Custom API Agreement</h2>
+      <p>For volumes above 4800 credits per month.</p>
+      <p>Structured volume pricing.</p>
+      <p>Transparent rate brackets.</p>
+      <p class="muted" style="margin-top:10px; margin-bottom:8px;">Indicative tiers (demo):</p>
+      <ul style="margin:0; padding-left:18px; line-height:1.8;">
+        <li><strong>5,000–9,999</strong> credits/month — <strong>€1.15</strong> per credit</li>
+        <li><strong>10,000–24,999</strong> credits/month — <strong>€1.12</strong> per credit</li>
+        <li><strong>25,000+</strong> credits/month — <strong>€1.08</strong> per credit</li>
+      </ul>
+      <p class="muted" style="margin-top:10px;">Final rates and minimum commitment are defined in the custom agreement.</p>
+      <div class="planCta">
+        <a href="mailto:sales@vactification.com" class="btn" style="text-decoration:none;">Contact Enterprise Sales</a>
+      </div>
+    </div>
+  </section>
+
+  <p class="platformLink"><a href="./platform.html">Open Platform</a></p>
+
+  <div id="apiPlanModalOverlay" class="apiPlanModalOverlay hidden" aria-hidden="true">
+    <div class="apiPlanModalCard" onclick="event.stopPropagation()">
+      <button type="button" class="apiPlanModalClose" id="apiPlanModalClose" aria-label="Close">×</button>
+      <div class="apiPlanModalTitle" id="apiPlanModalTitle">—</div>
+      <div class="apiPlanModalMeta" id="apiPlanModalMeta">—</div>
+      <div class="apiPlanModalWhat">What happens next</div>
+      <ul class="apiPlanModalWhatList">
+        <li>Plan becomes active immediately (demo)</li>
+        <li>Credits refresh monthly (demo)</li>
+        <li>Usage beyond plan billed at tier rate (demo)</li>
+      </ul>
+      <div class="apiPlanModalActions">
+        <button type="button" class="btn" id="apiPlanModalApply">Apply plan (demo)</button>
+        <button type="button" class="btn secondary" id="apiPlanModalCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/core/auth.js"></script>
+  <script>
+    (function(){
+      var API_PLAN_DATA = {
+        core: { name: 'API Core', credits: 1200, price: 1500 },
+        scale: { name: 'API Scale', credits: 2400, price: 2900 },
+        institutional: { name: 'API Institutional', credits: 4800, price: 5600 }
+      };
+      var toast = document.getElementById('apiToast');
+      var currentPlanLine = document.getElementById('currentPlanLine');
+      var modalOverlay = document.getElementById('apiPlanModalOverlay');
+      var modalTitle = document.getElementById('apiPlanModalTitle');
+      var modalMeta = document.getElementById('apiPlanModalMeta');
+      var modalApply = document.getElementById('apiPlanModalApply');
+      var modalCancel = document.getElementById('apiPlanModalCancel');
+      var modalClose = document.getElementById('apiPlanModalClose');
+      var pendingApiPlan = null;
+
+      function showToast(msg){
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(function(){ toast.classList.remove('show'); }, 4500);
+      }
+
+      function updateCurrentPlanUI(){
+        var u = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+        var planKey = u && u.api_plan;
+        var plan = planKey && API_PLAN_DATA[planKey];
+        document.querySelectorAll('.planCard').forEach(function(card){
+          card.classList.toggle('currentPlan', card.getAttribute('data-plan') === planKey);
+        });
+        if (currentPlanLine) {
+          if (plan) {
+            currentPlanLine.textContent = '';
+            currentPlanLine.innerHTML = 'Current plan: <strong>' + plan.name + '</strong> — ' + plan.credits + ' credits/month';
+            currentPlanLine.classList.remove('hidden');
+          } else {
+            currentPlanLine.classList.add('hidden');
+            currentPlanLine.textContent = '';
+          }
+        }
+      }
+
+      function openPlanModal(planKey){
+        var plan = planKey && API_PLAN_DATA[planKey];
+        if (!plan) return;
+        var u = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+        if (!u || String(u.role || '').toLowerCase() !== 'api_enterprise') {
+          showToast('Sign in with an API Enterprise account to select a plan.');
+          return;
+        }
+        pendingApiPlan = planKey;
+        if (modalTitle) modalTitle.textContent = 'Apply ' + plan.name + '?';
+        if (modalMeta) modalMeta.textContent = plan.credits + ' credits/month · €' + plan.price + ',-';
+        if (modalOverlay) { modalOverlay.classList.remove('hidden'); modalOverlay.setAttribute('aria-hidden', 'false'); }
+      }
+
+      function closePlanModal(){
+        pendingApiPlan = null;
+        if (modalOverlay) { modalOverlay.classList.add('hidden'); modalOverlay.setAttribute('aria-hidden', 'true'); }
+      }
+
+      function onApplyPlan(){
+        if (!pendingApiPlan) return;
+        var plan = API_PLAN_DATA[pendingApiPlan];
+        if (!plan) return;
+        var u = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+        if (!u || String(u.role || '').toLowerCase() !== 'api_enterprise') return;
+        u.api_plan = pendingApiPlan;
+        u.api_plan_price = plan.price;
+        u.api_credits_monthly = plan.credits;
+        u.api_plan_updated_at = new Date().toISOString();
+        u.api_plan_renew_at = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        u.api_credits_used_month = 0;
+        u.credits = plan.credits;
+        if (window.VACAuth && window.VACAuth.setUser) window.VACAuth.setUser(u);
+        showToast('Plan applied: ' + plan.name + ' — ' + plan.credits + ' credits/month');
+        updateCurrentPlanUI();
+        closePlanModal();
+      }
+
+      document.querySelectorAll('.apiPlanBtn').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var planKey = btn.getAttribute('data-plan');
+          openPlanModal(planKey);
+        });
+      });
+      if (modalOverlay) modalOverlay.addEventListener('click', function(e){ if (e.target === modalOverlay) closePlanModal(); });
+      if (modalClose) modalClose.addEventListener('click', closePlanModal);
+      if (modalCancel) modalCancel.addEventListener('click', closePlanModal);
+      if (modalApply) modalApply.addEventListener('click', onApplyPlan);
+      document.addEventListener('keydown', function(e){
+        if (e.key === 'Escape' && modalOverlay && !modalOverlay.classList.contains('hidden')) closePlanModal();
+      });
+
+      updateCurrentPlanUI();
+    })();
+  </script>
+
+  <footer class="pageFooter">
+    <div class="footerRow">
+      <div class="footerBrand">
+        <span class="footerName">VACTification</span>
+        <span class="footerEnv muted">Pre-PoC demonstration environment</span>
+      </div>
+      <div class="footerLinks">
+        <a href="javascript:void(0)" onclick="alert('Demo: Terms'); return false;">Terms</a>
+        <a href="javascript:void(0)" onclick="alert('Demo: Privacy'); return false;">Privacy</a>
+        <a href="javascript:void(0)" onclick="alert('Demo: Contact'); return false;">Contact</a>
+      </div>
+    </div>
+    <div class="footerCopy">© VACTification</div>
+  </footer>
+
+</body>
+</html>

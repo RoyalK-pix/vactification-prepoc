@@ -1,0 +1,4860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- DEPLOY-CHECK: 2025-12-23 A2 -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VACTification — Pre-PoC</title>
+
+  <link rel="stylesheet" href="./css/app.css">
+
+  <style>
+/* ===== VACTification Design Tokens v1.0 ===== */
+:root{
+  /* Brand */
+  --vx-blue:#4DB9FF;
+  --vx-bg:#0D1117;
+
+  /* Surfaces */
+  --vx-card:rgba(255,255,255,0.03);
+  --vx-card-2:rgba(255,255,255,0.04);
+  --vx-border:rgba(255,255,255,0.08);
+  --vx-border-2:rgba(255,255,255,0.12);
+
+  /* Text */
+  --vx-text:rgba(255,255,255,0.90);
+  --vx-text-2:rgba(255,255,255,0.75);
+  --vx-text-3:rgba(255,255,255,0.55);
+
+  /* Radius */
+  --vx-r-lg:14px;
+  --vx-r-md:10px;
+  --vx-r-sm:8px;
+
+  /* Spacing */
+  --vx-pad-card:22px;
+  --vx-gap:14px;
+
+  /* Shadows */
+  --vx-shadow-card:0 10px 30px rgba(0,0,0,0.35);
+  --vx-shadow-glow:
+    0 0 0 1px rgba(77,185,255,0.08),
+    0 10px 40px rgba(0,0,0,0.45);
+
+  /* Focus */
+  --vx-focus:0 0 0 2px rgba(77,185,255,0.15);
+
+  /* Motion */
+  --vx-ease:0.18s ease;
+}
+
+/* =========================
+   Platform topbar clone (index)
+   ========================= */
+:root{
+  --acc:#4DB9FF;
+  --bg0:#070B14;
+  --bg1:#0B1224;
+  --ink:#EAF2FF;
+  --mut:rgba(234,242,255,.72);
+  --line:rgba(255,255,255,.10);
+}
+
+body{
+  background:
+    radial-gradient(1100px 650px at 18% 8%, rgba(77,185,255,.18) 0%, rgba(77,185,255,0) 60%),
+    radial-gradient(900px 600px at 85% 25%, rgba(120,90,255,.10) 0%, rgba(120,90,255,0) 55%),
+    linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 55%, #070A12 100%) !important;
+  color: var(--ink);
+}
+
+/* FULL reset of the global app.css header rule */
+header.wizHeader{
+  display:block !important;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+}
+
+/* Match platform container */
+.wizHeader .pWrap{
+  max-width:1180px;
+  margin:0 auto;
+  padding:18px 16px 0;
+}
+
+.wizHeader .topbar{
+  width:100%;
+  position:relative;
+  z-index:1000;
+  overflow:visible;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:6px 16px;
+  border-radius:18px;
+  background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow:0 10px 40px rgba(0,0,0,.45);
+  backdrop-filter: blur(10px);
+}
+.wizHeader .topbar::after{
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:18px;
+  pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 42%);
+  opacity:.75;
+  z-index:0;
+}
+.wizHeader .topbar > *{
+  position:relative;
+  z-index:1;
+}
+
+/* EXACT platform logo behavior */
+.wizHeader .brandLeft{
+  align-items:center;
+  display:flex;
+  gap:12px;
+  min-width:0;
+}
+.wizHeader .brandLeft img{
+  height:74px;
+  width:auto;
+  max-width:140px;
+  flex:0 0 auto;
+  display:block;
+  object-fit:contain;
+
+  margin:-6px 16px -6px -16px;
+  border-radius:18px 0 0 18px;
+
+  border:none;
+  background:none;
+  box-shadow:none;
+  padding:0;
+}
+
+.wizHeader .brandTxt{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:2px;
+  min-width:0;
+}
+.wizHeader .brandTxt .name{
+  font-weight:900;
+  letter-spacing:.25px;
+  line-height:1.15;
+  font-size:18px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+
+  color:rgba(234,242,255,.98);
+  background:linear-gradient(90deg,
+    rgba(255,255,255,.98) 0%,
+    rgba(207,232,255,.92) 48%,
+    rgba(255,255,255,.98) 100%
+  );
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-shadow:0 1px 0 rgba(0,0,0,.22);
+}
+.wizHeader .brandTxt .sub{
+  font-size:11.5px;
+  color:rgba(234,242,255,.52);
+  opacity:.86;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.wizHeader .topRight{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+
+.wizHeader .pill{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 10px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);
+  color:rgba(234,242,255,.78);
+  font-weight:800;
+  font-size:12.5px;
+}
+.wizHeader .pill.subtle{
+  opacity:.9;
+}
+.wizHeader .pill .dot{
+  width:7px;height:7px;border-radius:999px;
+  background:rgba(77,185,255,.95);
+  box-shadow:0 0 0 3px rgba(77,185,255,.16);
+}
+
+/* Make existing user widget blend in (no structural changes) */
+#userWidgetSlot .userWidgetTrigger{
+  border-color: rgba(255,255,255,.10);
+  background: rgba(255,255,255,.04);
+  border-radius: 14px;
+}
+#userWidgetSlot .userWidgetTrigger:hover{
+  background: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.16);
+}
+
+/* Back to platform button: premium ghost */
+.backLinkRow{
+  margin-bottom: 12px;
+}
+.btn.ghost, a.btn.ghost{
+  border: 1px solid rgba(255,255,255,.12) !important;
+  background: rgba(255,255,255,.03) !important;
+  color: rgba(234,242,255,.86) !important;
+  border-radius: 999px !important;
+}
+.btn.ghost:hover, a.btn.ghost:hover{
+  border-color: rgba(77,185,255,.32) !important;
+  box-shadow: 0 0 0 1px rgba(77,185,255,.16), 0 0 18px rgba(77,185,255,.12) !important;
+  transform: translateY(-1px);
+}
+
+.labelHighlight {
+  color: #4DB9FF;
+  font-weight: 600;
+  font-size: 1.08em;
+  letter-spacing: 0.2px;
+  text-shadow: 0 0 8px rgba(77,185,255,0.25);
+}
+
+.labelHighlight sup {
+  font-size: 0.6em;
+  vertical-align: super;
+  margin-left: 2px;
+}
+
+/* Premium RESULT badge */
+#gStatusBadge {
+  background: rgba(77,185,255,0.12);
+  border: 1px solid rgba(77,185,255,0.45);
+  color: rgba(77,185,255,0.95);
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,0.18),
+    0 0 12px rgba(77,185,255,0.10);
+}
+
+/* Logged-in user widget (demo only) */
+.userWidget { display:flex; align-items:center; gap:10px; position: relative; }
+.userWidgetTrigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.06);
+  border-radius: 12px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.userWidgetTrigger:hover { background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.18); }
+.userAvatar { width:28px; height:28px; border-radius:999px; object-fit:cover; display:block; }
+.userName { font-weight:700; font-size:13px; opacity:.95; }
+.rolePill { font-size:11px; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); }
+.userWidgetDropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 6px;
+  min-width: 140px;
+  padding: 6px 0;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(11,18,36,.98);
+  box-shadow: 0 10px 32px rgba(0,0,0,.4);
+  z-index: 1000;
+}
+.userWidgetDropdown button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 14px;
+  border: none;
+  background: none;
+  color: rgba(234,242,255,.9);
+  font-size: 13px;
+  cursor: pointer;
+}
+.userWidgetDropdown button:hover { background: rgba(255,255,255,.08); }
+
+.creditBlockOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 20px; }
+.creditBlockOverlay.hidden { display: none !important; }
+.creditBlockCard { max-width: 420px; width: 100%; border-radius: 14px; border: 1px solid rgba(255,255,255,.10); background: rgba(14,24,38,.96); box-shadow: 0 20px 50px rgba(0,0,0,.5); padding: 20px; }
+
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(10px); padding: 10px 14px; border-radius: 999px; font-size: 13px; background: rgba(0,0,0,.75); border: 1px solid rgba(255,255,255,.12); color: rgba(234,242,255,.95); z-index: 9999; opacity: 0; transition: opacity .2s ease, transform .2s ease; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== Entry card premium polish ===== */
+
+.entryCard{
+  position:relative;
+  border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(
+      180deg,
+      rgba(255,255,255,.05),
+      rgba(255,255,255,.02)
+  );
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 12px 40px rgba(0,0,0,.45),
+    inset 0 1px 0 rgba(255,255,255,.06);
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    border-color .18s ease;
+}
+
+/* subtle glass sheen */
+.entryCard::after{
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.12),
+    rgba(255,255,255,0) 40%
+  );
+  opacity:.55;
+}
+
+/* hover micro-lift */
+.entryCard:hover{
+  transform:translateY(-2px);
+  border-color:rgba(77,185,255,.35);
+  box-shadow:
+    0 18px 55px rgba(0,0,0,.55),
+    0 0 25px rgba(77,185,255,.18);
+}
+
+/* ===== Motto hierarchy ===== */
+
+.heroLead{
+  font-size:15px;
+  letter-spacing:.3px;
+  color:rgba(234,242,255,.70);
+  text-align:center;
+  margin-top:18px;
+  margin-bottom:22px;
+}
+
+/* ===== Quote styling ===== */
+
+.verifyQuote{
+  text-align:center;
+  font-size:13px;
+  color:rgba(234,242,255,.45);
+  margin-top:16px;
+  font-style:italic;
+}
+
+/* ===== Secondary info card ===== */
+
+.infoCard{
+  margin:38px auto 0;
+  max-width:640px;
+  border-radius:16px;
+  padding:22px 26px;
+
+  border:1px solid rgba(255,255,255,.10);
+  background:linear-gradient(
+      180deg,
+      rgba(255,255,255,.04),
+      rgba(255,255,255,.02)
+  );
+
+  backdrop-filter:blur(8px);
+
+  box-shadow:
+    0 10px 35px rgba(0,0,0,.45);
+}
+
+.infoCard h3{
+  margin-bottom:12px;
+  font-size:16px;
+  font-weight:700;
+  color:rgba(234,242,255,.92);
+}
+
+.infoCard ul{
+  margin:0;
+  padding-left:18px;
+}
+
+.infoCard li{
+  margin-bottom:6px;
+  color:rgba(234,242,255,.70);
+  font-size:14px;
+}
+
+/* ===== Entry card premium polish ===== */
+
+.entryCard{
+  position:relative;
+  border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(
+      180deg,
+      rgba(255,255,255,.05),
+      rgba(255,255,255,.02)
+  );
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 12px 40px rgba(0,0,0,.45),
+    inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+/* subtle sheen */
+.entryCard::after{
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(
+    180deg,
+    rgba(255,255,255,.10),
+    rgba(255,255,255,0) 40%
+  );
+  opacity:.55;
+}
+
+/* hover micro lift */
+.entryCard:hover{
+  transform:translateY(-2px);
+  border-color:rgba(77,185,255,.35);
+  box-shadow:
+    0 18px 55px rgba(0,0,0,.55),
+    0 0 25px rgba(77,185,255,.18);
+}
+
+/* hero motto hierarchy */
+
+.heroLead{
+  font-size:15px;
+  letter-spacing:.3px;
+  color:rgba(234,242,255,.70);
+  text-align:center;
+  margin-top:18px;
+  margin-bottom:22px;
+}
+
+/* quote styling */
+
+.verifyQuote{
+  text-align:center;
+  font-size:13px;
+  color:rgba(234,242,255,.45);
+  margin-top:16px;
+  font-style:italic;
+}
+
+/* ===== Fix duplicate footer (keep bottomBar only) ===== */
+#siteFooter{ display:none !important; }
+
+/* ===== Entry screen spacing (reduce scroll) ===== */
+#entry{
+  margin-top: 10px !important;
+  padding-bottom: 18px !important;
+}
+
+/* motto + quote tighten */
+#entry .motto{
+  margin: 6px 0 12px !important;
+  font-size: 14px !important;
+  color: rgba(234,242,255,.70) !important;
+  letter-spacing: .3px;
+}
+#entry .entry-tip{
+  margin-top: 10px !important;
+  font-size: 12.5px !important;
+  color: rgba(234,242,255,.45) !important;
+  font-style: italic;
+}
+
+/* ===== Entry card premium polish (use existing class) ===== */
+.entry-card{
+  position:relative;
+  border:1px solid rgba(255,255,255,.14) !important;
+  background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)) !important;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  padding: 18px !important;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.entry-card::after{
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 40%);
+  opacity:.55;
+}
+.entry-card:hover{
+  transform: translateY(-2px);
+  border-color: rgba(77,185,255,.35) !important;
+  box-shadow: 0 18px 55px rgba(0,0,0,.55), 0 0 25px rgba(77,185,255,.18);
+}
+
+/* ===== "What happens next" block compact (no HTML change yet) ===== */
+#entry > .muted[style*="max-width:720px"]{
+  margin-top: 12px !important;
+  max-width: 640px !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  opacity: .92;
+}
+#entry > .muted[style*="max-width:720px"] > div:first-child{
+  text-align: center !important;
+  margin-bottom: 8px !important;
+  color: rgba(234,242,255,.90) !important;
+}
+#entry > .muted[style*="max-width:720px"] > div:nth-child(2){
+  text-align: center !important;
+  color: rgba(234,242,255,.66) !important;
+}
+
+/* ===== Compact entry value card ===== */
+.entryValueCard{
+  max-width: 720px;
+  margin: 18px auto 0;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 35px rgba(0,0,0,.42);
+}
+.entryValueCard .evTitle{
+  text-align:center;
+  font-weight: 750;
+  font-size: 15px;
+  color: rgba(234,242,255,.92);
+  margin-bottom: 10px;
+}
+.entryValueCard .evRow{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:10px;
+  color: rgba(234,242,255,.72);
+  font-size: 13.5px;
+}
+.entryValueCard .evItem{
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.03);
+}
+.entryValueCard .evDot{
+  width:5px;
+  height:5px;
+  border-radius: 999px;
+  background: rgba(77,185,255,.85);
+  box-shadow: 0 0 0 3px rgba(77,185,255,.12);
+}
+.entryValueCard .evNote{
+  margin-top: 10px;
+  text-align:center;
+  color: rgba(234,242,255,.52);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+/* reduce bottom spacing so entry fits without scroll */
+#entry{
+  padding-bottom: 10px !important;
+}
+
+/* Safety: ensure no hidden brand strip affects height */
+.bottomBarDivider,
+.bottomBarBrand{ display:none !important; }
+
+/* ===== Step A micro-polish ===== */
+
+/* 1) CTA button premium interaction (subtle) */
+#entry .entry-card .btnPrimary,
+#entry .entry-card button.btnPrimary,
+#entry .entry-card button{
+  transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+}
+
+#entry .entry-card .btnPrimary:hover,
+#entry .entry-card button.btnPrimary:hover,
+#entry .entry-card button:hover{
+  box-shadow:
+    0 10px 26px rgba(0,0,0,.45),
+    0 0 22px rgba(77,185,255,.18);
+  filter: brightness(1.03);
+}
+
+#entry .entry-card .btnPrimary:active,
+#entry .entry-card button.btnPrimary:active,
+#entry .entry-card button:active{
+  transform: translateY(1px);
+  box-shadow:
+    0 8px 18px rgba(0,0,0,.40),
+    0 0 14px rgba(77,185,255,.14);
+}
+
+/* 2) Quote quieter */
+#entry .entry-tip,
+#entry .verifyQuote{
+  opacity: .72 !important;
+  margin-top: 12px !important;
+}
+
+/* 3) Back to platform button (ghost consistency) */
+#entry a[href*="platform"],
+#entry .backLink,
+#entry .backBtn,
+#entry a{
+  /* only apply when it is the "Back to platform" pill */
+}
+
+#entry a[href*="platform"].btnP,
+#entry a[href*="platform"].ghost,
+#entry a[href*="platform"]{
+  border: 1px solid rgba(255,255,255,.12) !important;
+  background: rgba(255,255,255,.04) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+}
+
+#entry a[href*="platform"]:hover{
+  transform: translateY(-1px);
+  border-color: rgba(77,185,255,.25) !important;
+  box-shadow:
+    0 10px 24px rgba(0,0,0,.35),
+    0 0 18px rgba(77,185,255,.12);
+}
+
+/* ===== Step B premium polish ===== */
+#start > .card{
+  position: relative;
+  background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: var(--vx-r-lg);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.06),
+    0 18px 48px rgba(0,0,0,.42);
+  overflow: visible;
+}
+
+#start > .card::after{
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:inherit;
+  pointer-events:none;
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 38%);
+  opacity:.50;
+}
+
+#start .title,
+#start h1.title{
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: rgba(255,255,255,.96);
+  letter-spacing: -.01em;
+}
+
+#start > .card > .muted{
+  color: rgba(255,255,255,.74);
+  line-height: 1.65;
+  max-width: 760px;
+}
+
+#start .moreInfo{
+  position: relative;
+  margin-top: 12px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: var(--vx-r-md);
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+  transition:
+    border-color var(--vx-ease),
+    box-shadow var(--vx-ease),
+    background var(--vx-ease),
+    transform var(--vx-ease);
+}
+
+#start .moreInfo:hover{
+  border-color: rgba(77,185,255,.22);
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.08),
+    0 10px 24px rgba(0,0,0,.20);
+}
+
+#start .moreInfo > summary{
+  position: relative;
+  padding-right: 26px;
+  color: rgba(255,255,255,.92);
+  font-weight: 650;
+  transition: color var(--vx-ease);
+}
+
+#start .moreInfo > summary::after{
+  content: "▾";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(191,231,255,.78);
+  font-size: 13px;
+  transition:
+    transform var(--vx-ease),
+    color var(--vx-ease);
+}
+
+#start .moreInfo[open] > summary::after{
+  transform: translateY(-50%) rotate(180deg);
+}
+
+#start .moreInfo:hover > summary{
+  color: rgba(191,231,255,.96);
+}
+
+#start .moreInfo:hover > summary::after{
+  color: rgba(191,231,255,.96);
+}
+
+#start .moreInfo > summary:focus-visible{
+  outline: none;
+}
+
+#start .grid.cards{
+  gap: 28px;
+}
+
+#start .route-card{
+  position: relative;
+  min-height: 300px;
+  padding: 18px 20px 16px;
+  border-radius: var(--vx-r-lg);
+  background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018));
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.04),
+    0 18px 52px rgba(0,0,0,.34);
+  transition:
+    transform var(--vx-ease),
+    box-shadow var(--vx-ease),
+    border-color var(--vx-ease),
+    background var(--vx-ease);
+}
+
+#start .route-card::after{
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:inherit;
+  pointer-events:none;
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 36%);
+  opacity:.48;
+}
+
+#start .route-card:hover{
+  transform: translateY(-2px);
+}
+
+#start .route-card.owner{
+  background:
+    radial-gradient(700px 240px at 18% 8%, rgba(34,197,94,.10), transparent 55%),
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018));
+  box-shadow:
+    0 0 0 1px rgba(34,197,94,.10),
+    0 18px 52px rgba(0,0,0,.34);
+}
+
+#start .route-card:not(.owner){
+  background:
+    radial-gradient(700px 240px at 18% 8%, rgba(77,185,255,.12), transparent 55%),
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018));
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.10),
+    0 18px 52px rgba(0,0,0,.34);
+}
+
+#start .route-card h3{
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 700;
+  margin: 0 0 12px;
+  letter-spacing: -.01em;
+}
+
+#start .route-card p.muted{
+  color: rgba(255,255,255,.72);
+  line-height: 1.65;
+  font-size: 14px;
+}
+
+#start .route-card p.muted + p.muted{
+  margin-top: 10px;
+}
+
+#start .route-card .btn{
+  min-width: 230px;
+  margin-top: 18px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  transition:
+    transform var(--vx-ease),
+    box-shadow var(--vx-ease),
+    filter var(--vx-ease),
+    border-color var(--vx-ease);
+}
+
+#start .route-card .btn.ownerBtn{
+  box-shadow:
+    0 0 0 1px rgba(34,197,94,.26),
+    0 0 24px rgba(34,197,94,.16),
+    0 10px 24px rgba(0,0,0,.24) !important;
+}
+
+#start .route-card .btn.nonOwnerBtn{
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.24),
+    0 0 24px rgba(77,185,255,.16),
+    0 10px 24px rgba(0,0,0,.24) !important;
+}
+
+#start .route-card .btn.ownerBtn:hover{
+  box-shadow:
+    0 0 0 1px rgba(34,197,94,.34),
+    0 0 30px rgba(34,197,94,.22),
+    0 14px 34px rgba(0,0,0,.28) !important;
+}
+
+#start .route-card .btn.nonOwnerBtn:hover{
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.34),
+    0 0 30px rgba(77,185,255,.22),
+    0 14px 34px rgba(0,0,0,.28) !important;
+}
+
+#start .demoTag{
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px rgba(245,158,11,.08);
+}
+
+#start .demoTag.demoHover .demoPopover{
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(15,23,42,.98), rgba(2,6,23,.94));
+  box-shadow:
+    0 20px 60px rgba(0,0,0,.46),
+    0 0 0 1px rgba(245,158,11,.08);
+}
+
+/* ===== Step C — compact B2B upsell ===== */
+#scaleBox{
+  margin-top: 20px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--vx-r-lg);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.05),
+    0 12px 30px rgba(0,0,0,.22);
+}
+
+#scaleBox .scaleUpsellMini{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+#scaleBox .scaleUpsellCopy{
+  flex: 1 1 420px;
+  min-width: 260px;
+}
+
+#scaleBox .scaleUpsellCopy h3{
+  margin: 0 0 6px;
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: rgba(255,255,255,.94);
+}
+
+#scaleBox .scaleUpsellCopy p{
+  margin: 0;
+  color: rgba(255,255,255,.70);
+  line-height: 1.55;
+  max-width: 62ch;
+}
+
+#scaleBox .scaleUpsellAction{
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+#scaleBox .scaleUpsellAction .btn{
+  white-space: nowrap;
+  min-width: 0;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.10),
+    0 0 18px rgba(77,185,255,.08);
+}
+
+#scaleBox .scaleUpsellAction .btn:hover{
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.16),
+    0 0 24px rgba(77,185,255,.12),
+    0 12px 28px rgba(0,0,0,.22);
+}
+
+@media (max-width: 760px){
+  #scaleBox .scaleUpsellMini{
+    align-items: flex-start;
+  }
+
+  #scaleBox .scaleUpsellAction{
+    width: 100%;
+  }
+
+  #scaleBox .scaleUpsellAction .btn{
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ===== Step C top row compact layout ===== */
+.stepCTopRow{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 8px !important;
+}
+
+.stepCTopRow > a.btn.ghost{
+  flex: 0 0 auto;
+}
+
+.stepCTopRow .stepCContextCompact{
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 !important;
+  padding: 8px 14px !important;
+  min-height: 0;
+  width: auto;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.stepCTopRow .stepCContextCompact > div:first-child{
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+}
+
+.stepCTopRow .stepCContextCompact .muted{
+  margin: 0 !important;
+}
+
+.stepCTopRow .stepCContextCompact #ctxRoute,
+.stepCTopRow .stepCContextCompact #ctxLabel,
+.stepCTopRow .stepCContextCompact #ctxPackage,
+.stepCTopRow .stepCContextCompact #ctxDemo{
+  margin: 0;
+}
+
+#home{
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+#home > .title:first-of-type{
+  margin-top: 0 !important;
+}
+
+#home > p.muted:first-of-type{
+  max-width: 62ch;
+}
+
+#home .grid.cards{
+  margin-top: 6px !important;
+}
+
+@media (max-width: 860px){
+  .stepCTopRow{
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stepCTopRow .stepCContextCompact{
+    width: 100%;
+    border-radius: var(--vx-r-lg);
+    white-space: normal;
+    justify-content: flex-start;
+  }
+
+  .stepCTopRow .stepCContextCompact > div:first-child{
+    flex-wrap: wrap !important;
+  }
+}
+
+/* ===== Step C premium polish ===== */
+#home .grid.cards{
+  gap: 28px;
+  align-items: stretch;
+}
+
+#home .label-card{
+  position: relative;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: var(--vx-r-lg);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018));
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.03),
+    0 20px 48px rgba(0,0,0,.32);
+  transition:
+    transform var(--vx-ease),
+    box-shadow var(--vx-ease),
+    border-color var(--vx-ease),
+    background var(--vx-ease);
+  overflow: hidden;
+}
+
+#home .label-card::after{
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:inherit;
+  pointer-events:none;
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 36%);
+  opacity:.46;
+}
+
+#home .label-card:hover{
+  transform: translateY(-3px);
+  border-color: rgba(77,185,255,.30);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.12),
+    0 24px 56px rgba(0,0,0,.36),
+    0 0 32px rgba(77,185,255,.14);
+}
+
+#home #labelCardVerified{
+  border-color: rgba(77,185,255,.32);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.12),
+    0 20px 50px rgba(0,0,0,.34),
+    0 0 30px rgba(77,185,255,.10);
+}
+
+#home #labelCardVerified:hover{
+  border-color: rgba(77,185,255,.40);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.18),
+    0 24px 58px rgba(0,0,0,.38),
+    0 0 38px rgba(77,185,255,.18);
+}
+
+#home #labelCardInstant:hover{
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.10),
+    0 24px 54px rgba(0,0,0,.35),
+    0 0 28px rgba(77,185,255,.12);
+}
+
+#home #labelCardForensic:hover{
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.08),
+    0 22px 50px rgba(0,0,0,.34),
+    0 0 18px rgba(255,255,255,.05);
+}
+
+#home .labelBullets{
+  color: rgba(255,255,255,.74);
+  line-height: 1.6;
+}
+
+#home .labelPrice{
+  margin-top: 16px !important;
+  margin-bottom: 18px !important;
+  color: rgba(255,255,255,.68);
+  font-size: 13px;
+}
+
+#home .labelPrice strong{
+  color: rgba(255,255,255,.92);
+  font-weight: 750;
+  letter-spacing: .01em;
+}
+
+#home .creditInline{
+  color: rgba(191,231,255,.82);
+  font-weight: 600;
+}
+
+#home .labelCta{
+  padding-top: 12px;
+}
+
+#home .label-card .btn{
+  min-width: 0;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.14),
+    0 10px 22px rgba(0,0,0,.20);
+}
+
+#home .label-card .btn:hover{
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.20),
+    0 14px 30px rgba(0,0,0,.24),
+    0 0 22px rgba(77,185,255,.10);
+}
+
+#home .recoTag{
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  border-color: rgba(77,185,255,.28);
+  background: rgba(77,185,255,.10);
+  color: rgba(255,255,255,.94);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.08),
+    0 0 18px rgba(77,185,255,.08);
+}
+
+#home .verifiedQrIcon{
+  width: 42px;
+  height: 42px;
+  opacity: .98;
+  filter: drop-shadow(0 10px 18px rgba(0,0,0,.36));
+}
+
+#home #labelCardForensic{
+  border-color: rgba(255,255,255,.08);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.012));
+}
+
+#home #labelCardForensic .btn.ghost[disabled]{
+  opacity: .72;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.03);
+  color: rgba(255,255,255,.58);
+  box-shadow: none;
+}
+
+#home #labelCardForensic .labelNote,
+#home #labelCardForensic .labelBullets,
+#home #labelCardForensic .labelPrice{
+  opacity: .88;
+}
+
+/* ===== Step C focused polish fix ===== */
+.stepCTopRow{
+  margin-bottom: 4px !important;
+}
+
+#home{
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+#home .grid.cards{
+  margin-top: 2px !important;
+  gap: 28px;
+  align-items: stretch;
+}
+
+#home .labelTitle{
+  position: relative;
+  margin-bottom: 16px !important;
+  padding-bottom: 14px;
+
+  font-size: 19px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -.01em;
+
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.98),
+    rgba(210,230,255,.92)
+  );
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  text-shadow:
+    0 1px 0 rgba(0,0,0,.25);
+}
+
+#home .labelTitle::after{
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+
+  width: 46px;
+  height: 2px;
+
+  border-radius: 2px;
+
+  background: linear-gradient(
+    90deg,
+    rgba(77,185,255,.85),
+    rgba(77,185,255,.25)
+  );
+
+  box-shadow:
+    0 0 8px rgba(77,185,255,.25);
+}
+
+#home #labelCardVerified .labelTitle{
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.99),
+    rgba(185,220,255,.96)
+  );
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+#home #labelCardVerified .labelTitle::after{
+  width: 60px;
+
+  background: linear-gradient(
+    90deg,
+    rgba(77,185,255,1),
+    rgba(77,185,255,.35)
+  );
+
+  box-shadow:
+    0 0 10px rgba(77,185,255,.35);
+}
+
+#home #labelCardForensic .labelTitle{
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,.95),
+    rgba(220,230,240,.85)
+  );
+
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+#home .labelHeadline{
+  font-size: 15px;
+  line-height: 1.22;
+  font-weight: 700;
+  margin: 4px 0 10px !important;
+  color: rgba(255,255,255,.95);
+}
+
+#home .labelTopRow{
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#home .labelTopLeft{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+#home #labelCardVerified .labelTopLeft{
+  align-items: center;
+}
+
+#home .recoTag{
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  border-color: rgba(77,185,255,.24);
+  background: rgba(77,185,255,.08);
+  color: rgba(255,255,255,.92);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.06),
+    0 0 12px rgba(77,185,255,.06);
+  transform: none;
+}
+
+#home .verifiedQrIcon{
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  margin-top: 0;
+  opacity: .95;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,.30));
+}
+
+#home .label-card{
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.03),
+    0 18px 44px rgba(0,0,0,.30);
+}
+
+#home .label-card:hover{
+  transform: translateY(-3px);
+  border-color: rgba(77,185,255,.30);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.12),
+    0 24px 56px rgba(0,0,0,.36),
+    0 0 34px rgba(77,185,255,.16);
+}
+
+#home #labelCardVerified{
+  border-color: rgba(77,185,255,.30);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.12),
+    0 20px 50px rgba(0,0,0,.34),
+    0 0 28px rgba(77,185,255,.10);
+}
+
+#home #labelCardVerified:hover{
+  border-color: rgba(77,185,255,.38);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.18),
+    0 24px 58px rgba(0,0,0,.38),
+    0 0 40px rgba(77,185,255,.18);
+}
+
+#home #labelCardInstant:hover{
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.10),
+    0 24px 54px rgba(0,0,0,.35),
+    0 0 30px rgba(77,185,255,.14);
+}
+
+#home #labelCardForensic:hover{
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.08),
+    0 22px 50px rgba(0,0,0,.34),
+    0 0 20px rgba(255,255,255,.06);
+}
+
+/* ===== Step D — Package selection premium polish ===== */
+#verify{
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+#stepDCard{
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+#stepDCard > .title{
+  margin: 0 0 4px !important;
+}
+
+#stepDCard > .muted{
+  margin: 0 0 8px !important;
+}
+
+#stepDCard .dLabelTop{
+  margin: 0 0 12px !important;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: rgba(255,255,255,.78);
+}
+
+#stepDCard .dLabelPill{
+  padding: 3px 10px;
+  font-size: 13px;
+  border-radius: 999px;
+  background: rgba(77,185,255,.10);
+  border: 1px solid rgba(77,185,255,.28);
+  color: rgba(255,255,255,.96);
+  box-shadow: 0 0 0 1px rgba(77,185,255,.06), 0 0 10px rgba(77,185,255,.08);
+}
+
+#stepDCard .grid.cards{
+  margin-top: 12px !important;
+  gap: 24px;
+  align-items: stretch;
+}
+
+#stepDCard .pkg-card{
+  min-height: 380px !important;
+  padding: 18px !important;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: var(--vx-r-lg);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018));
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.03),
+    0 18px 44px rgba(0,0,0,.28);
+  transition: transform var(--vx-ease), box-shadow var(--vx-ease), border-color var(--vx-ease);
+  overflow: hidden;
+}
+
+#stepDCard .pkg-card:hover:not(.disabled){
+  transform: translateY(-2px);
+  border-color: rgba(77,185,255,.28);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.10),
+    0 22px 52px rgba(0,0,0,.32),
+    0 0 28px rgba(77,185,255,.12);
+}
+
+#stepDCard .pkgTop{
+  margin-bottom: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#stepDCard .pkgTitleBlock{
+  position: relative;
+  padding-bottom: 12px;
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+#stepDCard .pkgTitleBlock::after{
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(77,185,255,.75), rgba(77,185,255,.22));
+  box-shadow: 0 0 6px rgba(77,185,255,.2);
+}
+
+#stepDCard .pkgTitle{
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.1;
+  color: rgba(255,255,255,.97);
+}
+
+#stepDCard .pkgSub{
+  font-size: 12px;
+  line-height: 1.3;
+  margin-top: 2px;
+  color: rgba(255,255,255,.62);
+}
+
+#stepDCard .pkgList{
+  margin: 0;
+  padding-left: 16px;
+}
+
+#stepDCard .pkgList li{
+  margin: 2px 0;
+  font-size: 13px;
+}
+
+#stepDCard .pkgNot{
+  margin-top: 8px;
+  padding-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  border-top-color: rgba(255,255,255,.06);
+}
+
+#stepDCard .pkgAction{
+  padding-top: 10px !important;
+}
+
+#stepDCard .pkgBottom{
+  margin-top: 10px !important;
+}
+
+#stepDCard .pkgPrice{
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(255,255,255,.72);
+  letter-spacing: .02em;
+}
+
+#stepDCard .pkgPriceNote{
+  font-size: 12px;
+  color: rgba(255,255,255,.62);
+  line-height: 1.35;
+}
+
+#stepDCard #pkgCardBundle{
+  border-color: rgba(77,185,255,.24);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.12),
+    0 18px 44px rgba(0,0,0,.28),
+    0 0 24px rgba(77,185,255,.08);
+}
+
+#stepDCard #pkgCardBundle:hover:not(.disabled){
+  border-color: rgba(77,185,255,.38);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.18),
+    0 22px 52px rgba(0,0,0,.32),
+    0 0 36px rgba(77,185,255,.16);
+}
+
+#stepDCard .pkgTopBundle{
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+#stepDCard .pkgTopBundle .pkgTitleBlock{
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#stepDCard .pkgTitleLine{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#stepDCard .pkgTitleLine .pkgTitle{
+  margin: 0;
+}
+
+#stepDCard #pkgCardBundle .pkgSub{
+  margin-top: 8px;
+}
+
+#stepDCard .pkgRecoTag{
+  display: inline-block;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  border-radius: 999px;
+  border: 1px solid rgba(77,185,255,.35);
+  background: rgba(77,185,255,.18);
+  color: #9fd9ff;
+  box-shadow: 0 0 0 1px rgba(77,185,255,.05);
+  flex-shrink: 0;
+}
+
+#stepDCard .pkgQrIcon{
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  opacity: .92;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.28));
+  box-shadow: 0 0 12px rgba(77,185,255,.35);
+}
+
+#stepDCard #pkgCardBundle .pkgTitleBlock::after{
+  width: 52px;
+  background: linear-gradient(90deg, rgba(77,185,255,.85), rgba(77,185,255,.28));
+  box-shadow: 0 0 8px rgba(77,185,255,.22);
+}
+
+#stepDCard #pkgCardBundle .pkgNot{
+  color: rgba(255,255,255,.72);
+  border-top-color: rgba(77,185,255,.1);
+  padding-top: 8px;
+  margin-top: 8px;
+}
+
+#stepDCard #pkgCardBundle .pkgSelectBtn{
+  background: linear-gradient(180deg, rgba(77,185,255,.4), rgba(77,185,255,.3));
+  border-color: rgba(77,185,255,.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    0 0 0 1px rgba(77,185,255,.16),
+    0 4px 14px rgba(0,0,0,.25),
+    0 0 20px rgba(77,185,255,.14);
+}
+
+#stepDCard #pkgCardBundle .pkgSelectBtn:hover{
+  background: linear-gradient(180deg, rgba(77,185,255,.46), rgba(77,185,255,.36));
+  border-color: rgba(77,185,255,.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.2),
+    0 0 0 1px rgba(77,185,255,.24),
+    0 6px 20px rgba(0,0,0,.28),
+    0 0 26px rgba(77,185,255,.18);
+}
+
+#stepDCard #pkgCardVerify{
+  opacity: .92;
+  border-color: rgba(255,255,255,.08);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.03),
+    0 16px 42px rgba(0,0,0,.26);
+}
+
+#stepDCard #pkgCardVerify:hover:not(.disabled){
+  border-color: rgba(77,185,255,.22);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.08),
+    0 20px 48px rgba(0,0,0,.3),
+    0 0 22px rgba(77,185,255,.1);
+}
+
+#stepDCard .pkg-card.disabled .pkgRecoTag,
+#stepDCard .pkg-card.disabled .pkgQrIcon{
+  display: none;
+}
+
+#stepDCard .pkg-card.disabled{
+  border-color: rgba(77,185,255,.14);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.06),
+    0 18px 44px rgba(0,0,0,.28),
+    0 0 18px rgba(77,185,255,.08);
+}
+
+#stepDCard .pkg-card.disabled:hover{
+  border-color: rgba(77,185,255,.18);
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.10),
+    0 18px 44px rgba(0,0,0,.28),
+    0 0 22px rgba(77,185,255,.10);
+}
+
+#stepDCard #bundleUpgradeAction{
+  margin-top: 12px !important;
+}
+
+#stepDCard .upgradeHint{
+  padding: 10px 12px !important;
+  margin-top: 10px !important;
+  font-size: 12.5px;
+  line-height: 1.45;
+  border-radius: 12px;
+  border-color: rgba(77,185,255,.38);
+  background: rgba(77,185,255,.10);
+  box-shadow: 0 0 0 1px rgba(77,185,255,.08), 0 0 12px rgba(77,185,255,.06);
+}
+
+#stepDCard .upgradeRow{
+  margin-top: 8px;
+}
+
+#stepDCard .upgradeCta{
+  margin: 6px auto 0 !important;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+#stepDCard .upgradeMeta{
+  font-size: 11.5px;
+  margin-top: 4px;
+}
+
+#stepDCard #dSummary{
+  margin-top: 12px !important;
+  padding: 14px 16px !important;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--vx-r-lg);
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+  box-shadow: 0 0 0 1px rgba(255,255,255,.03), 0 10px 28px rgba(0,0,0,.22);
+}
+
+#stepDCard #dSummary > div:first-child{
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: rgba(255,255,255,.94);
+  margin-bottom: 8px !important;
+}
+
+#stepDCard #dSummary ul{
+  margin: 0 !important;
+  padding-left: 18px !important;
+  line-height: 1.65 !important;
+}
+
+#stepDCard #dSummary ul li{
+  margin: 4px 0;
+  color: rgba(255,255,255,.78);
+}
+
+#stepDCard #dSummary ul li b{
+  color: rgba(255,255,255,.88);
+  font-weight: 600;
+}
+
+#stepDCard #dCost{
+  margin-top: 10px !important;
+  padding: 14px 16px !important;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--vx-r-lg);
+  background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+  box-shadow: 0 0 0 1px rgba(255,255,255,.03), 0 10px 28px rgba(0,0,0,.22);
+}
+
+#stepDCard #dCost > div:first-child{
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#stepDCard #dCost .kpi,
+#stepDCard #dCost #dPrice{
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  letter-spacing: .02em;
+  color: rgba(255,255,255,.82);
+}
+
+#stepDCard #dCost > div:first-child .muted{
+  margin-top: 4px;
+  font-size: 12px;
+  color: rgba(255,255,255,.65);
+  line-height: 1.4;
+}
+
+#stepDCard #dCost > .muted:last-of-type{
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255,255,255,.62);
+}
+
+#dActionsRow{
+  margin-top: 12px !important;
+}
+
+#dActionsRow .dPayNote{
+  padding: 10px 14px;
+  margin: 0 0 12px !important;
+  border-radius: var(--vx-r-md);
+  border: 1px solid rgba(255,255,255,.06);
+  background: rgba(255,255,255,.03);
+  font-size: 13px;
+  line-height: 1.5;
+  color: rgba(255,255,255,.82);
+  max-width: 720px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.02);
+}
+
+#dActionsRow .dPayNote b{
+  color: rgba(255,255,255,.92);
+  font-weight: 600;
+}
+
+#dActionsRow .dActionBtns{
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+#dActionsRow #proceedUploadBtn{
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  background: linear-gradient(180deg, rgba(77,185,255,.38), rgba(77,185,255,.28));
+  border: 1px solid rgba(77,185,255,.55);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.2),
+    0 0 0 1px rgba(77,185,255,.18),
+    0 4px 16px rgba(0,0,0,.28),
+    0 0 22px rgba(77,185,255,.14);
+  transition: transform .18s ease, box-shadow .22s ease, border-color .22s ease, background .22s ease;
+}
+
+#dActionsRow #proceedUploadBtn:hover:not(:disabled){
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, rgba(77,185,255,.44), rgba(77,185,255,.34));
+  border-color: rgba(77,185,255,.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    0 0 0 1px rgba(77,185,255,.28),
+    0 6px 22px rgba(0,0,0,.3),
+    0 0 28px rgba(77,185,255,.18);
+}
+
+#dActionsRow #proceedUploadBtn:active:not(:disabled){
+  transform: translateY(0);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    0 0 0 1px rgba(77,185,255,.14),
+    0 2px 10px rgba(0,0,0,.3);
+}
+
+#dActionsRow #proceedUploadBtn:disabled{
+  opacity: .7;
+  cursor: not-allowed;
+}
+
+#dActionsRow .btn.secondary{
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid rgba(255,255,255,.12);
+  color: rgba(255,255,255,.78);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.05);
+}
+
+#dActionsRow .btn.secondary:hover{
+  border-color: rgba(255,255,255,.18);
+  color: rgba(255,255,255,.88);
+}
+
+#scaleBox{
+  margin-top: 22px;
+  box-shadow:
+    0 0 0 1px rgba(77,185,255,.05),
+    0 16px 34px rgba(0,0,0,.24);
+}
+
+/* ===== Wizard visibility must always win ===== */
+.hidden{ display:none !important; }
+
+/* ===== Entry screen: reserve space for fixed bottom bar (no layout forcing) ===== */
+#entry{ padding-bottom: 68px; }
+
+/* ===== Prevent horizontal overflow only (do NOT block vertical) ===== */
+body{ overflow-x: hidden; }
+
+/* ===== Ensure bottom bar stays fixed and visible ===== */
+.bottomBar{
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+}
+  </style>
+</head>
+
+<body>
+<header class="wizHeader">
+  <div class="pWrap">
+    <div class="topbar">
+      <div class="brandLeft">
+        <img src="images/vactification-logo2.jpg" alt="VACTification">
+        <div class="brandTxt">
+          <div class="name">VACTification</div>
+          <div class="sub">Consumer verification wizard — Pre-PoC</div>
+        </div>
+      </div>
+
+      <div class="topRight">
+        <div class="pill"><span class="dot"></span> Secure demo environment</div>
+        <div class="pill subtle">Region: EU</div>
+        <div id="userWidgetSlot"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="backLinkRow stepCTopRow" style="margin-bottom:12px;">
+    <a href="./platform.html" class="btn ghost" style="font-size:13px; padding:8px 12px; text-decoration:none;">← Back to platform</a>
+
+    <div id="contextHeader" class="box stepCContextCompact">
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <span class="muted" style="font-weight:600; letter-spacing:.2px;">Chosen so far:</span>
+
+      <!-- Route is clickable back to Step B -->
+      <span id="ctxRoute" class="badge" role="button" tabindex="0"
+            onclick="resetStepE(); go('start'); document.getElementById('start')?.scrollIntoView({behavior:'smooth'});"
+            style="cursor:pointer;">
+        ROUTE
+      </span>
+
+      <!-- Hidden until actually chosen -->
+      <span id="ctxLabel" class="badge hidden">LABEL</span>
+      <span id="ctxPackage" class="badge hidden">PACKAGE</span>
+
+      <span id="ctxDemo" class="badge hidden" style="border-color: rgba(245,158,11,.45); color:#ffd48a;">DEMO</span>
+    </div>
+  </div>
+  </div>
+  <!-- STEP A — Entry (Start Verification) -->
+  <section id="entry" class="grid" style="justify-items:center; text-align:center; margin-top:18px;">
+    <p class="heroLead">
+      Believe What You See — Independently Verified
+    </p>
+
+    <div class="card entry-card entryCard" style="max-width:520px; width:100%; padding:20px;">
+      <div class="title" style="margin-bottom:6px;">Verify a video</div>
+      <div class="muted" style="margin-bottom:14px;">
+        Click continue to start your verification flow.
+      </div>
+
+      <button class="btn" style="font-size:16px; padding:12px 18px;" onclick="startFromEntry(); return false;">
+        Continue
+      </button>
+    </div>
+
+<p class="verifyQuote">
+  "Check the integrity of a video before you share or trust it."
+</p>
+
+    <div class="entryValueCard" aria-label="What happens next">
+      <div class="evTitle">What happens next?</div>
+
+      <div class="evRow">
+        <div class="evItem">Short guided flow</div>
+        <div class="evDot"></div>
+        <div class="evItem">Scope-based analysis</div>
+        <div class="evDot"></div>
+        <div class="evItem">Optional verify code + QR</div>
+      </div>
+      <div class="evNote">
+        Verification does not mean a video is "true". It means it was checked within a clearly defined verification scope.
+      </div>
+    </div>
+  </section>
+
+ <!-- STEP B — Route Selection (Owner vs Non-Owner) -->
+<section id="start" class="grid hidden" style="justify-items:center;">
+  <div class="card" style="max-width:860px; width:100%; padding:22px;">
+    <h1 class="title" style="margin:0 0 8px;">Choose the route that fits your situation</h1>
+    <p class="muted" style="margin:0 0 14px;">
+      Some videos can be verified using the original file. Others were already shared or downloaded and require a different verification approach.
+    </p>
+
+    <!-- More info (optional, expandable) -->
+    <details class="moreInfo">
+      <summary>Why are there two routes? (more info)</summary>
+      <div class="muted" style="margin-top:8px; line-height:1.6;">
+        Videos recorded directly on a camera or phone still contain technical information that helps verification.<br>
+        Videos downloaded from platforms like WhatsApp, TikTok or Instagram are usually compressed and stripped of metadata.<br>
+        Because of this, different verification methods are required to produce reliable and honest results.
+      </div>
+    </details>
+
+    <div class="grid cards" style="margin-top:18px;">
+      <!-- OWNER -->
+      <div id="routeCardOwner" class="card route-card owner" style="border-color: rgba(34,197,94,.35);">
+        <h3 style="margin-top:2px;">Owner route</h3>
+        <p class="muted" style="margin-top:6px;">
+          You recorded or own the original video file.
+        </p>
+        <p class="muted">
+          Choose this route if you have the original video file straight from the camera or device.
+        </p>
+        <button class="btn ownerBtn" onclick="chooseRoute('owner'); return false;">Continue as Owner</button>
+      </div>
+
+      <!-- NON-OWNER (DEMO) -->
+      <div id="routeCardNonOwner" class="card route-card" style="border-color: rgba(77,185,255,.35);">
+        <h3 style="margin-top:2px;">
+          Non-Owner route
+<span class="demoTag demoHover">DEMO
+  <span class="demoPopover">
+    <b>DEMO MODE</b><br>
+    This route demonstrates verification for videos that were already shared or downloaded.<br>
+    Full production support will follow in a next phase.
+  </span>
+</span>
+
+        </h3>
+
+        <p class="muted" style="margin-top:10px;">
+          You received or downloaded the video.
+        </p>
+        <p class="muted">
+          Choose this route if the video came from a platform or from someone else.
+        </p>
+       <button class="btn nonOwnerBtn" onclick="chooseRoute('non_owner'); return false;">Continue as Non-Owner</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+  <!-- HOME / LABELS -->
+  <section id="home" class="grid hidden">
+
+<h1 class="title" style="margin: 0 0 2px;">Choose your verification level</h1>
+<p class="muted" style="margin: 0 0 8px;">Select the level of verification that matches your use case.</p>
+
+    <div class="grid cards">
+  <!-- InstantCheck -->
+  <div id="labelCardInstant" class="card label-card">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="labelTitle">InstantCheck™</div>
+    </div>
+
+    <h3 class="labelHeadline" style="margin:10px 0 6px;">Fast integrity scan</h3>
+    <ul class="labelBullets">
+  <li>Quick automated integrity scan</li>
+  <li>Internal confidence only</li>
+  <li>No public verification or QR</li>
+</ul>
+<p class="labelPrice">Starting from <strong>€1.99</strong><span id="labelPriceCreditInstant" class="creditInline hidden"></span></p>
+
+   <div class="labelCta">
+  <button class="btn" onclick="startLabel('instant')">Select InstantCheck</button>
+</div>
+
+<p class="labelNote">
+  No public verification, QR code or verification page.
+</p>
+  </div>
+
+  <!-- Verified+ -->
+  <div id="labelCardVerified" class="card label-card">
+    <div class="labelTopRow">
+  <div class="labelTopLeft">
+    <div class="labelTitle">Verified+™</div>
+    <span class="recoTag">Recommended</span>
+  </div>
+
+  <!-- Verified+ QR verification logo -->
+<img 
+  src="images/QR-verificatie-logo.png"
+  alt="VACTification public verification QR"
+  class="verifiedQrIcon"
+/>
+</div>
+
+    <h3 class="labelHeadline" style="margin:10px 0 6px;">Publicly verifiable integrity</h3>
+    <ul class="labelBullets">
+  <li>Publicly verifiable integrity check</li>
+  <li>Verification code and QR page</li>
+  <li>Designed for sharing and publication</li>
+</ul>
+<p class="labelPrice">Starting from <strong>€5.99</strong><span id="labelPriceCreditVerified" class="creditInline hidden"></span></p>
+
+    <div class="labelCta">
+  <button class="btn" onclick="startLabel('verified')">Select Verified+</button>
+</div>
+
+<p class="labelNote">
+  Verification applies only to the exact file that was checked.
+</p>
+  </div>
+
+  <!-- Forensic -->
+  <div id="labelCardForensic" class="card label-card">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+     <div class="labelTitle">Forensic™</div>
+    </div>
+
+    <h3 class="labelHeadline" style="margin:10px 0 6px;">Advanced forensic analysis</h3>
+    <ul class="labelBullets">
+  <li>Advanced, in-depth forensic analysis</li>
+  <li>High-impact or legal scenarios</li>
+  <li>Expert-reviewed results</li>
+</ul>
+<p class="labelPrice">Custom pricing, case dependent</p>
+
+    <div class="labelCta">
+  <button class="btn ghost" disabled>Coming soon</button>
+</div>
+<p class="labelNote">
+  Available in next phase.
+</p>
+  </div>
+    <!-- Scale / Volume options (Step C) -->
+    <div class="box" id="scaleBox">
+      <div class="scaleUpsellMini">
+        <div class="scaleUpsellCopy">
+          <h3>Need more verifications and a dashboard?</h3>
+          <p class="muted">
+            For recurring checks, higher volume and workflow visibility, explore the B2B plans.
+          </p>
+        </div>
+
+        <div class="scaleUpsellAction">
+          <a class="btn secondary" id="scaleCta" href="./pricingB2B.html">
+            View B2B plans
+          </a>
+        </div>
+      </div>
+    </div>
+
+</div>
+
+  </section>
+
+    <!-- STEP D — Package Selection & Confirmation -->
+  <section id="verify" class="grid hidden">
+    <div class="box" id="stepDCard">
+      <h2 class="title" style="margin:0 0 6px;">Choose your verification package</h2>
+      <p class="muted" style="margin:0 0 14px;">
+        Review your setup, before anything is processed.
+      </p>
+      <div class="dLabelTop">
+        Package selection for <span id="dLabelTopName" class="dLabelPill">—</span>
+      </div>
+
+      <!-- Package choices: LEFT = Public (Verification + Certification), RIGHT = Internal (Verification only) -->
+      <div class="grid cards" style="margin-top:10px;">
+        <!-- LEFT: Verification + Certification (Public) -->
+        <div id="pkgCardBundle" class="card pkg-card pkgCardHero" role="button" tabindex="0" onclick="selectPackage('bundle'); return false;">
+          <div class="pkgTop pkgTopBundle">
+            <div class="pkgTitleBlock">
+              <div class="pkgTitleLine">
+                <div class="pkgTitle">Verification + Certification</div>
+                <span class="pkgRecoTag">Recommended</span>
+              </div>
+              <div class="pkgSub">Public verification</div>
+            </div>
+            <img src="images/QR-verificatie-logo.png" alt="Public verification" class="pkgQrIcon" />
+            <span class="badge pkgBadge" id="pkgBadgeBundle">Public</span>
+          </div>
+
+          <ul class="pkgList">
+            <li>Verification result</li>
+            <li>Integrity score</li>
+            <li>Public verification page</li>
+            <li>Verification code</li>
+            <li>QR code</li>
+            <li>Usage guidance</li>
+          </ul>
+
+          <div class="pkgNot">
+            This is the only option that enables public claims.
+          </div>
+
+          <!-- ACTION (A): available (Verified+) -->
+          <div class="pkgAction" id="bundleSelectAction">
+            <button class="pkgSelectBtn" type="button" onclick="selectPackage('bundle'); return false;">
+              Select Verification + Certification
+            </button>
+          </div>
+
+          <!-- ACTION (B): unavailable (InstantCheck) -->
+          <div class="pkgAction hidden" id="bundleUpgradeAction">
+            <div class="upgradeHint" id="bundleUpgradeHint">
+              <div class="upgradeTitle">Certification isn’t available for InstantCheck.</div>
+              <div class="upgradeBody">
+                If you want a <b>public verification page</b> and a <b>QR code</b> for your audience, upgrade to Verified+™.
+              </div>
+
+              <div class="upgradeRow">
+                <button class="upgradeCta" type="button" onclick="upgradeToVerified(); return false;">
+                  Explore Verified+™
+                </button>
+                <div class="upgradeMeta">Unlock public claims + QR verification</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pkgBottom">
+            <div class="pkgPrice" id="pkgPriceBundle">€8,99</div>
+            <div class="muted pkgPriceNote" id="pkgNoteBundle">One-time verification, not a subscription</div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Verification only (Internal) -->
+        <div id="pkgCardVerify" class="card pkg-card" role="button" tabindex="0" onclick="selectPackage('verify'); return false;">
+          <div class="pkgTop">
+            <div class="pkgTitleBlock">
+              <div class="pkgTitle">Verification only</div>
+              <div class="pkgSub">Internal report</div>
+            </div>
+            <span class="badge pkgBadge">Internal</span>
+          </div>
+
+          <ul class="pkgList">
+            <li>Verification result</li>
+            <li>Integrity score</li>
+            <li>Technical explanation (where applicable)</li>
+          </ul>
+
+          <div class="pkgNot">
+            Not included: no public verification page, no QR code, no public marker.
+          </div>
+
+          <div class="pkgAction">
+            <button class="pkgSelectBtn" type="button" onclick="selectPackage('verify'); return false;">
+              Select Verification only
+            </button>
+          </div>
+
+          <div class="pkgBottom">
+            <div class="pkgPrice" id="pkgPriceVerify">€5</div>
+            <div class="muted pkgPriceNote">One-time verification, not a subscription</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Confirmation overview (appears after selection) -->
+      <div id="dSummary" class="box hidden">
+        <div style="font-weight:700; margin-bottom:6px;">
+          Your setup so far:
+        </div>
+
+        <ul class="muted" style="margin:0; padding-left:18px; line-height:1.7;">
+          <li><b>Route:</b> <span id="dRoute">—</span></li>
+          <li><b>Label:</b> <span id="dLabel">—</span></li>
+          <li><b>Package:</b> <span id="dPackage">—</span></li>
+          <li><b>Intended outcome:</b> <span id="dOutcome">—</span></li>
+        </ul>
+      </div>
+
+      <!-- Price block -->
+      <div id="dCost" class="box hidden">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;">Verification cost</div>
+            <div class="muted" style="margin-top:4px;">One-time verification, not a subscription</div>
+          </div>
+          <div class="kpi" id="dPrice" style="font-size:22px;">—</div>
+        </div>
+
+        <div class="muted" style="margin-top:10px; font-size:12.5px; opacity:.9;">
+          Verification results depend on the applied scope. No specific outcome is guaranteed.
+        </div>
+      </div>
+
+     <div class="row hidden" id="dActionsRow" style="margin-top:14px;">
+  <div class="muted dPayNote">
+    <b>No payment yet.</b><br>
+    Next, you’ll upload your file and run a compatibility preflight before anything is processed or charged.
+  </div>
+
+  <div class="dActionBtns">
+    <button class="btn action" id="proceedUploadBtn" disabled onclick="proceedToUpload(); return false;">
+      Continue to preflight →
+    </button>
+    <button class="btn secondary action" onclick="go('home'); return false;">Change label</button>
+  </div>
+</div>
+
+    </div>
+  </section>
+  <!-- STEP E — Upload & Preflight (v1.1) -->
+  <section id="upload" class="grid hidden">
+    <div class="box stepE-card" id="stepECard">
+      <h2 class="title stepE-title">Upload your video</h2>
+      <p class="muted stepE-intro">
+        We’ll run a technical compatibility check before verification starts.
+      </p>
+
+      <!-- Non-Owner only: origin (optional) -->
+      <div id="eOriginWrap" class="card stepE-originCard">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;">Where did you obtain this video? <span class="muted" style="font-weight:600;">(optional)</span></div>
+            <div class="muted" style="margin-top:4px;">This helps us interpret platform-related limitations. Prefer not to say is okay.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <select id="originSelect" class="btn secondary" style="width:100%; justify-content:flex-start; gap:10px; padding:10px 12px;">
+            <option value="unspecified">Not sure / Prefer not to say</option>
+            <option value="tiktok">TikTok</option>
+            <option value="instagram_facebook">Instagram / Facebook</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="youtube">YouTube</option>
+            <option value="other_platform">Other platform</option>
+          </select>
+        </div>
+
+        <div id="eOriginHint" class="demoBox" style="display:none; margin-top:10px;">
+          Videos obtained via platforms or messaging apps often have limited or altered technical signals. This is expected and does not prevent a check.
+        </div>
+      </div>
+
+      <!-- Upload -->
+      <div class="card stepE-uploadCard" id="dropzone">
+        <div class="stepE-uploadTitle">Select a video file</div>
+        <div class="muted stepE-uploadHint">Supported formats: MP4, MOV, WebM (MKV not supported yet)</div>
+
+        <div id="dropArea" class="stepE-dropArea">
+
+  <!-- Idle state -->
+  <div id="uploadIdle" class="stepE-idle">
+    <div class="stepE-idleTitle">Drag & drop your video here</div>
+    <div class="muted stepE-idleOr">or</div>
+    <div class="stepE-idleBtn">
+      <button class="btn secondary" type="button" id="selectFileBtn">Select video file</button>
+    </div>
+  </div>
+
+  <!-- Selected state -->
+  <div id="uploadSelected" class="hidden stepE-selected">
+    <div class="stepE-fileInfo">
+      <div class="stepE-fileIcon" aria-hidden="true">🎞️</div>
+      <div class="stepE-fileMeta">
+        <div id="uploadSelectedName" class="stepE-fileName">—</div>
+        <div class="muted stepE-fileDetail">
+          <span id="uploadSelectedSize">—</span> · Ready for preflight
+        </div>
+      </div>
+    </div>
+    <button class="btn ghost" type="button" id="changeFileBtn">Change file</button>
+  </div>
+
+  <input id="videoFileInput" type="file" accept=".mp4,.mov,.webm,.mkv,.avi" class="hidden" />
+</div>
+
+
+        
+      </div>
+
+      <!-- Preflight status -->
+      <div class="card stepE-preflightCard" id="preflightCard">
+          <div class="stepE-pfBlock">
+    <div id="pfTitle" class="stepE-pfTitle">Preflight status</div>
+    <div id="pfSub" class="muted stepE-pfSub">
+      Select a file to run the preflight check.
+    </div>
+    <div id="pfIdle" class="muted stepE-pfIdle stepE-pfReassurance">No verification or payment happens at this stage.</div>
+    <div class="stepE-pfAction">
+      <button class="btn" type="button" id="runPreflightBtn" disabled>Run preflight check</button>
+    </div>
+  </div>
+
+        <!-- States -->
+        <div id="pfChecking" class="muted hidden stepE-pfState">
+          Checking compatibility…
+        </div>
+        <div id="pfPass" class="hidden stepE-pfPass">
+          <div class="stepE-pfPassTitle">This video is compatible.</div>
+          <div class="muted stepE-pfPassSub">Your video is compatible and ready for verification.</div>
+          <div id="pfPassNote" class="demoBox hidden stepE-pfPassNote">
+            Some technical fields may be limited due to platform processing. This is expected in the Non-Owner route.
+          </div>
+        </div>
+        <div id="pfFail" class="hidden stepE-pfFail">
+          <div class="stepE-pfFailTitle">This file can’t be verified (technical preflight failed).</div>
+          <div class="muted stepE-pfFailReason" id="pfFailReason">—</div>
+        </div>
+      </div>
+
+            <!-- E6 — Summary (shows only after successful preflight) -->
+      <div class="card hidden stepE-summaryCard" id="eSummaryCard">
+        <div class="stepE-summaryTitle">Summary</div>
+        <div class="muted stepE-summarySub">
+          Review what you selected before continuing.
+        </div>
+        <ul class="muted stepE-summaryList">
+          <li><b>Route:</b> <span id="eSumRoute">—</span></li>
+          <li><b>Label:</b> <span id="eSumLabel">—</span></li>
+          <li><b>Package:</b> <span id="eSumPackage">—</span></li>
+
+          <li id="eSumOriginRow" class="hidden"><b>Origin (optional):</b> <span id="eSumOrigin">—</span></li>
+
+          <li><b>Video:</b> <span class="stepE-summarySuccess">Successfully uploaded</span></li>
+          <li><b>Preflight check:</b> <span class="stepE-summarySuccess">Passed</span></li>
+
+          <li class="stepE-summaryTotal">
+            <b>Total verification cost:</b> <span id="eSumPrice">—</span>
+            <span class="muted" style="opacity:.85;">(one-time)</span>
+          </li>
+          <li id="eSumCreditsHint" class="stepE-summaryCreditsHint hidden" aria-hidden="true"></li>
+        </ul>
+
+        <div class="demoBox eTrustPanel" style="margin-top:12px;">
+          <div style="font-weight:700; margin-bottom:4px;">What happens next?</div>
+          <div class="muted" id="eSumNext" style="line-height:1.6;">
+            When you click <b>Continue to confirmation</b>, you’ll go to the next step to review your setup and confirm payment before verification starts.
+          </div>
+        </div>
+      </div>
+
+    <!-- Actions -->
+    
+      <div class="dActionBtns eActionBtns" style="margin-top:18px;">
+        <button class="btn action" id="proceedToVerificationBtn" disabled type="button">
+          Continue to confirmation
+        </button>
+
+        <button class="btn subtle action" id="uploadAnotherBtn" type="button" disabled>
+          Change video
+        </button>
+
+        <button class="btn subtle action" id="backToPackageBtn" type="button">
+          Go back
+        </button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- STEP F — Payment & Verification Start -->
+  <section id="pay" class="grid hidden">
+    <div class="box stepF-card" id="stepFCard">
+      <h2 class="title stepF-title">Confirm and start verification</h2>
+      <p class="muted stepF-intro">
+        Please review the details below. Once started, this verification cannot be changed or cancelled.
+      </p>
+
+      <!-- Verification summary (bindend) -->
+      <div class="card stepF-summaryCard">
+        <div class="stepF-summaryHead">
+          <div class="stepF-summaryTitle">Verification summary</div>
+          <div class="muted stepF-summaryLock">Configuration locks once payment starts</div>
+        </div>
+
+        <div class="fSummaryGrid">
+          <div class="fKey">Route</div>
+          <div id="fSumRoute" class="fVal">—</div>
+
+          <div class="fKey">Label</div>
+          <div id="fSumLabel" class="fVal">—</div>
+
+          <div class="fKey">Package</div>
+          <div id="fSumPackage" class="fVal">—</div>
+
+          <div class="fKey">Video status</div>
+          <div class="fVal">Uploaded and compatible</div>
+
+          <div class="fKey">Intended outcome</div>
+          <div id="fSumOutcome" class="fVal">—</div>
+        </div>
+      </div>
+
+      <!-- Price -->
+      <div class="card stepF-priceCard">
+        <div class="muted stepF-priceLabel">Total verification cost</div>
+
+        <div class="stepF-priceRow">
+          <div id="fTotalPrice" class="fPrice">—</div>
+          <div class="muted stepF-priceNote">One-time verification — not a subscription</div>
+        </div>
+        <div id="creditCostHint" class="creditCostHint stepF-creditHint hidden"></div>
+      </div>
+
+      <!-- Legal core + acknowledgement -->
+      <div class="card stepF-ackCard">
+        <div class="muted stepF-disclaimer">
+          Verification results depend on the applied scope and available file data. No specific outcome is guaranteed, and the charge applies to the verification process, not to a specific result.
+        </div>
+
+        <div class="fDivider stepF-divider"></div>
+
+        <label class="stepF-ackLabel">
+          <div class="stepF-ackRow">
+            <input id="fAcknowledge" type="checkbox" class="stepF-ackCheck">
+            <div class="stepF-ackText">
+              I understand that this verification applies only to the uploaded file and cannot be changed or cancelled once started, and that by continuing I agree to the
+              <a href="#" class="link" onclick="openPolicyModal('terms'); return false;">Terms</a>,
+              <a href="#" class="link" onclick="openPolicyModal('privacy'); return false;">Privacy Policy</a>,
+              and <a href="#" class="link" onclick="openPolicyModal('withdrawal'); return false;">withdrawal notice</a>.
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Actions -->
+      <div class="dActionBtns stepF-ctaRow">
+        <button class="btn subtle action" id="backToUploadBtn" type="button">Back</button>
+        <button class="btn action" id="payStartBtn" type="button" disabled>Pay &amp; start verification</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRESS (Step G1) -->
+<section id="progress" class="grid hidden">
+  <div class="box progressBox stepG-card">
+    <h2 class="title stepG-title" id="gProgressTitle">Verification in progress</h2>
+    <p class="muted stepG-intro">
+      Your video is being verified within the selected scope.
+    </p>
+
+    <div class="card stepG-progressCard progressWrap">
+      <div class="stepG-progressHead">
+        <span id="progStage" class="stepG-stage">Preparing checks…</span>
+        <div class="stepG-meta">
+          <span id="progPct" class="stepG-pct">0%</span>
+          <span class="stepG-metaDot">·</span>
+          <span class="muted stepG-etaLabel">Est.</span> <b id="progEta" class="stepG-eta">—</b>
+        </div>
+      </div>
+
+      <div class="progressBar stepG-bar" aria-label="Verification progress">
+        <div id="progFill" class="progressFill" style="width:0%"></div>
+      </div>
+
+      <div class="muted stepG-progressSub">
+        No results are shown while checks are running.
+      </div>
+      <div class="muted stepG-scopeLock">Technical scope locked for this verification</div>
+    </div>
+
+    <div class="card stepG-waitCard waitInfo">
+      <div class="stepG-waitTitle">While you wait</div>
+      <ul class="stepG-waitList">
+        <li>Verification is performed within a clearly defined technical scope.</li>
+        <li>We evaluate integrity & provenance signals — not “truth”.</li>
+        <li>Checks are run consistently so results remain comparable.</li>
+      </ul>
+    </div>
+
+    <p class="muted stepG-tip">
+      Tip: keep this tab open. Leaving the page may interrupt the demo flow.
+    </p>
+  </div>
+</section>
+
+<!-- RESULT (Step G2) -->
+<section id="result" class="grid hidden">
+  <div class="box gResultStage">
+    <h2 class="title gResultTitle" id="gResultTitle">Verification completed</h2>
+    <div class="gResultLayout">
+    <!-- Result header (Outcome Report) -->
+    <div id="gResultHeader" class="card heroCard gOutcomeReportCard">
+      <div class="gOutcomeReport">
+        <div class="gOutcomeSummary">
+          <div class="gReportSectionLabel gOutcomeHeading">Your verification outcome</div>
+          <p class="gOutcomeIntro">The video that has been checked is:</p>
+          <div id="gStatusBadge" class="badge">—</div>
+          <div class="gStatusRow">
+            <span id="gStatusIcon" class="muted hidden">✓</span>
+            <div id="gStatusLine">—</div>
+          </div>
+          <div id="gExplanation" class="muted">—</div>
+          <div id="gGuidanceLine" class="muted hidden"></div>
+        </div>
+        <div class="gScoreModule">
+          <div class="gScoreCircleWrap">
+            <div class="gScoreCircle">
+              <div id="gScore">—</div>
+            </div>
+            <span class="gScoreModuleLabel">Verification score</span>
+          </div>
+          <div class="gFactsPanel">
+            <div class="gFactsMeta">
+              <div class="gFactsRow"><span class="gFactsLabel">Verification type</span><span class="gFactsVal">Verified+</span></div>
+              <div class="gFactsRow"><span class="gFactsLabel">Package</span><span class="gFactsVal">Full package</span></div>
+              <div class="gFactsRow"><span class="gFactsLabel">Status</span><span class="gFactsVal gFactsValStatus">Verification complete</span></div>
+              <div class="gFactsRow"><span class="gFactsLabel">Next step</span><span class="gFactsVal gFactsValNext">Certification available</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="gOutcomeScopeWrap">
+        <div class="gReportSectionLabel gReportScopeLabel">Scope confirmed</div>
+        <div id="gScopeLine" class="scopeLine gScopeStrip">
+          Your video was checked within scope V.01 of Verified+ — Full package (Certification).
+        </div>
+      </div>
+    </div>
+
+    <!-- Certification intro (top-right on desktop) -->
+    <div class="card gCertCard gCertIntroCard">
+      <div class="gCertCardHead">
+        <h3 class="gCertCardTitle">Certification & public verification</h3>
+        <p class="gCertCardSupport">Your verification is complete. The final step is to unlock your certification package.</p>
+      </div>
+      <div class="gCertWhatNext">
+        <div class="gCertSectionLabel">What happens next</div>
+        <div class="gCertWhatNextBody">
+          <p class="gCertWhatNextIntro">When you publish, your personal verification page will be prepared with:</p>
+          <ul class="gCertDeliverablesList">
+            <li>Detailed verification report</li>
+            <li>Score explanation &amp; guidance</li>
+            <li>QR code and Verify code</li>
+            <li>How to use your certification</li>
+            <li>Invoice download option</li>
+            <li>Certification package email/download</li>
+          </ul>
+          <span id="gImportantText"></span>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <!-- Certification footer: verification code + Publish (full-width on desktop) -->
+    <div class="gCertFooter">
+      <div id="gPublishCertWrap" class="hidden gCertPublishBlock">
+        <div class="gCertCodeSection">
+          <div class="gCertSectionLabel">Verification code</div>
+          <div class="gCertCodeBlock"><span id="gCertCodeDisplay">********</span></div>
+          <div id="gCertPendingNote" class="gCertPendingNote muted" style="display:none;">Preparing certification record…</div>
+        </div>
+        <div class="gCertActionSection">
+          <label class="gCertConfirmLabel">
+            <input id="gCertConfirmCheck" type="checkbox">
+            <span>I understand this certification applies only to this exact video file and that its verify code will be made public on the verification page.</span>
+          </label>
+          <div class="gCertActionRow">
+            <button type="button" id="gCertPublishBtn" class="btn secondary small" disabled>Publish</button>
+          </div>
+          <div id="gCertError" class="gCertError muted" style="display:none;"></div>
+          <div id="gCertSuccessActions" class="hidden gCertSuccessActions">
+            <button type="button" id="gCertCopyBtn" class="btn tertiary small">Copy code</button>
+            <button type="button" id="gCertOpenBtn" class="btn tertiary small">Open verification page</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional certification disclosure (non-pushy) -->
+    <div id="gOptionalSep" class="optionalSeparator">Optional next step</div>
+    <div id="gPublicOptional" data-hide-for="full_package" class="card optionalCard" style="margin-top:12px">
+      <div style="font-weight:650; margin-bottom:6px">Public verification (optional)</div>
+      <div id="gPublicOptionalIntro" class="muted">
+        This result is intended for private evaluation only.<br><br>
+        In some situations — such as publishing, sharing, or responding to questions from others —
+        public confirmation may be required.
+        <br><br>
+        Certification makes a verification publicly checkable through an independent verification page,
+        using a verification code or QR code.
+        <br><br>
+        If certification is added later for this file, the initial verification cost is credited.
+            <div style="margin-top:10px">
+        <button type="button" id="gCertLink" class="linkLike">Explore certification options</button>
+      </div>
+      </div>
+</div>
+
+      <details style="margin-top:10px">
+        <summary class="muted" style="cursor:pointer">Learn how certification works</summary>
+        <div class="muted" style="margin-top:8px">
+          Certification does not claim a video is “true”. It enables viewers to independently confirm
+          that the exact file was checked, within the stated scope, via the verification page.
+          Visual markers alone do not constitute proof.
+        </div>
+      </details>
+    </div>
+
+    <!-- Invoice / record -->
+    <div id="gInvoiceCard" class="card" style="margin-top:12px">
+      <div style="font-weight:650; margin-bottom:6px">Invoice</div>
+      <div class="muted" id="gInvoiceText" style="line-height:1.6">
+        Your invoice is available for this verification.
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn tertiary small" id="gInvDl2" type="button">Download invoice (PDF)</button>
+        <button class="btn tertiary small" id="gInvMail2" type="button">Send invoice by email</button>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="gActions">
+      <button class="btn secondary small" id="gPrimaryBtn" type="button">Verify another video</button>
+      <button class="btn tertiary small" id="gSecondaryBtn" type="button">Close</button>
+    </div>
+  </div>
+</section>
+
+
+<!-- TRANSPARENCY -->
+  <section id="transparency" class="grid hidden">
+    <div class="box">
+      <h2 class="title">Transparency</h2>
+      <p class="muted">Policy-driven verification. No content judgement.</p>
+      <div class="code" id="policyBox"></div>
+    </div>
+  </section>
+
+  <!-- DEVELOPER -->
+  <section id="developer" class="grid hidden">
+    <div class="box">
+      <h2 class="title">Developer</h2>
+      <p class="muted">Pre-PoC client-side checks.</p>
+      <div class="code" id="devBox"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="siteFooter">
+  <span>Independent technical video verification</span>
+  <span>© VACTification</span>
+</footer>
+
+<!-- 1) Supabase library (must be OUTSIDE any other script tag) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="./js/core/state.js"></script>
+<script src="./js/core/config.js"></script>
+<script src="./js/core/utils.js"></script>
+<script src="./js/core/logic.js"></script>
+<script src="./js/ui/dom.js"></script>
+<script src="./js/ui/selectors.js"></script>
+<script src="./js/app/init.js"></script>
+
+<!-- 2) Your app script (single block, clean) -->
+<script>
+/* =========================
+   A) Supabase client (config in config.js)
+   ========================= */
+// Create client once (CDN exposes window.supabase)
+const supabaseClient =
+  (ENABLE_SUPABASE_SAVE && window.supabase)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+// --- SUPABASE DEBUG (safe) ---
+try {
+  console.log('[SUPABASE] url', SUPABASE_URL);
+  console.log('[SUPABASE] anonKey.head', String(SUPABASE_ANON_KEY || '').slice(0, 12));
+  console.log('[SUPABASE] client?', !!supabaseClient);
+
+  if (supabaseClient) {
+    (async () => {
+      try {
+        // simpele select op verifications
+        const { data, error } = await supabaseClient
+          .from('verifications')
+          .select('id,status')
+          .limit(1);
+
+        console.log('[SUPABASE] smoke select verifications', { error, row0: data?.[0] });
+
+      } catch (e) {
+        console.warn('[SUPABASE] debug threw', e);
+      }
+    })();
+  }
+} catch (e) {
+  console.warn('[SUPABASE] debug init failed', e);
+}
+// --- /SUPABASE DEBUG ---
+
+const el = {};
+el.videoFileInput = document.getElementById(SEL.videoFileInput);
+el.runPreflightBtn = document.getElementById(SEL.runPreflightBtn);
+el.proceedToVerificationBtn = document.getElementById(SEL.proceedToVerificationBtn);
+el.payStartBtn = document.getElementById(SEL.payStartBtn);
+el.fAcknowledge = document.getElementById(SEL.fAcknowledge);
+el.originSelect = document.getElementById(SEL.originSelect);
+
+function startFromEntry(){
+  // Stap A → Stap B (Route selection)
+  document.getElementById('entry').classList.add('hidden');
+  document.getElementById('start').classList.remove('hidden');
+
+  // In Stap B start je nog steeds met jouw knop die de chooser opent
+  document.getElementById('start').scrollIntoView({ behavior: 'smooth' });
+}
+
+function updateContextHeader(){
+  const elRoute = document.getElementById('ctxRoute');
+  const elLabel = document.getElementById('ctxLabel');
+  const elPack  = document.getElementById('ctxPackage');
+  const elDemo  = document.getElementById('ctxDemo');
+  const elLine  = document.getElementById('ctxLine');
+
+  if(!elRoute || !elLabel || !elPack || !elDemo || !elLine) return;
+
+  // Route
+  if(state.route === 'owner'){
+    elRoute.textContent = 'OWNER';
+    elRoute.style.borderColor = 'rgba(34,197,94,.45)';
+    elRoute.style.color = '#a7f3d0';
+    elDemo.classList.add('hidden');
+  } else if(state.route === 'non_owner'){
+    elRoute.textContent = 'NON-OWNER';
+    elRoute.style.borderColor = 'rgba(77,185,255,.45)';
+    elRoute.style.color = '#bfe7ff';
+    if(state.demo_mode) elDemo.classList.remove('hidden');
+    else elDemo.classList.add('hidden');
+  } else {
+    elRoute.textContent = 'ROUTE';
+    elDemo.classList.add('hidden');
+  }
+
+    // Label (only show when chosen)
+  if (state.label === 'instant') {
+    elLabel.textContent = 'InstantCheck';
+    elLabel.classList.remove('hidden');
+  } else if (state.label === 'verified') {
+    elLabel.textContent = 'Verified+';
+    elLabel.classList.remove('hidden');
+  } else {
+    elLabel.classList.add('hidden');
+  }
+
+  // Package (only show when chosen)
+  if (state.package === 'bundle') {
+    elPack.textContent = 'Verification + Certification';
+    elPack.classList.remove('hidden');
+  } else if (state.package === 'verify') {
+    elPack.textContent = 'Verification only';
+    elPack.classList.remove('hidden');
+  } else {
+    elPack.classList.add('hidden');
+  }
+
+  // Summary line
+  const routeTxt =
+    state.route === 'owner'
+      ? 'Owner route (original file)'
+      : state.route === 'non_owner'
+        ? 'Non-owner route (platform / third party)'
+        : 'Route not selected';
+
+   // Honest summary line: only include chosen parts
+  const parts = [];
+
+  if (state.route === 'owner') parts.push('Owner route (original file)');
+  else if (state.route === 'non_owner') parts.push('Non-owner route (platform / third party)');
+
+  if (state.label === 'instant') parts.push('InstantCheck');
+  else if (state.label === 'verified') parts.push('Verified+');
+
+  if (state.package === 'verify') parts.push('Verification only');
+  else if (state.package === 'bundle') parts.push('Verification + Certification');
+
+  elLine.textContent = parts.length ? parts.join(' • ') : '—';
+
+}
+
+function onPackageChosen(){
+  // (Stap D) legacy hook: keep safe, but actual selection now goes via selectPackage()
+  updateContextHeader();
+}
+
+function chooseRoute(r){
+  // Owner mag direct door
+  if (r === 'owner') {
+    finalizeRoute('owner');
+    return;
+  }
+
+  // Non-owner: eerst verplichte bevestiging (DEMO)
+  openNonOwnerModal();
+}
+
+function finalizeRoute(r){
+  state.route = r;
+  state.demo_mode = (r === 'non_owner');
+  // Reset Step E (file + preflight) when switching route
+  resetStepE();
+
+  // Visual selection frame (optioneel)
+  const cOwner = document.getElementById('routeCardOwner');
+  const cNon = document.getElementById('routeCardNonOwner');
+  if (cOwner && cNon) {
+    cOwner.classList.remove('selected');
+    cNon.classList.remove('selected');
+    if (r === 'owner') cOwner.classList.add('selected');
+    else cNon.classList.add('selected');
+  }
+
+  // Hide Step B, show Step C (label selection = #home in jouw huidige structuur)
+  const start = document.getElementById('start');
+  const home = document.getElementById('home');
+  if (start) start.classList.add('hidden');
+  if (home) home.classList.remove('hidden');
+
+  if (home) home.scrollIntoView({ behavior: 'smooth' });
+  // Update route banner (shown on Home after choosing a route)
+  const banner = document.getElementById('routeBanner');
+  const pill = document.getElementById('routePill');
+  const text = document.getElementById('routeText');
+  const hint = document.getElementById('routeHint');
+  const demo = document.getElementById('demoPill');
+
+  if (banner && pill && text && hint && demo) {
+    banner.classList.remove('hidden');
+
+    if (r === 'owner') {
+      pill.textContent = 'OWNER ROUTE';
+      pill.style.borderColor = 'rgba(34,197,94,.45)';
+      pill.style.color = '#a7f3d0';
+      text.textContent = 'Selected route: Owner (original file available)';
+      hint.textContent = 'Pre-publication route. Full provenance + integrity signals (real mode).';
+      demo.classList.add('hidden');
+    } else {
+      pill.textContent = 'NON-OWNER ROUTE';
+      pill.style.borderColor = 'rgba(77,185,255,.45)';
+      pill.style.color = '#bfe7ff';
+      text.textContent = 'Selected route: Non-owner (obtained via platform/third party)';
+      hint.textContent = 'Post-publication route. Provenance may be limited; focus on integrity. In Pre-PoC this route runs in DEMO mode.';
+      demo.classList.remove('hidden');
+    }
+  }
+
+  // Context header pas NA route keuze updaten
+  if (typeof updateContextHeader === 'function') updateContextHeader();
+}
+
+function openNonOwnerModal(){
+  const m = document.getElementById('nonOwnerModal');
+  if(!m) return;
+  m.classList.remove('hidden');
+  m.setAttribute('aria-hidden', 'false');
+}
+
+function cancelNonOwner(){
+  const m = document.getElementById('nonOwnerModal');
+  if(!m) return;
+  m.classList.add('hidden');
+  m.setAttribute('aria-hidden', 'true');
+}
+
+function confirmNonOwner(){
+  cancelNonOwner();
+  finalizeRoute('non_owner');
+}
+
+function go(r){
+  routes.forEach(x => document.getElementById(x).classList.toggle('hidden', x !== r));
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.dataset.route === r));
+  document.body.classList.toggle('step-result', r === 'result');
+
+ // STEP E — visibility (only when entering upload)
+  if (r === 'upload') {
+    const originWrap = document.getElementById('eOriginWrap');
+    if (originWrap) originWrap.classList.toggle('hidden', state.route !== 'non_owner');
+
+    const expInstant = document.getElementById('eExpectInstant');
+    const expVerified = document.getElementById('eExpectVerified');
+    const expNonOwner = document.getElementById('eExpectNonOwner');
+
+    if (expInstant) expInstant.classList.toggle('hidden', state.label !== 'instant');
+    if (expVerified) expVerified.classList.toggle('hidden', state.label !== 'verified');
+    if (expNonOwner) expNonOwner.classList.toggle('hidden', state.route !== 'non_owner');
+  }
+
+  // STEP F — bind summary when entering payment step
+  if (r === 'pay') {
+    updateStepFUI();
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }
+
+  // Step C — credit suffixes on verification level cards (consumer only)
+  if (r === 'home') updateStepCCreditSuffixes();
+
+  // Upgrade intent hint (Step C) — highlight Verified+ card
+    if(r === 'home' && state.__upgradeIntent === 'verified_plus'){
+    const v = document.getElementById('labelCardVerified');
+    if(v){
+      v.classList.add('selected');
+      setTimeout(() => v.classList.remove('selected'), 900);
+      v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Auto-open the Verified+ confirm modal (guided upgrade)
+    // This expects your existing Step C function names:
+    // - openLabelConfirm('verified') OR startLabel('verified')
+    setTimeout(() => {
+      if(typeof openLabelConfirm === 'function'){
+        openLabelConfirm('verified');
+      } else if(typeof startLabel === 'function'){
+        startLabel('verified');
+      }
+    }, 220);
+
+    state.__upgradeIntent = null;
+  }
+
+  // STEP E wiring (Upload)
+  if (r === 'upload') {
+    wireUploadStep();
+  }
+
+}
+
+
+/* =========================
+   C) Label selection
+   ========================= */
+/* =========================
+   C) Label selection
+   ========================= */
+
+let pendingLabel = null;
+
+function openLabelConfirm(labelKey){
+  pendingLabel = labelKey;
+
+  const m = document.getElementById('labelConfirmModal');
+  const name = document.getElementById('labelConfirmName');
+  if(!m || !name) return;
+
+  // Human label name
+  const pretty =
+    labelKey === 'instant' ? 'InstantCheck™' :
+    labelKey === 'verified' ? 'Verified+™' :
+    labelKey === 'forensic' ? 'Forensic™' :
+    labelKey;
+
+  name.textContent = pretty;
+
+  m.classList.remove('hidden');
+  m.setAttribute('aria-hidden', 'false');
+}
+
+function cancelLabelConfirm(){
+  const m = document.getElementById('labelConfirmModal');
+  if(!m) return;
+  m.classList.add('hidden');
+  m.setAttribute('aria-hidden', 'true');
+  pendingLabel = null;
+}
+
+function confirmLabelConfirm(){
+  if(!pendingLabel) { cancelLabelConfirm(); return; }
+  const chosen = pendingLabel;
+  cancelLabelConfirm();
+  applyLabelSelection(chosen);
+}
+
+function applyLabelSelection(l){
+  state.label = l;
+
+  // Context header pas NA bevestiging updaten
+  if (typeof updateContextHeader === 'function') updateContextHeader();
+
+  // Visual selection frame on label cards (als ze bestaan)
+  const cI = document.getElementById('labelCardInstant');
+  const cV = document.getElementById('labelCardVerified');
+  const cF = document.getElementById('labelCardForensic');
+  [cI,cV,cF].forEach(x => x && x.classList.remove('selected'));
+  if (l === 'instant' && cI) cI.classList.add('selected');
+  if (l === 'verified' && cV) cV.classList.add('selected');
+  if (l === 'forensic' && cF) cF.classList.add('selected');
+
+  // Als deze elementen bestaan in jouw flow: update label info
+  const t = document.getElementById('labelTitle');
+  const d = document.getElementById('labelDesc');
+
+  if (t && d) {
+    if (l === 'instant') {
+      t.textContent = 'InstantCheck™';
+      d.textContent = 'Fast integrity scan for quick confidence.';
+    } else if (l === 'verified') {
+      t.textContent = 'Verified+™';
+      d.textContent = 'Publicly verifiable integrity assessment.';
+    } else {
+      t.textContent = 'Forensic™';
+      d.textContent = 'Advanced analysis for high-impact cases.';
+    }
+  }
+
+  // small hint on saving (als aanwezig)
+  const note = document.getElementById('saveNote');
+  if (note) {
+    note.textContent = ENABLE_SUPABASE_SAVE
+      ? 'Saving: enabled (Supabase).'
+      : 'Saving: disabled (local-only demo).';
+  }
+
+  // Ga pas na bevestiging verder
+  if (typeof go === 'function') go(SEL.routeVerify);
+  // Step D init
+  if (typeof updateStepDUI === 'function') updateStepDUI();
+}
+
+function startLabel(l){
+  // In Stap C: eerst bevestigen (canonical)
+  openLabelConfirm(l);
+}
+/* =========================
+   STEP D) Package selection
+   ========================= */
+
+  // “Starting from …”
+function upgradeToVerified(){
+  // Mark intent (for highlight + auto-open modal)
+  state.__upgradeIntent = 'verified_plus';
+
+  // Go back to label selection route (your app uses 'home' for Step C)
+  go(SEL.routeHome);
+}
+
+function updateStepCCreditSuffixes(){
+  const instantSpan = document.getElementById('labelPriceCreditInstant');
+  const verifiedSpan = document.getElementById('labelPriceCreditVerified');
+  if (!isConsumerSignedIn()) {
+    if (instantSpan) { instantSpan.textContent = ''; instantSpan.classList.add('hidden'); }
+    if (verifiedSpan) { verifiedSpan.textContent = ''; verifiedSpan.classList.add('hidden'); }
+    return;
+  }
+  if (instantSpan) {
+    instantSpan.textContent = formatCreditsSuffix(1);
+    instantSpan.classList.remove('hidden');
+  }
+  if (verifiedSpan) {
+    verifiedSpan.textContent = formatCreditsSuffix(3);
+    verifiedSpan.classList.remove('hidden');
+  }
+}
+
+function updateStepDUI(){
+  const card = document.getElementById('stepDCard');
+  const cVerify = document.getElementById('pkgCardVerify');
+  const cBundle = document.getElementById('pkgCardBundle');
+
+  const sum = document.getElementById('dSummary');
+  const cost = document.getElementById('dCost');
+
+  const dRoute = document.getElementById('dRoute');
+  const dLabel = document.getElementById('dLabel');
+  const dLabelTop = document.getElementById('dLabelTop');
+  const dPackage = document.getElementById('dPackage');
+  const dOutcome = document.getElementById('dOutcome');
+  const dPrice = document.getElementById('dPrice');
+
+  const proceed = document.getElementById('proceedUploadBtn');
+  // Step D header: show current label clearly
+  const topName = document.getElementById('dLabelTopName');
+  if(topName){
+    const lbl = prettyLabel();
+    topName.textContent = (lbl && lbl !== '—') ? (lbl + '™') : '—';
+  }
+
+
+  if(card){
+    card.classList.remove('route-owner','route-nonowner');
+    if(state.route === 'owner') card.classList.add('route-owner');
+    if(state.route === 'non_owner') card.classList.add('route-nonowner');
+  }
+
+  // Disable bundle when public is not possible (InstantCheck)
+  if(cBundle){
+    const disableBundle = !isPublicPossible();
+    cBundle.classList.toggle('disabled', disableBundle);
+
+    // If current selection is bundle but it is not allowed, reset
+    if(disableBundle && state.package === 'bundle'){
+      state.package = null;
+    }
+
+    // Toggle bundle action: Select button vs Upgrade box
+    const aSelect = document.getElementById('bundleSelectAction');
+    const aUpgrade = document.getElementById('bundleUpgradeAction');
+
+    if(aSelect) aSelect.classList.toggle('hidden', disableBundle);
+    if(aUpgrade) aUpgrade.classList.toggle('hidden', !disableBundle);
+
+  // Bundle badge text (Public vs Unavailable)
+  const badge = document.getElementById('pkgBadgeBundle');
+  if(badge){
+    const bundleAvailable = isPublicPossible() || state.label === 'forensic';
+    badge.textContent = bundleAvailable ? 'Public' : 'Unavailable';
+  }
+
+  }
+
+  // Selected state
+  if(cVerify) cVerify.classList.toggle('selected', state.package === 'verify');
+  if(cBundle) cBundle.classList.toggle('selected', state.package === 'bundle');
+
+  // Prices per label (Step C consistency)
+  const prices = getStepDPrices();
+  const consumer = isConsumerSignedIn();
+
+  const priceVerifyEl = document.getElementById('pkgPriceVerify');
+  const priceBundleEl = document.getElementById('pkgPriceBundle');
+
+  const verifyCredits = state.label === 'instant' ? 1 : 3;
+  if(priceVerifyEl) priceVerifyEl.textContent = (prices.verify || '') + (consumer ? formatCreditsSuffix(verifyCredits) : '');
+
+  // Bundle: hide price completely when not available (InstantCheck)
+  if(priceBundleEl){
+    const bundleAvailable = isPublicPossible() || state.label === 'forensic';
+    const bundlePrice = (prices.bundle ?? '') + (bundleAvailable && consumer ? formatCreditsSuffix(4) : '');
+    priceBundleEl.textContent = bundlePrice;
+    priceBundleEl.style.display = bundleAvailable ? '' : 'none';
+    const noteBundleEl = document.getElementById('pkgNoteBundle');
+    if(noteBundleEl){
+  noteBundleEl.style.display = bundleAvailable ? '' : 'none';
+}
+
+  }
+
+  // Summary + cost blocks only after a valid package selection
+  const valid =
+    (state.package === 'verify') ||
+    (state.package === 'bundle' && isPublicPossible());
+
+  if(sum) sum.classList.toggle('hidden', !valid);
+  if(cost) cost.classList.toggle('hidden', !valid);
+const actions = document.getElementById('dActionsRow');
+if(actions) actions.classList.toggle('hidden', !valid);
+
+  if(dRoute) dRoute.textContent = prettyRoute();
+  if(dLabel) dLabel.textContent = prettyLabel();
+  if(dLabelTop) dLabelTop.textContent = prettyLabel();
+
+  if(dPackage){
+    dPackage.textContent =
+      (state.package === 'verify') ? 'Verification only' :
+      (state.package === 'bundle') ? 'Verification + Certification' : '—';
+  }
+
+  if(dOutcome){
+    if(state.package === 'bundle' && isPublicPossible()){
+      dOutcome.textContent = 'Publicly verifiable result';
+    } else if(state.package === 'verify'){
+      dOutcome.textContent = 'Internal integrity assessment';
+    } else {
+      dOutcome.textContent = '—';
+    }
+  }
+
+   if(dPrice){
+    if(state.package === 'verify'){
+      dPrice.textContent = prices.verify;
+    } else if(state.package === 'bundle' && (isPublicPossible() || state.label === 'forensic')){
+      dPrice.textContent = prices.bundle;
+    } else {
+      dPrice.textContent = '—';
+    }
+  }
+
+
+  if(proceed) proceed.disabled = !valid;
+}
+
+function scrollToStepDRevealed(){
+  const valid = state.package === 'verify' || (state.package === 'bundle' && isPublicPossible());
+  if(!valid) return;
+  const sum = document.getElementById('dSummary');
+  const actions = document.getElementById('dActionsRow');
+  const target = sum && !sum.classList.contains('hidden') ? sum : (actions && !actions.classList.contains('hidden') ? actions : null);
+  if(!target) return;
+  const rect = target.getBoundingClientRect();
+  const offsetFromTop = 56;
+  const y = window.scrollY + rect.top - offsetFromTop;
+  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+}
+
+function selectPackage(p){
+  // Prevent selecting bundle if not allowed
+  if(p === 'bundle' && !isPublicPossible() && state.label !== 'forensic'){
+  showBundleUpgradeNudge();
+  return;
+}
+
+  state.package = p;
+  updateContextHeader();
+  updateStepDUI();
+  requestAnimationFrame(function(){
+    requestAnimationFrame(scrollToStepDRevealed);
+  });
+}
+
+function proceedToUpload() {
+  go(SEL.routeUpload);
+}
+
+
+let _progTimer = null;
+
+function startProgressUI(){
+  const pctEl = document.getElementById('progPct');
+  const etaEl = document.getElementById('progEta');
+  const fillEl = document.getElementById('progFill');
+  const stageEl = document.getElementById('progStage');
+  if (pctEl) pctEl.textContent = '0%';
+  if (etaEl) etaEl.textContent = '—';
+  if (fillEl) fillEl.style.width = '0%';
+  if (stageEl) stageEl.textContent = 'Preparing checks…';
+}
+
+function startProgressTimer(profile, startAt, onDone){
+  if (_progTimer) { clearInterval(_progTimer); _progTimer = null; }
+
+  const total = Math.max(2000, Number(profile?.totalMs || 12000));
+  const stages = Array.isArray(profile?.stages) ? profile.stages : [];
+  const pctEl = document.getElementById('progPct');
+  const etaEl = document.getElementById('progEta');
+  const fillEl = document.getElementById('progFill');
+  const stageEl = document.getElementById('progStage');
+
+  _progTimer = setInterval(() => {
+    const elapsed = Date.now() - startAt;
+    const t = Math.min(1, elapsed / total);
+    const pct = Math.min(99, Math.floor(t * 100));
+    const remainMs = Math.max(0, total - elapsed);
+    const remainS = Math.max(1, Math.ceil(remainMs / 1000));
+
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (fillEl) fillEl.style.width = `${pct}%`;
+    if (etaEl) etaEl.textContent = `${remainS}s`;
+
+    // stage text
+    for (let i = stages.length - 1; i >= 0; i--) {
+      if (t >= stages[i].at) {
+        if (stageEl) stageEl.textContent = stages[i].text;
+        break;
+      }
+    }
+
+    if (elapsed >= total) {
+      clearInterval(_progTimer); _progTimer = null;
+      if (pctEl) pctEl.textContent = '100%';
+      if (fillEl) fillEl.style.width = '100%';
+      if (etaEl) etaEl.textContent = '0s';
+      if (stageEl) stageEl.textContent = 'Completed';
+      setTimeout(() => { if (typeof onDone === 'function') onDone(); }, 350);
+    }
+  }, 220);
+}
+
+// Step G — confirmation modal helpers
+let _gConfirmAction = null;
+
+function openGConfirm(title, bodyHtml, okText, actionFn){
+  const modal = document.getElementById('gConfirmModal');
+  const t = document.getElementById('gConfirmTitle');
+  const b = document.getElementById('gConfirmBody');
+  const ok = document.getElementById('gConfirmOk');
+  if (!modal || !t || !b || !ok) return;
+
+  t.textContent = title || 'Confirm';
+  b.innerHTML = bodyHtml || '';
+  ok.textContent = okText || 'Continue';
+  _gConfirmAction = actionFn || null;
+
+  modal.classList.remove('hidden');
+  modal.setAttribute('aria-hidden','false');
+}
+
+function closeGConfirm(){
+  const modal = document.getElementById('gConfirmModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.setAttribute('aria-hidden','true');
+  _gConfirmAction = null;
+}
+
+function downloadInvoicePDF(){
+  // Pre-PoC: generate a lightweight client-side text PDF-ish download (actually a .txt for safety).
+  // If you want true PDF generation later, we’ll do that in PoC/MVP.
+  const code = state.verification_code || '—';
+  const amount = (state.total_price || state.price || '—');
+  const labelName = (state.label === 'instant') ? 'InstantCheck' : 'Verified+';
+  const invPkgName = (state.label === 'instant') ? 'Verification only' : ((state.package === 'bundle' || state.package === 'full') ? 'Full package' : 'Verification only');
+  const lines = [
+    'VACTification — Invoice (Demo)',
+    '--------------------------------',
+    `Verification code: ${code}`,
+    `Label: ${labelName}`,
+    `Package: ${invPkgName}`,
+    `Amount: ${amount}`,
+    '',
+    'Note: This is a demo invoice placeholder for the Pre-PoC tool.'
+  ].join('\n');
+
+  const blob = new Blob([lines], {type:'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `invoice_${code}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+
+function sendInvoiceByEmail(){
+  alert('Demo: invoice email would be sent in PoC/MVP. For now, please download the invoice.');
+}
+
+
+
+async function sha256Hex(file) {
+  const buf = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-256", buf);
+  const bytes = new Uint8Array(digest);
+  return Array.from(bytes).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function getVideoMetadata(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+
+    const cleanup = () => {
+      URL.revokeObjectURL(url);
+      video.remove();
+    };
+
+    video.onloadedmetadata = () => {
+      const meta = {
+        mime: file.type || null,
+        duration_sec: Number.isFinite(video.duration) ? Number(video.duration.toFixed(3)) : null,
+        width: video.videoWidth || null,
+        height: video.videoHeight || null,
+        // simpele sanity: wat zegt de browser over speelbaarheid
+        can_play: video.canPlayType(file.type || "video/mp4") || null,
+      };
+      cleanup();
+      resolve(meta);
+    };
+
+    video.onerror = () => {
+      cleanup();
+      reject(new Error("Video metadata kon niet worden gelezen"));
+    };
+
+    video.src = url;
+  });
+}
+
+
+
+    //’s:
+/* =========================
+   E) Verification flow
+   ========================= */
+async function runVerification(){
+  const fileInput = el.videoFileInput;
+  const f = fileInput?.files?.[0];
+
+  // If no file is selected, return to upload step with a friendly inline message (no popup).
+  if (!f) {
+    const pfTitle = document.getElementById('pfTitle');
+    const pfSub = document.getElementById('pfSub');
+    if (pfTitle) pfTitle.textContent = 'Preflight status';
+    if (pfSub) pfSub.textContent = 'Please select a video file before starting verification.';
+    go(SEL.routeUpload);
+    return;
+  }
+
+  // Read selected package; InstantCheck is always verification-only
+  state.package = state.package || 'verify';
+  if (state.label === 'instant') state.package = 'verify';
+  updateContextHeader();
+
+  // UI progress
+  go(SEL.routeProgress);
+  startProgressUI();
+
+  const progressTitle = document.getElementById('gProgressTitle');
+  if (progressTitle) {
+    if (state.label === 'instant') {
+      progressTitle.innerHTML = '<span class="labelHighlight">InstantCheck<sup>™</sup></span> verification in progress';
+    } else if (state.label === 'verified') {
+      progressTitle.innerHTML = '<span class="labelHighlight">Verified+<sup>™</sup></span> verification check in progress';
+    }
+  }
+
+  // Run mock verification timeline (Pre-PoC)
+  const profile = getVerificationProfile();
+  const startAt = Date.now();
+
+  // Eligible for Supabase save + verification_code only when Verified+ and Bundle
+  const isEligible = (state.label === 'verified' && state.package === 'bundle');
+  if (isEligible && !state.verification_code) state.verification_code = randCode();
+
+  let payload = null;
+  if (isEligible) {
+    payload = await buildVerificationPayload(f, {
+      label_requested: 'verified_plus',
+      package_selected: 'bundle',
+      verification_code: state.verification_code
+    });
+    if (payload) {
+      state.score = payload.score;
+      state.findings_json = payload.findings_json || null;
+    }
+  } else {
+    let nonBundleSha = null;
+    if (state.label === 'instant') {
+      const h = instantHeuristics(f);
+      state.score = Number(h?.score ?? 85);
+      state.findings = { hash: null, notes: Array.isArray(h?.notes) ? h.notes : [] };
+      try { nonBundleSha = await sha256Hex(f); } catch (e) {}
+    } else {
+      try { nonBundleSha = await sha256Hex(f); } catch (e) {}
+      let videoMeta = null;
+      try { videoMeta = await getVideoMetadata(f); } catch (e) { videoMeta = null; }
+      const { score, findings_json } = computeScoreAndFindings({
+        hashOk: !!nonBundleSha,
+        meta: videoMeta,
+        fileSizeBytes: f.size
+      });
+      state.score = Number(score ?? 0);
+      state.findings = { hash: null, notes: [] };
+    }
+
+    if (ENABLE_SUPABASE_SAVE && supabaseClient) {
+      const fingerprint = nonBundleSha ? String(nonBundleSha).slice(0, 12) : null;
+      const internalLogCode = `LOG-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`.toUpperCase();
+      const logInsert = {
+        verification_code: internalLogCode,
+        status: 'created',
+        label_requested: state.label === 'instant' ? 'instant' : 'verified_plus',
+        package_selected: state.package || 'verify',
+        policy_version: (typeof POLICY_VERSION !== 'undefined' ? POLICY_VERSION : 'v0.2'),
+        sha256_hash: null,
+        file_name: null,
+        file_size: f.size,
+        metadata_json: null,
+        findings_json: { file_fingerprint: fingerprint, payment_ref: (state.payment_ref || null), is_certified_flow: false },
+        score: state.score
+      };
+      try {
+        console.log('[SUPABASE] non-bundle insert payload', logInsert);
+        const { data, error } = await supabaseClient.from(SUPABASE_TABLE_VERIFICATIONS).insert([logInsert]).select('id');
+        if (error) throw error;
+        console.log('[SUPABASE] non-bundle insert result', { id: data?.[0]?.id });
+      } catch (err) {
+        console.warn('[SUPABASE] non-bundle insert failed', err);
+      }
+    }
+  }
+
+  if (ENABLE_SUPABASE_SAVE && isEligible && payload && supabaseClient) {
+    try {
+      console.log('[SUPABASE] insert payload', payload);
+      const { data, error } = await supabaseClient
+        .from(SUPABASE_TABLE_VERIFICATIONS)
+        .insert([payload])
+        .select('id,verification_code,status');
+      if (error) throw error;
+      state.saved_to_supabase = true;
+      state.db_verification_id = data?.[0]?.id ?? null;
+      console.log('[SUPABASE] insert result', { id: state.db_verification_id, code: data?.[0]?.verification_code, status: data?.[0]?.status });
+    } catch (err) {
+      state.saved_to_supabase = false;
+      console.warn('[SUPABASE] insert failed', err, { code: err?.code, message: err?.message, details: err?.details });
+    }
+  }
+
+  startProgressTimer(profile, startAt, () => {
+    showResult();
+  });
+}
+
+function showResult(){
+  // Determine status from score (simple Pre-PoC mapping)
+  const score = Number(state.score || 0);
+  const issuesCount = Number(state?.findings_json?.issues_count ?? 0);
+  const hasIssues = issuesCount > 0;
+
+  // Status tiers: if checks reported issues, show notes even when score >= 85
+  let statusKey = 'notes';
+  if (score < 70) statusKey = 'not_verified';
+  else if (hasIssues) statusKey = 'notes';
+  else if (score >= 85) statusKey = 'verified';
+  else statusKey = 'notes';
+
+  const labelName = (state.label === 'instant') ? 'InstantCheck' : 'Verified+';
+  const effectivePkg = (state.label === 'instant') ? 'verify' : state.package;
+  const pkgName = (effectivePkg === 'bundle' || effectivePkg === 'full') ? 'Full package (Certification)' : 'Verification only';
+  const isCertified = (state.label === 'verified') && (state.package === 'bundle' || state.package === 'full');
+
+  const resultTitle = document.getElementById('gResultTitle');
+  if (resultTitle) {
+    let brandedLabel = '';
+    if (state.label === 'instant') {
+      brandedLabel = '<span class="labelHighlight">InstantCheck<sup>™</sup></span>';
+    } else if (state.label === 'verified') {
+      brandedLabel = '<span class="labelHighlight">Verified+<sup>™</sup></span>';
+    }
+    resultTitle.innerHTML = `${brandedLabel} Verification complete`;
+  }
+
+  // Headline / badge
+  const badge = document.getElementById('gStatusBadge');
+  const line = document.getElementById('gStatusLine');
+  const expl = document.getElementById('gExplanation');
+  const sc = document.getElementById('gScore');
+  const scope = document.getElementById('gScopeLine');
+
+  const importantText = document.getElementById('gImportantText');
+  const optional = document.getElementById('gPublicOptional');
+  const optionalSep = document.getElementById('gOptionalSep');
+
+  const certLink = document.getElementById('gCertLink');
+
+  // Default strings
+  const map = {
+    verified: {
+      badge: 'RESULT',
+      title: 'Integrity verified within scope',
+      expl: 'No major integrity risks were detected within the applied checks.',
+      guidanceTitle: 'Guidance',
+      guidance: 'You can share with confidence, but remember: verification confirms technical integrity signals within scope — not “truth”.'
+    },
+    notes: {
+      badge: 'RESULT',
+      title: 'Verified with notes',
+      expl: 'Some attention points were detected within the applied checks.',
+      guidanceTitle: 'Guidance',
+      guidance: 'If you plan to publish or respond to questions, consider Certification so others can independently confirm the exact file and scope.'
+    },
+    not_verified: {
+      badge: 'RESULT',
+      title: 'Integrity risks detected',
+      expl: 'Integrity risks were detected within the applied checks.',
+      guidanceTitle: 'Guidance',
+      guidance: 'Be careful when sharing. If this video affects credibility or public perception, consider Certification and review the detailed context in the report.'
+    }
+  };
+
+  const s = map[statusKey];
+
+  const header = document.getElementById('gResultHeader');
+  if (header) header.setAttribute('data-status', statusKey);
+
+  if (badge) badge.textContent = s.badge;
+  if (line) line.textContent = (labelName === 'InstantCheck') ? 'Integrity scan completed' : s.title;
+  if (expl) expl.textContent = s.expl;
+  if (sc) {
+    const scoreNum = Math.max(0, Math.min(100, score));
+    sc.innerHTML = `<span class="gScoreValue">${scoreNum}</span><span class="gScoreMax">/ 100</span>`;
+  }
+
+  const iconEl = document.getElementById('gStatusIcon');
+  if (iconEl) {
+    switch (statusKey) {
+      case 'verified': iconEl.textContent = '✓'; break;
+      case 'notes': iconEl.textContent = 'ℹ'; break;
+      case 'not_verified': iconEl.textContent = '⚠'; break;
+      default: iconEl.textContent = '✓';
+    }
+  }
+
+  const gGuide = document.getElementById('gGuidanceLine');
+  if (gGuide) {
+    gGuide.textContent = '';
+    gGuide.classList.add('hidden');
+    if (statusKey === 'notes') {
+      gGuide.classList.remove('hidden');
+      gGuide.textContent = 'Full details will be included in your report after Publish.';
+    } else if (state.label === 'verified' && score < 100) {
+      gGuide.classList.remove('hidden');
+      if (state.package === 'bundle' || state.package === 'full') {
+        gGuide.textContent = 'A full breakdown of the signals found will be included in your certification report after Publish.';
+      } else {
+        gGuide.textContent = 'Some checks raised signals or limitations. For a full breakdown report, choose Verified+ Full package (Certification).';
+      }
+    }
+  }
+
+  // Scope line with scope version, label & package (audit-style; pkgName already includes "(Certification)" when applicable)
+  if (scope) {
+    scope.innerHTML = `Your video was checked within scope V.01 of <b>${labelName}</b> — <span class="muted">${pkgName}</span>.`;
+  }
+
+  // Important block — public availability note below deliverables list
+  if (importantText) {
+    importantText.innerHTML = 'Once you click Publish, your verification will also become publicly available on the official verification page.';
+  }
+
+  // Optional certification card visibility (only for non-certified)
+  if (optional) {
+    if (isCertified) optional.classList.add('hidden');
+    else optional.classList.remove('hidden');
+  }
+  if (optionalSep) {
+    if (isCertified) optionalSep.classList.add('hidden');
+    else optionalSep.classList.remove('hidden');
+  }
+
+  // Step H: Publish certification — show when verified + bundle + code (no dependency on saved_to_supabase to avoid race)
+  const isEligibleShow = (state.label === 'verified' && state.package === 'bundle' && state.verification_code);
+  const publishWrap = document.getElementById('gPublishCertWrap');
+  const codeDisplay = document.getElementById('gCertCodeDisplay');
+  const pendingNote = document.getElementById('gCertPendingNote');
+  const confirmCheck = document.getElementById('gCertConfirmCheck');
+  const publishBtn = document.getElementById('gCertPublishBtn');
+  const certError = document.getElementById('gCertError');
+  const successActions = document.getElementById('gCertSuccessActions');
+  const copyBtn = document.getElementById('gCertCopyBtn');
+  const openBtn = document.getElementById('gCertOpenBtn');
+
+  const canEnablePublish = () => state.saved_to_supabase === true && confirmCheck && confirmCheck.checked;
+
+  if (publishWrap) {
+    if (isEligibleShow) {
+      publishWrap.classList.remove('hidden');
+      if (codeDisplay) codeDisplay.textContent = state.is_certified ? (state.verification_code || '********') : '********';
+      if (pendingNote) pendingNote.style.display = (!state.saved_to_supabase && !state.is_certified) ? 'block' : 'none';
+      if (confirmCheck) { confirmCheck.checked = false; confirmCheck.closest('label').style.display = state.is_certified ? 'none' : ''; }
+      if (publishBtn) { publishBtn.disabled = !canEnablePublish(); publishBtn.style.display = state.is_certified ? 'none' : ''; }
+      if (certError) { certError.style.display = 'none'; certError.textContent = ''; }
+      if (successActions) successActions.classList.toggle('hidden', !state.is_certified);
+
+      if (confirmCheck && publishBtn) {
+        confirmCheck.onchange = () => { publishBtn.disabled = !canEnablePublish(); };
+      }
+      if (publishBtn && !state.is_certified) {
+        publishBtn.onclick = async () => {
+          if (!supabaseClient) return;
+          if (certError) { certError.style.display = 'none'; certError.textContent = ''; }
+          if (!state.db_verification_id) {
+            if (certError) { certError.textContent = 'Publish failed: missing DB id'; certError.style.display = 'block'; }
+            return;
+          }
+          console.log('[CERT] update attempt', { id: state.db_verification_id });
+          try {
+            const { data, error } = await supabaseClient
+              .from(SUPABASE_TABLE_VERIFICATIONS)
+              .update({ status: 'certified', certified_at: new Date().toISOString() })
+              .eq('id', state.db_verification_id)
+              .select('id,verification_code,status');
+            console.log('[CERT] update result', { error });
+            if (error || !data || data.length === 0) {
+              if (certError) { certError.textContent = 'Publish failed: DB not updated (permission/RLS or row not found).'; certError.style.display = 'block'; }
+              if (error) console.warn('[SUPABASE] certify failed', error);
+              return;
+            }
+            if (data[0].status !== 'certified') {
+              if (certError) { certError.textContent = 'Publish failed: DB not updated (permission/RLS or row not found).'; certError.style.display = 'block'; }
+              return;
+            }
+            state.is_certified = true;
+            if (data[0].verification_code) state.verification_code = data[0].verification_code;
+            if (codeDisplay) codeDisplay.textContent = state.verification_code;
+            if (confirmCheck && confirmCheck.closest('label')) confirmCheck.closest('label').style.display = 'none';
+            if (publishBtn) publishBtn.style.display = 'none';
+            if (successActions) successActions.classList.remove('hidden');
+            if (copyBtn) copyBtn.disabled = false;
+            if (openBtn) openBtn.disabled = false;
+            if (state.verification_code) {
+              window.location.href = `certification.html?code=${encodeURIComponent(state.verification_code)}`;
+            }
+            // Optional sanity check: confirm row is now public (do not block on failure)
+            supabaseClient.from('public_verifications').select('public_code').eq('public_code', state.verification_code).maybeSingle().then(() => {}).catch(() => {});
+          } catch (err) {
+            console.warn('[SUPABASE] certify failed', err);
+            if (certError) { certError.textContent = 'Publish failed: DB not updated (permission/RLS or row not found).'; certError.style.display = 'block'; }
+          }
+        };
+      }
+      if (copyBtn) copyBtn.onclick = () => { if (!state.is_certified) return; if (state.verification_code) navigator.clipboard.writeText(state.verification_code); };
+      if (openBtn) openBtn.onclick = () => { if (!state.is_certified) return; if (state.verification_code) window.open('verify.html?code=' + encodeURIComponent(state.verification_code), '_blank'); };
+    } else {
+      publishWrap.classList.add('hidden');
+    }
+  }
+
+  // Invoice card behaviour
+  const invCard = document.getElementById('gInvoiceCard');
+  if (invCard) {
+    if (isCertified) invCard.classList.add('hidden');
+    else invCard.classList.remove('hidden');
+  }
+  const invText = document.getElementById('gInvoiceText');
+  const invDl = document.getElementById('gInvDl2');
+  const invMail = document.getElementById('gInvMail2');
+
+  if (invText) {
+    if (isCertified) {
+      invText.textContent = 'Invoice will be included in your certification package in the next step.';
+    } else {
+      invText.textContent = 'Your invoice is available for this verification.';
+    }
+  }
+  if (invDl) invDl.disabled = isCertified ? true : false;
+  if (invMail) invMail.disabled = isCertified ? true : false;
+
+  // finally show result view
+  go(SEL.routeResult);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+
+// =========================
+// STEP E — Upload (E3)
+// =========================
+let selectedFile = null;
+let preflightPassed = false;
+
+function resetPreflightUI() {
+  const pfIdle = document.getElementById('pfIdle');
+  const pfChecking = document.getElementById('pfChecking');
+  const pfPass = document.getElementById('pfPass');
+  const pfFail = document.getElementById('pfFail');
+
+  if (pfIdle) pfIdle.classList.remove('hidden');
+  if (pfChecking) pfChecking.classList.add('hidden');
+  if (pfPass) pfPass.classList.add('hidden');
+  if (pfFail) pfFail.classList.add('hidden');
+
+  const pfPassNote = document.getElementById('pfPassNote');
+  if (pfPassNote) pfPassNote.classList.add('hidden');
+
+  const pfFailReason = document.getElementById('pfFailReason');
+  if (pfFailReason) pfFailReason.textContent = '—';
+
+  preflightPassed = false;
+
+  // Proceed stays disabled until E4 passes
+  const proceed = el.proceedToVerificationBtn;
+  if (proceed) proceed.disabled = true;
+  preflightPassed = false;
+
+  // E6 — hide summary until preflight passes again
+  const sum = document.getElementById('eSummaryCard');
+  if (sum) sum.classList.add('hidden');
+
+  const pfTitle = document.getElementById('pfTitle');
+  if (pfTitle) pfTitle.textContent = 'Preflight status';
+  const runBtn = el.runPreflightBtn;
+  if (runBtn) {
+    runBtn.disabled = true;
+    runBtn.textContent = 'Run preflight check';
+  }
+}
+function updateESummaryUI() {
+  const card = document.getElementById('eSummaryCard');
+  if (!card) return;
+
+  const r = document.getElementById('eSumRoute');
+  const l = document.getElementById('eSumLabel');
+  const p = document.getElementById('eSumPackage');
+  const price = document.getElementById('eSumPrice');
+
+  if (r) r.textContent =
+    (state.route === 'owner') ? 'Owner (original file)' :
+    (state.route === 'non_owner') ? 'Non-owner (platform / third party)' : '—';
+
+  if (l) l.textContent =
+    (state.label === 'instant') ? 'InstantCheck' :
+    (state.label === 'verified') ? 'Verified+' : '—';
+
+  if (p) p.textContent =
+    (state.package === 'verify') ? 'Verification only' :
+    (state.package === 'bundle') ? 'Verification + Certification' : '—';
+
+  // Origin row only for non-owner
+  const originRow = document.getElementById('eSumOriginRow');
+  const originVal = document.getElementById('eSumOrigin');
+  const isNonOwner = (state.route === 'non_owner');
+
+  if (originRow) originRow.classList.toggle('hidden', !isNonOwner);
+  if (isNonOwner && originVal) {
+    const v = originValue();
+    originVal.textContent =
+      (!v || v === 'unspecified') ? 'Not sure / Prefer not to say' : v.replaceAll('_',' ');
+  }
+
+  // Estimated cost based on current label + selected package (Step D prices)
+  const prices = getStepDPrices();
+  let est = '—';
+  if (state.package === 'verify') est = prices.verify || '—';
+  if (state.package === 'bundle') est = prices.bundle || '—';
+  if (price) price.textContent = est;
+
+  // Credit hint for signed-in consumer users only
+  const creditHint = document.getElementById('eSumCreditsHint');
+  if (creditHint) {
+    if (isConsumerSignedIn()) {
+      const creditCost = getCreditsCostForSelection();
+      creditHint.textContent = 'Or use ' + creditCost + ' credit' + (creditCost !== 1 ? 's' : '');
+      creditHint.classList.remove('hidden');
+      creditHint.setAttribute('aria-hidden', 'false');
+    } else {
+      creditHint.textContent = '';
+      creditHint.classList.add('hidden');
+      creditHint.setAttribute('aria-hidden', 'true');
+    }
+  }
+}
+
+// =========================
+// STEP E — Confirm modals (E7)
+// =========================
+function openConfirmChangeVideo(){
+  const m = document.getElementById('confirmChangeVideo');
+  if(!m) return;
+  m.classList.remove('hidden');
+  m.setAttribute('aria-hidden','false');
+}
+
+function closeConfirmChangeVideo(){
+  const m = document.getElementById('confirmChangeVideo');
+  if(!m) return;
+  m.classList.add('hidden');
+  m.setAttribute('aria-hidden','true');
+}
+
+function confirmChangeVideo(){
+  closeConfirmChangeVideo();
+
+  // Reset Step E state + UI (this is what "Change video" should do)
+  resetStepE();
+
+  // Re-wire UI (safe) so buttons/state are correct
+  wireUploadStep();
+}
+
+function openConfirmGoBack(){
+  const m = document.getElementById('confirmGoBack');
+  if(!m) return;
+  m.classList.remove('hidden');
+  m.setAttribute('aria-hidden','false');
+}
+
+function closeConfirmGoBack(){
+  const m = document.getElementById('confirmGoBack');
+  if(!m) return;
+  m.classList.add('hidden');
+  m.setAttribute('aria-hidden','true');
+}
+
+function confirmGoBack(){
+  closeConfirmGoBack();
+
+  // Going back to Step D package selection
+  resetStepE();
+  go(SEL.routeVerify);
+  document.getElementById('stepDCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function wireUploadStep() {
+  const selectBtn = document.getElementById(SEL.selectFileBtn);
+  const input = el.videoFileInput;
+  const anotherBtn = document.getElementById(SEL.uploadAnotherBtn);
+  const changeBtn = document.getElementById(SEL.changeFileBtn);
+  const runBtn = el.runPreflightBtn;
+  const backBtn = document.getElementById(SEL.backToPackageBtn);
+  const proceedBtn = el.proceedToVerificationBtn;
+
+
+
+  // If Step E isn't in DOM (or not rendered), silently skip
+  if (!selectBtn || !input) return;
+  // Non-owner origin behavior (optional)
+  attachOriginChangeHandlerOnce();
+  showOriginHintIfNeeded();
+
+  // Default: no file yet
+  if (!state.file) {
+    resetPreflightUI();
+    updateFileSummary(null);
+    updateUploadButtons(false);
+    setPreflightReadyUI(false);
+  }
+}
+
+// =========================
+// STEP E — Preflight (E4) v1.1
+// =========================
+function scrollToStepESummary() {
+  const sum = document.getElementById('eSummaryCard');
+  if (!sum || sum.classList.contains('hidden')) return;
+  const rect = sum.getBoundingClientRect();
+  const offsetFromTop = 72;
+  const y = window.scrollY + rect.top - offsetFromTop;
+  window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+}
+
+function setPFPass(showNonOwnerNote) {
+  const proceed = el.proceedToVerificationBtn;
+  if (proceed) proceed.disabled = false;
+  preflightPassed = true;
+const runBtn = el.runPreflightBtn;
+if (runBtn) {
+  runBtn.disabled = true;
+  runBtn.textContent = 'Preflight complete';
+}
+
+  const note = document.getElementById('pfPassNote');
+  if (note) note.classList.toggle('hidden', !showNonOwnerNote);
+
+  setPFState('pass');
+
+  const pfTitle = document.getElementById('pfTitle');
+  if (pfTitle) pfTitle.textContent = 'Preflight complete';
+
+  // E6.3 D — show + populate summary on PASS
+  updateESummaryUI();
+
+  const sum = document.getElementById('eSummaryCard');
+  if (sum) sum.classList.remove('hidden');
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(scrollToStepESummary);
+  });
+}
+
+// =========================
+// STEP F — Payment-ready (Pre-PoC)
+// =========================
+function resetStepF(){
+  state.payment_status = 'none';
+  state.verification_started = false;
+  state.verification_config_locked = false;
+  state.payment_route = 'standard';
+  state.payment_method = 'ideal';
+
+  const cb = el.fAcknowledge;
+  if (cb) cb.checked = false;
+  if (cb) cb.disabled = false;
+
+  const btn = el.payStartBtn;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Pay & start verification';
+  }
+}
+
+function updateStepFUI(){
+  // Gate: require successful preflight
+  if (!preflightPassed) {
+    go(SEL.routeUpload);
+    return;
+  }
+
+  const r = document.getElementById('fSumRoute');
+  const l = document.getElementById('fSumLabel');
+  const p = document.getElementById('fSumPackage');
+  const o = document.getElementById('fSumOutcome');
+  const priceEl = document.getElementById('fTotalPrice');
+
+  if (r) r.textContent =
+    (state.route === 'owner') ? 'Owner (original file)' :
+    (state.route === 'non_owner') ? 'Non-owner (platform / third party)' : '—';
+
+  if (l) l.textContent =
+    (state.label === 'instant') ? 'InstantCheck' :
+    (state.label === 'verified') ? 'Verified+' : '—';
+
+  if (p) p.textContent =
+    (state.package === 'verify') ? 'Verification only' :
+    (state.package === 'bundle') ? 'Verification + Certification' : '—';
+
+  if (o) {
+    const isPublic = isPublicPossible();
+    o.textContent = isPublic ? 'Publicly verifiable result' : 'Internal integrity assessment';
+  }
+
+  const prices = getStepDPrices();
+  let est = '—';
+  if (state.package === 'verify') est = prices.verify || '—';
+  if (state.package === 'bundle') est = prices.bundle || '—';
+  if (priceEl) priceEl.textContent = est;
+
+  const creditHint = document.getElementById('creditCostHint');
+  if (isConsumerSignedIn()) {
+    const creditCost = getCreditsCostForSelection();
+    if (creditCost != null && creditHint) {
+      creditHint.textContent = `Credit cost: ${creditCost} credit${creditCost > 1 ? 's' : ''}`;
+      creditHint.classList.remove('hidden');
+    } else if (creditHint) creditHint.classList.add('hidden');
+  } else {
+    if (creditHint) creditHint.classList.add('hidden');
+  }
+
+  state.payment_route = computePaymentRouteFromPrice(est);
+
+  wirePayStep();
+}
+
+function wirePayStep(){
+}
+
+function getSignedInRole(){
+  const u = typeof VACAuth !== 'undefined' && VACAuth.getUser ? VACAuth.getUser() : null;
+  if (!u) return null;
+  const r = String(u.role || '').toLowerCase();
+  if (r === 'consumer') return 'consumer';
+  if (r === 'enterprise') return 'enterprise';
+  if (r === 'api_enterprise') return 'api_enterprise';
+  return null;
+}
+function isRole(role){
+  return getSignedInRole() === role;
+}
+function isConsumerSignedIn(){
+  return getSignedInRole() === 'consumer';
+}
+
+function formatCreditsSuffix(n){
+  if (!n) return '';
+  return ' · or ' + n + ' credit' + (n === 1 ? '' : 's');
+}
+
+function getCreditsAvailable(){
+  if (typeof VACAuth === 'undefined') return 0;
+  if (VACAuth.getCredits) return Number(VACAuth.getCredits()) || 0;
+  const u = VACAuth.getUser ? VACAuth.getUser() : null;
+  return Number(u && u.credits) || 0;
+}
+
+function getCreditsCostForSelection(){
+  if (state.label === 'instant') return 1;
+  if (state.label === 'verified' && state.package === 'verify') return 3;
+  if (state.label === 'verified' && (state.package === 'bundle' || state.package === 'full')) return 4;
+  return 1;
+}
+
+function syncPayOrCreditsUI(){
+  const payingWithCredits = (isConsumerSignedIn() || isRole('enterprise')) && document.querySelector('input[name="payOrCredits"]:checked')?.value === 'credits';
+  const methodsSection = document.getElementById('payDemoMethodsSection');
+  const noMethodMsg = document.getElementById('payDemoCreditsNoMethodMsg');
+  const methodRadios = document.querySelectorAll('input[name="payMethod"]');
+  if (payingWithCredits) {
+    if (methodsSection) methodsSection.classList.add('hidden');
+    if (noMethodMsg) noMethodMsg.classList.remove('hidden');
+    methodRadios.forEach(r => { r.checked = false; });
+  } else {
+    if (methodsSection) methodsSection.classList.remove('hidden');
+    if (noMethodMsg) noMethodMsg.classList.add('hidden');
+    methodRadios.forEach(r => { r.checked = (r.value === 'ideal'); });
+  }
+}
+
+function openPaymentDemo(){
+  const m = document.getElementById('paymentDemo');
+  if(!m) return;
+
+  state.verification_config_locked = true;
+
+  const note = document.getElementById('payRouteNote');
+  if (note) {
+    note.textContent =
+      (state.payment_route === 'micropayments')
+        ? 'Fee-optimized routing: micropayment flow selected for this amount.'
+        : 'Standard payment flow selected for this amount.';
+  }
+
+  // Amount
+  const amt = document.getElementById('payDemoAmount');
+  const priceEl = document.getElementById('fTotalPrice');
+  const amountText = priceEl ? priceEl.textContent : '—';
+  if (amt) amt.textContent = amountText;
+
+  const creditsSection = document.getElementById('payDemoCreditsSection');
+  const payOrCreditsRadios = document.querySelectorAll('input[name="payOrCredits"]');
+  const creditsInsufficient = document.getElementById('payDemoCreditsInsufficient');
+  const insufficientActions = document.getElementById('payDemoInsufficientActions');
+  const role = getSignedInRole();
+  const showCredits = role === 'consumer' || role === 'enterprise';
+  const payLabelWrap = document.getElementById('payDemoPayLabelWrap');
+  const amountMethodsCard = document.getElementById('payDemoAmountMethodsCard');
+  if (showCredits && creditsSection) {
+    creditsSection.classList.remove('hidden');
+    const cost = getCreditsCostForSelection();
+    const balance = getCreditsAvailable();
+    const payLabel = document.getElementById('payDemoPayLabel');
+    const costLabel = document.getElementById('payDemoCreditsCostLabel');
+    const balanceSpan = document.getElementById('payDemoCreditsBalance');
+    if (payLabel) payLabel.textContent = amountText;
+    if (costLabel) costLabel.textContent = cost + ' credits';
+    if (balanceSpan) balanceSpan.textContent = balance;
+    const canUseCredits = balance >= cost;
+    if (role === 'enterprise') {
+      if (payLabelWrap) payLabelWrap.style.display = 'none';
+      if (amountMethodsCard) amountMethodsCard.style.display = 'none';
+      if (payOrCreditsRadios.length) { payOrCreditsRadios[1].checked = true; }
+    } else {
+      if (payLabelWrap) payLabelWrap.style.display = '';
+      if (amountMethodsCard) amountMethodsCard.style.display = '';
+      if (payOrCreditsRadios.length) {
+        payOrCreditsRadios[0].checked = !canUseCredits;
+        payOrCreditsRadios[1].checked = canUseCredits;
+      }
+    }
+    if (creditsInsufficient) {
+      creditsInsufficient.textContent = role === 'enterprise' ? ('Insufficient credits. You need ' + cost + ' credit' + (cost !== 1 ? 's' : '') + ', but only ' + balance + ' are available. To continue, manage your plan or top up.') : 'Insufficient credits. Buy a pack to continue.';
+      creditsInsufficient.classList.toggle('hidden', canUseCredits);
+    }
+    if (insufficientActions) insufficientActions.classList.add('hidden');
+  } else if (creditsSection) {
+    creditsSection.classList.add('hidden');
+    if (payLabelWrap) payLabelWrap.style.display = '';
+    if (amountMethodsCard) amountMethodsCard.style.display = '';
+  }
+
+  // Default payment method (when paying with Pay, not credits)
+  const radios = document.querySelectorAll('input[name="payMethod"]');
+  radios.forEach(r => {
+    r.checked = (r.value === (state.payment_method || 'ideal'));
+  });
+
+  syncPayOrCreditsUI();
+
+  // Button state
+  const cont = document.getElementById('payDemoContinueBtn');
+  const cancel = document.getElementById('payDemoCancelBtn');
+  if (cont) { cont.disabled = false; cont.textContent = 'Continue'; }
+  if (cancel) cancel.disabled = false;
+
+  paymentDemoSetScreen('choose');
+
+  // Reset success view so pay block is default for next completion
+  const payBlock = document.getElementById('payDemoSuccessPayBlock');
+  const creditsBlock = document.getElementById('payDemoSuccessCreditsBlock');
+  const successTitle = document.getElementById('payDemoSuccessTitle');
+  if (payBlock) payBlock.classList.remove('hidden');
+  if (creditsBlock) creditsBlock.classList.add('hidden');
+  if (successTitle) successTitle.textContent = 'Payment successful';
+
+  m.classList.remove('hidden');
+  m.setAttribute('aria-hidden','false');
+}
+
+function closePaymentDemo(){
+  const m = document.getElementById('paymentDemo');
+  if(!m) return;
+
+  m.classList.add('hidden');
+  m.setAttribute('aria-hidden','true');
+
+  // If payment isn't confirmed yet, unlock config
+  if (state.payment_status !== 'confirmed') {
+    state.verification_config_locked = false;
+  }
+}
+
+function openCreditBlockModal(role, needed, available){
+  const overlay = document.getElementById('creditBlockOverlay');
+  const titleEl = document.getElementById('creditBlockTitle');
+  const bodyEl = document.getElementById('creditBlockBody');
+  const primaryBtn = document.getElementById('creditBlockPrimary');
+  const secondaryBtn = document.getElementById('creditBlockSecondary');
+  if (!overlay) return;
+  if (titleEl) titleEl.textContent = 'Insufficient credits';
+  if (bodyEl) bodyEl.textContent = 'Insufficient credits. You need ' + needed + ' credit' + (needed !== 1 ? 's' : '') + ', but only ' + available + ' are available. To continue, manage your plan or top up.';
+  if (primaryBtn) {
+    if (role === 'enterprise') { primaryBtn.href = './pricingB2B.html'; primaryBtn.textContent = 'Manage plan / top up'; }
+    else if (role === 'api_enterprise') { primaryBtn.href = './pricingAPI.html'; primaryBtn.textContent = 'Manage plan / top up'; }
+    else { primaryBtn.href = './pricingB2C.html'; primaryBtn.textContent = 'Buy credits'; }
+  }
+  if (secondaryBtn) { secondaryBtn.href = './credits.html'; secondaryBtn.textContent = 'Open credits wallet'; }
+  overlay.classList.remove('hidden');
+  overlay.setAttribute('aria-hidden', 'false');
+}
+function closeCreditBlockModal(){
+  const overlay = document.getElementById('creditBlockOverlay');
+  if (overlay) { overlay.classList.add('hidden'); overlay.setAttribute('aria-hidden', 'true'); }
+}
+(function wireCreditBlockModal(){
+  function onReady(){
+    const overlay = document.getElementById('creditBlockOverlay');
+    const cancelBtn = document.getElementById('creditBlockCancel');
+    if (overlay) overlay.addEventListener('click', function(e){ if (e.target === overlay) closeCreditBlockModal(); });
+    if (cancelBtn) cancelBtn.addEventListener('click', closeCreditBlockModal);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && overlay && !overlay.classList.contains('hidden')) closeCreditBlockModal(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onReady);
+  else onReady();
+})();
+
+function paymentDemoContinue(){
+  const payOrCredits = document.querySelector('input[name="payOrCredits"]:checked');
+  const role = getSignedInRole();
+  const useCredits = (role === 'consumer' || role === 'enterprise') && payOrCredits && payOrCredits.value === 'credits';
+
+  if (useCredits) {
+    const cost = getCreditsCostForSelection();
+    const balance = getCreditsAvailable();
+    if (balance < cost) {
+      openCreditBlockModal(role || 'consumer', cost, balance);
+      return;
+    }
+    const labelPkg = (state.label === 'instant') ? 'InstantCheck' : 'Verified+';
+    const pkgSuffix = (state.package === 'verify') ? ' verify-only' : ((state.package === 'bundle' || state.package === 'full') ? ' full' : ' verify-only');
+    const result = typeof VACAuth !== 'undefined' && VACAuth.spendCredits ? VACAuth.spendCredits(cost, { note: 'Verification — ' + labelPkg + pkgSuffix, ref: 'VER-' + Date.now(), eur: null }) : { ok: false };
+    if (!result || !result.ok) {
+      openCreditBlockModal(role || 'consumer', cost, balance);
+      return;
+    }
+    if (role === 'enterprise') {
+      const u = VACAuth.getUser ? VACAuth.getUser() : null;
+      if (u) {
+        u.b2b_credits_used_month = (Number(u.b2b_credits_used_month) || 0) + cost;
+        if (VACAuth.setUser) VACAuth.setUser(u);
+      }
+    }
+    state.payment_status = 'confirmed';
+    state.paid_with_credits = true;
+    state.payment_method = 'credits';
+    const cb = el.fAcknowledge;
+    if (cb) cb.disabled = true;
+    const payBlock = document.getElementById('payDemoSuccessPayBlock');
+    const creditsBlock = document.getElementById('payDemoSuccessCreditsBlock');
+    const creditsAmtEl = document.getElementById('payDemoSuccessCreditsAmount');
+    const successTitle = document.getElementById('payDemoSuccessTitle');
+    if (payBlock) payBlock.classList.add('hidden');
+    if (creditsBlock) creditsBlock.classList.remove('hidden');
+    if (creditsAmtEl) creditsAmtEl.textContent = String(cost);
+    if (successTitle) successTitle.textContent = 'Credits applied';
+    const payBtn = el.payStartBtn;
+    if (payBtn) { payBtn.disabled = false; payBtn.textContent = 'Start verification'; }
+    paymentDemoSetScreen('success');
+    return;
+  }
+
+  // Read selected method (pay demo)
+  const checked = document.querySelector('input[name="payMethod"]:checked');
+  state.payment_method = checked ? checked.value : 'ideal';
+
+  paymentDemoSetScreen('processing');
+
+  const processingCancel = document.getElementById('payDemoProcessingCloseBtn');
+  if (processingCancel) processingCancel.disabled = true;
+
+  setTimeout(() => {
+    state.payment_status = 'confirmed';
+    const cb = el.fAcknowledge;
+    if (cb) cb.disabled = true;
+
+    const priceEl = document.getElementById('fTotalPrice');
+    const amountText = priceEl ? priceEl.textContent : '—';
+
+    const payBlock = document.getElementById('payDemoSuccessPayBlock');
+    const creditsBlock = document.getElementById('payDemoSuccessCreditsBlock');
+    const succAmt = document.getElementById('payDemoSuccessAmount');
+    const succMethod = document.getElementById('payDemoSuccessMethod');
+    const succRef = document.getElementById('payDemoRef');
+    const successTitle = document.getElementById('payDemoSuccessTitle');
+    if (payBlock) payBlock.classList.remove('hidden');
+    if (creditsBlock) creditsBlock.classList.add('hidden');
+    if (successTitle) successTitle.textContent = 'Payment successful';
+    if (succAmt) succAmt.textContent = amountText;
+    if (succMethod) succMethod.textContent = humanPayMethod(state.payment_method);
+    if (succRef) succRef.textContent = makePaymentRef();
+
+    const payBtn = el.payStartBtn;
+    if (payBtn) { payBtn.disabled = false; payBtn.textContent = 'Start verification'; }
+
+    paymentDemoSetScreen('success');
+  }, 1200);
+}
+
+function paymentDemoStartVerification(){
+  // Close modal, keep config locked
+  closePaymentDemo();
+
+  startVerificationNow();
+}
+
+function startVerificationNow(){
+  state.verification_started = true;
+  state.verification_config_locked = true;
+
+  const payBtn = el.payStartBtn;
+  if (payBtn) {
+    payBtn.disabled = true;
+    payBtn.textContent = 'Verification started';
+  }
+
+  runVerification();
+}
+
+function attachOriginChangeHandlerOnce() {
+  const sel = el.originSelect;
+  if (!sel) return;
+  if (sel.__wired) return;
+  sel.__wired = true;
+}
+
+function getVideoMetadataViaVideoEl(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.preload = 'metadata';
+
+    const cleanup = () => {
+      try { URL.revokeObjectURL(url); } catch(e) {}
+    };
+
+    v.onloadedmetadata = () => {
+      const meta = {
+        duration: Number.isFinite(v.duration) ? v.duration : NaN,
+        width: v.videoWidth || 0,
+        height: v.videoHeight || 0
+      };
+      cleanup();
+      resolve(meta);
+    };
+
+    v.onerror = () => {
+      cleanup();
+      reject(new Error('metadata_error'));
+    };
+
+    v.src = url;
+  });
+}
+function resetStepE() {
+  // Clear file state
+  selectedFile = null;
+  state.file = null;
+
+  // Clear file input
+  const input = el.videoFileInput;
+  if (input) input.value = '';
+
+  // Reset UI blocks
+  resetPreflightUI();
+  updateFileSummary(null);
+  updateUploadButtons(false);
+
+  // Reset origin selection + hint (non-owner only)
+  const sel = el.originSelect;
+  if (sel) sel.value = 'unspecified';
+  showOriginHintIfNeeded();
+
+  // Also reset Step F (payment) since preflight is no longer valid
+  resetStepF();
+}
+
+async function runPreflightV11() {
+  const file = state.file || selectedFile;
+  if (!file) {
+    setPFFail('No file selected.');
+    return;
+  }
+
+  setPFState('checking');
+const runBtn = el.runPreflightBtn;
+if (runBtn) {
+  runBtn.disabled = true;
+  runBtn.textContent = 'Checking…';
+}
+
+try {
+
+  // Perception delay (trust): keep it short but visible
+  const delay = 1800 + Math.floor(Math.random() * 1800); // 1.8s – 3.6s
+  await sleep(delay);
+
+  // 1) Container allowlist
+  const ext = getExt(file.name);
+  const allowed = ['mp4','mov','webm'];
+  if (!allowed.includes(ext)) {
+    if (ext === 'mkv') {
+      setPFFail('MKV is not supported yet in this Pre-PoC tool. Please upload MP4, MOV, or WebM.');
+    } else {
+      setPFFail('Unsupported file format. Please upload MP4, MOV, or WebM.');
+    }
+    return;
+  }
+
+  // 2) Metadata readability (min required: duration)
+  let meta;
+  try {
+    meta = await getVideoMetadataViaVideoEl(file);
+  } catch (e) {
+    setPFFail('We could not read this file as a valid video. Please try another file (MP4/MOV/WebM).');
+    return;
+  }
+
+  const duration = meta && Number.isFinite(meta.duration) ? meta.duration : NaN;
+
+  // 3) Minimum duration (>= 1.0s)
+  if (!Number.isFinite(duration) || duration < 1.0) {
+    setPFFail('Video is shorter than 1 second (or duration could not be determined).');
+    return;
+  }
+
+  // 4) Non-owner tolerant metadata: width/height may be missing → pass with note
+  const w = meta.width || 0;
+  const h = meta.height || 0;
+
+  const nonOwner = isNonOwnerRoute();
+  const origin = originValue();
+
+  const missingDims = !(w > 0 && h > 0);
+
+  // Show note only if non-owner AND (platform selected OR missing dims)
+  const showNote = nonOwner && (missingDims || (origin && origin !== 'unspecified'));
+
+  // Pass
+  setPFPass(showNote);
+} finally {
+  // do nothing here; PASS/FAIL handlers decide the final button state
+}
+
+}
+
+// Default view: Step A Entry (wiring in init.js)
+initApp();
+</script>
+
+<!-- STEP B — Non-owner confirmation modal (required) -->
+<div id="nonOwnerModal" class="modalOverlay hidden" aria-hidden="true">
+  <div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="nonOwnerTitle">
+    <div class="title" id="nonOwnerTitle" style="font-size:18px; margin-bottom:6px;">
+      Non-Owner route (DEMO)
+    </div>
+    <div class="muted" style="line-height:1.6;">
+      This route demonstrates verification for videos that are no longer original files.<br>
+      Results are based on post-publication integrity signals and available file data.<br><br>
+      Do you want to continue?
+    </div>
+
+    <div class="row" style="margin-top:14px; justify-content:flex-end;">
+      <button class="btn secondary" onclick="cancelNonOwner(); return false;">Go back</button>
+      <button class="btn" onclick="confirmNonOwner(); return false;">Continue (DEMO)</button>
+    </div>
+  </div>
+</div>
+<!-- STEP C — Label confirmation modal (required) -->
+<div id="labelConfirmModal" class="modalOverlay hidden" aria-hidden="true">
+  <div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="labelConfirmTitle">
+    <div class="title" id="labelConfirmTitle" style="font-size:18px; margin-bottom:6px;">
+      Confirm label selection
+    </div>
+
+    <div class="muted" style="line-height:1.6;">
+      You selected <b id="labelConfirmName">—</b>.<br>
+      This determines the depth of the verification and whether the result can be made public.<br>
+      <span style="display:inline-block; margin-top:8px; opacity:.95;">
+        <b>Depth determines scope, not outcome.</b>
+      </span><br><br>
+
+      <span style="opacity:.9;">
+        Verification checks technical integrity within a defined scope, it does not judge intent or truth.
+      </span><br><br>
+
+      Do you want to continue?
+    </div>
+
+    <div class="row" style="margin-top:14px; justify-content:flex-end;">
+      <button class="btn secondary" onclick="cancelLabelConfirm(); return false;">Go back</button>
+      <button class="btn" onclick="confirmLabelConfirm(); return false;">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fixed bottom bar (platform-style) -->
+<div class="bottomBar" role="contentinfo">
+  <div class="bottomBarTop">
+    <div class="bottomBarInner">
+      <div class="bottomLeft">Independent technical video verification</div>
+      <div class="bottomRight">© VACTification</div>
+    </div>
+  </div>
+</div>
+<!-- Payment demo modal (Pre-PoC) -->
+<div id="paymentDemo" class="modalOverlay hidden" aria-hidden="true">
+  <div class="modalCard" role="dialog" aria-modal="true">
+    <div class="title" style="font-size:18px; margin-bottom:6px;">
+      Secure payment (Demo)
+    </div>
+    <div class="muted" style="line-height:1.6;">
+      Processing in test mode — no real charge is made.<br/>
+      <span id="payRouteNote">—</span>
+    </div>
+
+    <!-- Screen 1: choose method -->
+    <div id="payDemoScreenChoose" style="margin-top:12px;">
+      <div id="payDemoCreditsSection" class="hidden" style="margin-bottom:14px;">
+        <div class="card">
+          <div class="muted" style="font-size:12px; margin-bottom:10px;">Choose how to pay</div>
+          <div style="display:grid; gap:10px;">
+            <label id="payDemoPayLabelWrap" style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+              <input type="radio" name="payOrCredits" value="pay">
+              <div><strong>Pay (Demo)</strong> — <span id="payDemoPayLabel">—</span></div>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;" id="payDemoCreditsLabelWrap">
+              <input type="radio" name="payOrCredits" value="credits">
+              <div><strong>Use credits</strong> — <span id="payDemoCreditsCostLabel">—</span> <span class="muted">(Balance: <span id="payDemoCreditsBalance">0</span>)</span></div>
+            </label>
+            <div id="payDemoCreditsInsufficient" class="hidden" style="font-size:12px; color:rgba(248,180,100,.95); margin-left:26px;">Insufficient credits. Buy a pack to continue.</div>
+          </div>
+        </div>
+        <div id="payDemoInsufficientActions" class="hidden" style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn secondary" onclick="window.location.href='./credits.html'">Buy credits</button>
+          <button type="button" class="btn ghost" onclick="document.querySelector('input[name=payOrCredits][value=pay]').checked=true; document.getElementById('payDemoCreditsInsufficient').classList.add('hidden'); document.getElementById('payDemoInsufficientActions').classList.add('hidden'); syncPayOrCreditsUI();">Choose pay instead</button>
+        </div>
+      </div>
+      <div class="card" id="payDemoAmountMethodsCard">
+        <div class="row">
+          <div class="muted">Amount</div>
+          <div id="payDemoAmount" style="font-weight:800;">—</div>
+        </div>
+
+        <div id="payDemoMethodsSection">
+          <div class="muted" style="margin-top:10px; font-size:12px; line-height:1.6;">
+            Payment methods shown are simulated for this Pre-PoC tool.
+          </div>
+          <div style="margin-top:12px; display:grid; gap:10px;">
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+              <input type="radio" name="payMethod" value="ideal" checked>
+              <div><strong>iDEAL</strong> <span class="muted" style="font-size:12px;">(NL)</span></div>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+              <input type="radio" name="payMethod" value="applepay">
+              <div><strong>Apple Pay</strong> <span class="muted" style="font-size:12px;">(where supported)</span></div>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+              <input type="radio" name="payMethod" value="googlepay">
+              <div><strong>Google Pay</strong> <span class="muted" style="font-size:12px;">(where supported)</span></div>
+            </label>
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+              <input type="radio" name="payMethod" value="card">
+              <div><strong>Credit / debit card</strong> <span class="muted" style="font-size:12px;">(simulated)</span></div>
+            </label>
+          </div>
+        </div>
+        <div id="payDemoCreditsNoMethodMsg" class="hidden muted" style="margin-top:10px; font-size:12px;">Payment method not required when using credits.</div>
+      </div>
+
+      <div class="row" style="margin-top:14px; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+        <button class="btn secondary" id="payDemoCancelBtn" onclick="closePaymentDemo()">Cancel</button>
+        <button class="btn" id="payDemoContinueBtn" onclick="paymentDemoContinue()">Continue</button>
+      </div>
+    </div>
+
+    <!-- Screen 2: processing -->
+    <div id="payDemoScreenProcessing" class="hidden" style="margin-top:12px;">
+      <div class="card">
+        <div style="font-weight:800; margin-bottom:8px;">Processing…</div>
+        <div class="muted" style="line-height:1.6;">
+          Please wait while we confirm your payment (demo).
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px; justify-content:flex-end;">
+        <button class="btn secondary" id="payDemoProcessingCloseBtn" onclick="closePaymentDemo()" disabled>Cancel</button>
+      </div>
+    </div>
+
+    <!-- Screen 3: success -->
+    <div id="payDemoScreenSuccess" class="hidden" style="margin-top:12px;">
+      <div class="card">
+        <div id="payDemoSuccessTitle" style="font-weight:900; font-size:16px; margin-bottom:8px;">Payment successful</div>
+        <div class="muted" style="line-height:1.6;">
+          <span id="payDemoSuccessPayBlock">Amount <strong id="payDemoSuccessAmount">—</strong> confirmed.<br/>Method <strong id="payDemoSuccessMethod">—</strong>.<br/>Reference <strong id="payDemoRef">—</strong>.</span>
+          <span id="payDemoSuccessCreditsBlock" class="hidden">Credits applied — <strong id="payDemoSuccessCreditsAmount">0</strong> credits.</span>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:14px; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+        <button class="btn secondary" id="payDemoCloseBtn" onclick="closePaymentDemo()">Close</button>
+        <button class="btn" id="payDemoStartBtn" onclick="paymentDemoStartVerification()">Start verification</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Credit block modal (insufficient credits) -->
+<div id="creditBlockOverlay" class="creditBlockOverlay hidden" aria-hidden="true">
+  <div id="creditBlockCard" class="creditBlockCard" onclick="event.stopPropagation()">
+    <div id="creditBlockTitle" class="title" style="font-size:18px; margin-bottom:6px;">Insufficient credits</div>
+    <p id="creditBlockBody" class="muted" style="line-height:1.6; margin:0 0 14px;">—</p>
+    <div class="row" style="gap:10px; flex-wrap:wrap;">
+      <a id="creditBlockPrimary" href="./pricingB2C.html" class="btn">Buy credits</a>
+      <a id="creditBlockSecondary" href="./credits.html" class="btn secondary">Open credits wallet</a>
+      <button type="button" id="creditBlockCancel" class="btn ghost">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Policy: Terms -->
+<div id="policyTerms" class="modalOverlay hidden" aria-hidden="true">
+  <div class="modalCard" role="dialog" aria-modal="true">
+    <div class="title" style="font-size:18px; margin-bottom:6px;">Terms (Pre-PoC)</div>
+    <div class="muted" style="line-height:1.6;">
+      This Pre-PoC tool demonstrates the verification flow. Fees, scope and availability may change.<br/>
+      Verification applies only to the uploaded file. No specific outcome is guaranteed.
+    </div>
+    <div class="row" style="margin-top:14px; justify-content:flex-end;">
+      <button class="btn" onclick="closePolicyModal('policyTerms')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Policy: Privacy -->
+<div id="policyPrivacy" class="modalOverlay hidden" aria-hidden="true">
+  <div class="modalCard" role="dialog" aria-modal="true">
+    <div class="title" style="font-size:18px; margin-bottom:6px;">Privacy Policy (Pre-PoC)</div>
+    <div class="muted" style="line-height:1.6;">
+      In this Pre-PoC, uploaded files are processed locally for demo purposes unless otherwise stated.<br/>
+      Do not upload sensitive personal videos.
+    </div>
+    <div class="row" style="margin-top:14px; justify-content:flex-end;">
+      <button class="btn" onclick="closePolicyModal('policyPrivacy')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Policy: Withdrawal notice -->
+<div id="policyWithdrawal" class="modalOverlay hidden" aria-hidden="true">
+  <div class="modalCard" role="dialog" aria-modal="true">
+    <div class="title" style="font-size:18px; margin-bottom:6px;">Withdrawal notice (Pre-PoC)</div>
+    <div class="muted" style="line-height:1.6;">
+      Once verification starts, the service is performed immediately and configuration cannot be changed or cancelled.<br/>
+      For the live product, withdrawal rules will be provided in full terms.
+    </div>
+    <div class="row" style="margin-top:14px; justify-content:flex-end;">
+      <button class="btn" onclick="closePolicyModal('policyWithdrawal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm: Change video -->
+<div id="confirmChangeVideo" class="modalOverlay hidden" aria-hidden="true">
+  <div class="modalCard" role="dialog" aria-modal="true">
+    <div class="title" style="font-size:18px; margin-bottom:6px;">
+      Change video?
+    </div>
+    <div class="muted" style="line-height:1.6;">
+      If you change the video, your preflight progress will be lost.<br>
+      You’ll need to upload and check a new file.
+    </div>
+
+    <div class="row" style="margin-top:14px; justify-content:flex-end;">
+      <button class="btn secondary" onclick="closeConfirmChangeVideo()">Cancel</button>
+      <button class="btn" onclick="confirmChangeVideo()">Yes, change video</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm: Go back -->
+<div id="confirmGoBack" class="modalOverlay hidden" aria-hidden="true">
+  <div class="modalCard" role="dialog" aria-modal="true">
+    <div class="title" style="font-size:18px; margin-bottom:6px;">
+      Go back?
+    </div>
+    <div class="muted" style="line-height:1.6;">
+      If you go back, your progress on this page will be lost.
+    </div>
+
+    <div class="row" style="margin-top:14px; justify-content:flex-end;">
+      <button class="btn secondary" onclick="closeConfirmGoBack()">Cancel</button>
+      <button class="btn" onclick="confirmGoBack()">Yes, go back</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP G — Exit / Restart confirmation modals -->
+<div id="gConfirmModal" class="modalOverlay hidden" aria-hidden="true">
+  <div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="gConfirmTitle">
+    <div class="title" id="gConfirmTitle" style="font-size:18px; margin-bottom:6px;">Leave this verification?</div>
+    <div class="muted" id="gConfirmBody" style="line-height:1.6;">
+      If you leave this page without publishing, this verification and its certification package will be lost.
+    </div>
+    <div class="row" style="margin-top:14px; justify-content:flex-end">
+      <button class="btn secondary" id="gConfirmCancel" type="button">Cancel</button>
+      <button class="btn action" id="gConfirmOk" type="button">Leave page</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" style="display:none;"></div>
+<script src="./js/core/auth.js"></script>
+<script>
+(function(){
+  function showToast(msg){
+    var el = document.getElementById('toast');
+    if(!el) return;
+    el.textContent = msg || '';
+    el.style.display = '';
+    el.classList.add('show');
+    setTimeout(function(){ el.classList.remove('show'); setTimeout(function(){ el.style.display = 'none'; }, 220); }, 1400);
+  }
+  function renderUserWidget(){
+    var slot = document.getElementById('userWidgetSlot');
+    if(!slot) return;
+    var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+    if(!user){ return; }
+
+    var roleLabel = (user.role === 'enterprise') ? 'Enterprise' : 'Consumer';
+    var isConsumerDemo = String(user.email || '').toLowerCase() === 'consumer@demo.com';
+    var dropdownBtns = '<button type="button" data-action="profile">Profile</button>' +
+        '<button type="button" data-action="credits">Credits</button>';
+    if(isConsumerDemo) dropdownBtns += '<button type="button" data-action="reset-demo-wallet">Reset demo wallet</button>';
+    dropdownBtns += '<button type="button" data-action="signout">Sign out</button>';
+    var html = '<div class="userWidget" id="userWidgetRoot">' +
+      '<button type="button" class="userWidgetTrigger" id="userWidgetTrigger" aria-haspopup="true" aria-expanded="false">' +
+        '<img class="userAvatar" src="' + (user.avatar || '') + '" alt="">' +
+        '<span class="userName">' + (user.name || user.email || '') + '</span>' +
+        '<span class="rolePill">' + roleLabel + '</span>' +
+      '</button>' +
+      '<div class="userWidgetDropdown" id="userWidgetDropdown" hidden>' + dropdownBtns + '</div>' +
+    '</div>';
+    slot.innerHTML = html;
+
+    var root = document.getElementById('userWidgetRoot');
+    var trigger = document.getElementById('userWidgetTrigger');
+    var dropdown = document.getElementById('userWidgetDropdown');
+
+    function closeDropdown(){
+      if(dropdown){ dropdown.hidden = true; }
+      if(trigger){ trigger.setAttribute('aria-expanded', 'false'); }
+      document.removeEventListener('click', onOutsideClick);
+    }
+    function openDropdown(){
+      if(dropdown){ dropdown.hidden = false; }
+      if(trigger){ trigger.setAttribute('aria-expanded', 'true'); }
+      setTimeout(function(){ document.addEventListener('click', onOutsideClick); }, 0);
+    }
+    function onOutsideClick(e){
+      if(root && !root.contains(e.target)) closeDropdown();
+    }
+
+    if(trigger){
+      trigger.onclick = function(e){
+        e.stopPropagation();
+        if(dropdown && dropdown.hidden) openDropdown();
+        else closeDropdown();
+      };
+    }
+    if(dropdown){
+      dropdown.onclick = function(e){ e.stopPropagation(); };
+      var actions = dropdown.querySelectorAll('[data-action]');
+      for(var i = 0; i < actions.length; i++){
+        actions[i].onclick = function(){
+          var action = this.getAttribute('data-action');
+          if(action === 'profile'){
+            alert('Profile (demo)');
+          } else if(action === 'credits'){
+            window.location.href = './credits.html';
+          } else if(action === 'reset-demo-wallet'){
+            var resetResult = window.VACAuth && window.VACAuth.resetDemoWallet && window.VACAuth.resetDemoWallet();
+            if(resetResult && resetResult.ok){
+              showToast('Demo wallet reset.');
+              setTimeout(function(){ location.reload(); }, 900);
+            } else {
+              showToast((resetResult && resetResult.error) ? resetResult.error : 'Could not reset');
+            }
+          } else if(action === 'signout'){
+            if(window.VACAuth && window.VACAuth.signOut){ window.VACAuth.signOut(); }
+            window.location.href = './platform.html';
+          }
+          closeDropdown();
+        };
+      }
+    }
+  }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', renderUserWidget);
+  } else {
+    renderUserWidget();
+  }
+})();
+document.addEventListener('DOMContentLoaded', function(){
+  var choose = document.getElementById('payDemoScreenChoose');
+  if (choose) choose.addEventListener('change', function(e){
+    if (e.target && e.target.name === 'payOrCredits') syncPayOrCreditsUI();
+  });
+  if (typeof updateStepCCreditSuffixes === 'function') updateStepCCreditSuffixes();
+});
+</script>
+<script>console.log("VACTIFICATION DEBUG MARKER: index.html loaded - v1");</script>
+</body>
+</html>

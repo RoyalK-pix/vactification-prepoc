@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VACTification — Video Verification</title>
+
+  <!-- Minimal styling (we polish later) -->
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1a2e;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --line:#1f2937;
+
+      --green:#22c55e;
+      --blue:#4db9ff;
+      --red:#ef4444;
+      --white:#ffffff;
+    }
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;background:var(--bg);color:var(--text);}
+    .wrap{max-width:900px;margin:0 auto;padding:28px 16px 40px;}
+    .header{display:flex;gap:12px;align-items:center;margin-bottom:18px;}
+    .logoDot{width:14px;height:14px;border-radius:999px;background:var(--blue);box-shadow:0 0 18px rgba(77,185,255,.4);}
+    h1{margin:0;font-size:22px;}
+    .sub{margin:6px 0 0;color:var(--muted);line-height:1.4;}
+
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;}
+    input{width:100%;padding:12px 12px;border-radius:12px;border:1px solid var(--line);background:#0b1426;color:var(--text);outline:none;}
+    .row{display:flex;gap:10px;align-items:center;margin-top:10px;}
+    button{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--blue);color:#04101a;font-weight:700;cursor:pointer;}
+    button.secondary{background:transparent;color:var(--text);}
+
+    .hidden{display:none;}
+    .statusPill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;letter-spacing:.3px;}
+    .dot{width:10px;height:10px;border-radius:999px;}
+    .score{font-size:34px;font-weight:900;margin:10px 0 0;}
+    .score small{font-size:14px;color:var(--muted);font-weight:700;}
+    .meta{margin-top:10px;color:var(--muted);font-size:13px;line-height:1.6;}
+    .meta b{color:var(--text);font-weight:800;}
+    .note{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--text);}
+    .details{margin-top:12px;color:var(--muted);font-size:13px;}
+    .details summary{cursor:pointer;color:var(--text);font-weight:800;}
+    .footer{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:13px;}
+    a{color:var(--blue);text-decoration:none;}
+  </style>
+
+  <!-- Supabase JS (UMD) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="logoDot"></div>
+      <div>
+        <h1>Video Verification</h1>
+        <div class="sub">Check if this video was verified by VACTification. Enter a verification code or scan the QR provided by the creator.</div>
+      </div>
+    </div>
+
+    <!-- INPUT CARD (shown when no ?code=... or when user wants to retry) -->
+    <div id="inputCard" class="card">
+      <label for="codeInput">Verification code</label>
+      <input id="codeInput" placeholder="e.g. VAC-G71D-OJ2M" autocomplete="off" />
+      <div class="row">
+        <button id="checkBtn">Check verification</button>
+        <button id="clearBtn" class="secondary" type="button">Clear</button>
+      </div>
+      <div id="inputHint" class="details">Tip: The code looks like <b>VAC-XXXX-XXXX</b>.</div>
+    </div>
+
+    <!-- RESULT CARD -->
+    <div id="resultCard" class="card hidden">
+      <div id="statusPill" class="statusPill">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusText">—</span>
+      </div>
+
+      <div class="score" id="scoreText">— <small>/ 100</small></div>
+
+      <div class="meta" id="metaText"></div>
+
+      <div id="noteBox" class="note hidden"></div>
+
+      <details class="details">
+        <summary>What does this mean?</summary>
+        <div style="margin-top:8px;line-height:1.6;">
+          • VACTification verifies videos for authenticity and integrity.<br/>
+          • This page shows the official result of that verification.<br/>
+          • A higher score means more confidence in the video’s authenticity.
+        </div>
+      </details>
+
+      <div class="footer">
+        About VACTification — VACTification provides independent video verification to help viewers understand whether a video can be trusted.
+        <div style="margin-top:8px;">
+          <a href="/" rel="noopener">Learn more →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOT FOUND CARD -->
+    <div id="notFoundCard" class="card hidden">
+      <div class="statusPill" style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:var(--red);">
+        <span class="dot" style="background:var(--red)"></span>
+        Verification not found
+      </div>
+      <div class="meta" style="margin-top:10px;">
+        <b>No verification found for this code.</b><br/>
+        This video has not been verified by VACTification, or the code may be incorrect.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === Use the SAME Supabase project + key as your tool ===
+    const SUPABASE_URL = "https://vzhmfhtedjkyqhjcxslu.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_r-bHWSAOOv0r-Zbd2dJjpw_2iQgB8Fo";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const el = (id) => document.getElementById(id);
+
+    function getParam(name){
+      const url = new URL(window.location.href);
+      return url.searchParams.get(name);
+    }
+
+    function setCodeInUrl(code){
+      const url = new URL(window.location.href);
+      url.searchParams.set("code", code);
+      window.history.replaceState({}, "", url.toString());
+    }
+
+    function clearUrlCode(){
+      const url = new URL(window.location.href);
+      url.searchParams.delete("code");
+      window.history.replaceState({}, "", url.toString());
+    }
+
+    function formatDate(iso){
+      try{
+        const d = new Date(iso);
+        return d.toLocaleDateString("en-US", { year:"numeric", month:"long", day:"2-digit" });
+      }catch(e){
+        return iso;
+      }
+    }
+
+    function statusUi(publicStatus, score){
+      // Canonical set you locked:
+      // 🟢 Verified | 🔵 Verified with Notes | 🔴 Verification Failed
+     if (publicStatus === "verified") {
+  const s = Number(score ?? 0);
+
+  // Score 100 = perfect verified
+  if (s === 100) {
+    return { label:"VERIFIED", color:"var(--green)", bg:"rgba(34,197,94,.12)", border:"rgba(34,197,94,.35)" };
+  }
+
+  // Alles < 100 maar wel verified = verified with notes
+  return { label:"VERIFIED WITH NOTES", color:"var(--blue)", bg:"rgba(77,185,255,.12)", border:"rgba(77,185,255,.35)" };
+}
+
+      if(publicStatus === "verified_with_notes"){
+        return { label:"VERIFIED WITH NOTES", color:"var(--blue)", bg:"rgba(77,185,255,.12)", border:"rgba(77,185,255,.35)" };
+      }
+      return { label:"VERIFICATION FAILED", color:"var(--red)", bg:"rgba(239,68,68,.12)", border:"rgba(239,68,68,.35)" };
+    }
+
+    function showResultCard(){
+      el("resultCard").classList.remove("hidden");
+      el("notFoundCard").classList.add("hidden");
+    }
+
+    function showNotFound(){
+      el("resultCard").classList.add("hidden");
+      el("notFoundCard").classList.remove("hidden");
+    }
+
+    function resetView(){
+      el("resultCard").classList.add("hidden");
+      el("notFoundCard").classList.add("hidden");
+    }
+
+    async function loadVerification(code){
+      resetView();
+
+      // 1) Public lookup via VIEW: public.public_verifications
+      const { data, error } = await sb
+        .from("public_verifications")
+        .select("public_code, trust_score, label_type, checked_at, public_status, reason_public")
+        .eq("public_code", code)
+        .maybeSingle();
+
+      if(error){
+        console.error("Lookup error:", error);
+        showNotFound();
+        return;
+      }
+
+      if(!data){
+        showNotFound();
+        return;
+      }
+
+      // 2) Render UI
+      const ui = statusUi(data.public_status, data.trust_score);
+
+      const pill = el("statusPill");
+if (pill) {
+      pill.style.background = ui.bg;
+      pill.style.border = "1px solid " + ui.border;
+      pill.style.color = ui.color;
+}
+      el("statusDot").style.background = ui.color;
+      el("statusText").textContent = ui.label;
+// Reset all status pills
+["statusPillVerified", "statusPillNotes", "statusPillNotVerified"].forEach(id => {
+  const elPill = document.getElementById(id);
+  if (elPill) elPill.classList.add("hidden");
+});
+
+const score = Number(data.trust_score ?? 0);
+
+// Decide which status to show
+if (score === 100) {
+  document.getElementById("statusPillVerified")?.classList.remove("hidden");
+} else if (score >= 75) {
+  document.getElementById("statusPillNotes")?.classList.remove("hidden");
+} else {
+  document.getElementById("statusPillNotVerified")?.classList.remove("hidden");
+}
+
+      el("scoreText").innerHTML = `${data.trust_score ?? "—"} <small>/ 100</small>`;
+
+      el("metaText").innerHTML = `
+        <div><b>Label:</b> ${data.label_type ?? "—"}</div>
+        <div><b>Verified on:</b> ${formatDate(data.checked_at)}</div>
+        <div><b>Verification code:</b> ${data.public_code}</div>
+      `;
+      
+// Show explanation only when needed (notes or failed)
+if (data.public_status === "verified") {
+  // Perfect verification: no explanation shown
+  el("noteBox").classList.add("hidden");
+  el("noteBox").textContent = "";
+} else {
+  // Verified with notes OR verification failed
+  el("noteBox").classList.remove("hidden");
+  el("noteBox").textContent =
+    data.reason_public ||
+    "This video could not be verified with full confidence.";
+}
+
+
+      showResultCard();
+
+      // 3) Increment view count (silent; public does not see it)
+      // If this fails due to policies, it won't break the page.
+      try{
+        await sb.rpc("increment_verification_view_count", { p_public_code: code });
+      }catch(e){
+        console.warn("View count increment failed (non-blocking):", e);
+      }
+    }
+
+    // UI events
+    el("checkBtn").addEventListener("click", async () => {
+      const code = (el("codeInput").value || "").trim();
+      if(!code) return;
+      setCodeInUrl(code);
+      await loadVerification(code);
+    });
+
+    el("clearBtn").addEventListener("click", () => {
+      el("codeInput").value = "";
+      clearUrlCode();
+      resetView();
+    });
+
+    // Boot
+    (async function init(){
+      const code = getParam("code");
+      if(code){
+        el("codeInput").value = code;
+        await loadVerification(code);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VACTification — Enterprise Dashboard (B2B)</title>
+
+  <link rel="stylesheet" href="./css/app.css">
+
+  <!-- Supabase JS (UMD) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Reuse your existing config constants (SUPABASE_URL, SUPABASE_ANON_KEY, ENABLE_SUPABASE_SAVE) -->
+  <script src="./js/core/config.js"></script>
+
+  <style>
+    /* ===== Enterprise look layer (keeps app.css as base) ===== */
+    :root{
+      --acc:#4DB9FF;
+      --bg0:#070B14;
+      --bg1:#0B1224;
+      --ink:#EAF2FF;
+      --mut:rgba(234,242,255,.72);
+      --line:rgba(255,255,255,.10);
+      --glass:rgba(255,255,255,.06);
+      --shadow: 0 18px 55px rgba(0,0,0,.55);
+      --ok: rgba(34,197,94,.95);
+      --warn: rgba(250,204,21,.95);
+      --bad: rgba(248,113,113,.95);
+    }
+
+    body.b2b{
+      margin:0;
+      background:
+        radial-gradient(1100px 650px at 18% 8%, rgba(77,185,255,.16) 0%, rgba(77,185,255,0) 60%),
+        radial-gradient(900px 600px at 85% 25%, rgba(120,90,255,.09) 0%, rgba(120,90,255,0) 55%),
+        linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 55%, #070A12 100%);
+      color: var(--ink);
+      min-height:100vh;
+    }
+
+    .shell{
+      display:grid;
+      grid-template-columns: 260px 1fr;
+      min-height:100vh;
+    }
+    @media (max-width: 980px){
+      .shell{ grid-template-columns: 1fr; }
+      .side{ display:none; }
+    }
+
+    .side{
+      padding: 18px 14px;
+      border-right: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      backdrop-filter: blur(10px);
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      box-shadow: 0 10px 34px rgba(0,0,0,.35);
+    }
+    .brand img{
+      width: 40px; height: 40px;
+      object-fit: contain;
+      border-radius: 12px;
+      filter: drop-shadow(0 0 18px rgba(77,185,255,.16));
+    }
+    .brand .t{
+      display:flex; flex-direction:column; gap:2px; min-width:0;
+    }
+    .brand .t .name{
+      font-weight: 900;
+      letter-spacing:.2px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+    .brand .t .sub{
+      color: var(--mut);
+      font-size: 12.5px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav{
+      margin-top: 14px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .nav a{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+      color: rgba(234,242,255,.88);
+      text-decoration:none;
+      font-weight: 800;
+      font-size: 13px;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+    .nav a:hover{
+      transform: translateY(-1px);
+      border-color: rgba(77,185,255,.22);
+      background: rgba(77,185,255,.08);
+    }
+    .nav a.active{
+      border-color: rgba(77,185,255,.30);
+      background: rgba(77,185,255,.10);
+      box-shadow: 0 12px 30px rgba(77,185,255,.10);
+    }
+    .nav a small{
+      color: var(--mut);
+      font-weight: 800;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .main{
+      padding: 18px 18px 42px;
+      max-width: 1240px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow: 0 10px 40px rgba(0,0,0,.45);
+      backdrop-filter: blur(10px);
+    }
+    .topbar .left{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-width:0;
+    }
+    .topbar .left .h{
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing:.2px;
+    }
+    .topbar .left .s{
+      color: var(--mut);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+      color: rgba(234,242,255,.80);
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:99px;
+      background: rgba(77,185,255,.95);
+      box-shadow: 0 0 0 4px rgba(77,185,255,.12);
+    }
+    .pill.attn{
+      background: rgba(77,185,255,0.14);
+      border: 1px solid rgba(77,185,255,0.38);
+      color: rgba(220,245,255,0.95);
+      box-shadow: 0 0 0 rgba(77,185,255,0.0);
+      animation: newItemsPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes newItemsPulse{
+      0%   { box-shadow: 0 0 0 rgba(77,185,255,0.0); transform: translateY(0); }
+      50%  { box-shadow: 0 0 14px rgba(77,185,255,0.32); transform: translateY(-0.5px); }
+      100% { box-shadow: 0 0 0 rgba(77,185,255,0.0); transform: translateY(0); }
+    }
+
+    .row{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 1100px){
+      .row{ grid-template-columns: 1fr; }
+    }
+
+    .cardX{
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .cardX .hd{
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .cardX .hd .t{
+      font-weight: 900;
+      letter-spacing:.2px;
+    }
+    .cardX .hd .sub{
+      color: var(--mut);
+      font-size: 12.5px;
+    }
+    .cardX .bd{
+      padding: 14px;
+    }
+
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 980px){
+      .kpis{ grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi{
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      padding: 12px 12px;
+    }
+    .kpi .lbl{
+      color: var(--mut);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing:.2px;
+    }
+    .kpi .val{
+      margin-top: 6px;
+      font-size: 26px;
+      font-weight: 950;
+      letter-spacing:.2px;
+    }
+    .kpi .hint{
+      margin-top: 4px;
+      color: rgba(234,242,255,.55);
+      font-size: 12px;
+    }
+
+    .btnRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .btnP{
+      appearance:none;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.20);
+      color: rgba(234,242,255,.92);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 900;
+      cursor:pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+      font-size: 13px;
+    }
+    .btnP:hover{
+      transform: translateY(-1px);
+      border-color: rgba(77,185,255,.28);
+      background: rgba(77,185,255,.10);
+    }
+    .btnP.primary{
+      border-color: rgba(77,185,255,.34);
+      background: linear-gradient(180deg, rgba(77,185,255,.22), rgba(77,185,255,.12));
+      box-shadow: 0 10px 26px rgba(77,185,255,.12);
+    }
+    .btnP.ghost{
+      background: transparent;
+      border-color: rgba(255,255,255,.10);
+      color: rgba(234,242,255,.82);
+    }
+    .btnP.pulse{
+      box-shadow: 0 0 0 2px rgba(77,185,255,.25), 0 0 16px rgba(77,185,255,.15);
+    }
+    .rowActions{
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+    .btnP.icon{
+      width: 40px;
+      padding: 8px 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .btnP.icon span{
+      font-size: 15px;
+      transform: translateY(-0.5px);
+    }
+
+    .toast{
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      background: rgba(0,0,0,.75);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(234,242,255,.95);
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity .2s ease, transform .2s ease;
+      pointer-events: none;
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modalOverlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.5);
+      backdrop-filter: blur(6px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .2s ease, visibility .2s ease;
+      pointer-events: none;
+    }
+    .modalOverlay.show{
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .modalOverlay .modalBox{
+      background: var(--bg1);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      padding: 20px 22px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: var(--shadow);
+    }
+    .modalOverlay .modalBox .modalTitle{
+      font-weight: 900;
+      font-size: 15px;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    .modalOverlay .modalBox .modalText{
+      color: var(--mut);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .modalOverlay .modalBox .modalActions{
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    table{
+      width:100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td{
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      text-align:left;
+      vertical-align: middle;
+    }
+    th{
+      color: rgba(234,242,255,.70);
+      font-weight: 900;
+      letter-spacing:.2px;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      font-weight: 900;
+      letter-spacing:.15px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .chip .d{ width:8px;height:8px;border-radius:99px;background: rgba(77,185,255,.95); }
+    .chip.ok .d{ background: var(--ok); box-shadow: 0 0 0 4px rgba(34,197,94,.10); }
+    .chip.warn .d{ background: var(--warn); box-shadow: 0 0 0 4px rgba(250,204,21,.10); }
+    .chip.bad .d{ background: var(--bad); box-shadow: 0 0 0 4px rgba(248,113,113,.10); }
+
+    .muted{ color: var(--mut); }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+    .rightPanel .bundle{
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      padding: 14px;
+    }
+    .bundle .bTitle{
+      font-weight: 950;
+      margin-bottom: 6px;
+    }
+    .bundle .bSub{
+      color: var(--mut);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .notice{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      color: rgba(234,242,255,.75);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .notice.apiUpsell{
+      border: 1px solid rgba(250,204,21,.28);
+      background: linear-gradient(180deg, rgba(250,204,21,.06), rgba(255,255,255,.02));
+      box-shadow: inset 4px 0 0 rgba(250,204,21,.35);
+    }
+    .apiUpsellTop{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .apiUpsellPill{
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(250,204,21,.30);
+      background: rgba(250,204,21,.08);
+      color: rgba(255,255,255,.88);
+    }
+    .apiUpsellUsageLine{
+      margin: 2px 0 10px;
+      font-size: 12px;
+      color: rgba(234,242,255,.70);
+    }
+    .apiUpsellUsageLine b{
+      color: rgba(250,204,21,.95);
+    }
+
+    /* Logged-in user widget (demo only) */
+    .userWidget { display:flex; align-items:center; gap:10px; position: relative; }
+    .userWidgetTrigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      border-radius: 12px;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+    }
+    .userWidgetTrigger:hover { background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.18); }
+    .userAvatar { width:28px; height:28px; border-radius:999px; object-fit:cover; display:block; }
+    .userName { font-weight:700; font-size:13px; opacity:.95; }
+    .rolePill { font-size:11px; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); }
+    .userWidgetDropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 6px;
+      min-width: 140px;
+      padding: 6px 0;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(11,18,36,.98);
+      box-shadow: 0 10px 32px rgba(0,0,0,.4);
+      z-index: 1000;
+    }
+    .userWidgetDropdown button, .userWidgetDropdown .userMenuBtn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 8px 14px;
+      border: none;
+      background: none;
+      color: rgba(234,242,255,.9);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .userWidgetDropdown button:hover, .userWidgetDropdown .userMenuBtn:hover { background: rgba(255,255,255,.08); }
+  </style>
+</head>
+
+<body class="b2b">
+  <div class="shell">
+
+    <!-- SIDE NAV -->
+    <aside class="side">
+      <div class="brand">
+        <img src="images/newlogo2026.png" alt="VACTification">
+        <div class="t">
+          <div class="name">VACTification</div>
+          <div class="sub">Enterprise Dashboard (B2B)</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="active" href="./b2b.html">Dashboard <small id="navCount">—</small></a>
+        <a href="javascript:void(0)" onclick="alert('Demo: Uploads module (Pre-PoC)')">Uploads <small>Demo</small></a>
+        <a href="javascript:void(0)" onclick="alert('Demo: Verifications module (Pre-PoC)')">Verifications <small>Demo</small></a>
+        <a href="./pricingB2B.html">Billing <small>Demo</small></a>
+        <a href="./platform.html">Back to platform <small>↩</small></a>
+      </nav>
+
+      <div class="notice">
+        <b>Pre-PoC note:</b> Identity & billing are shown in demo mode. Verification records are loaded from the public verification view where possible.
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <div class="topbar">
+        <div class="left">
+          <div class="h">RTL / Enterprise demo — Upload Queue</div>
+          <div class="s">Operations view for verification governance, queue management and publishing control.</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <div class="pill"><span class="dot"></span> Live data: <span id="liveMode">—</span></div>
+          <span id="newItemsBadge" class="pill attn" style="display:none;">New items</span>
+          <button class="btnP ghost" type="button" onclick="window.open('./index.html', '_blank');">Start verification</button>
+          <button id="refreshQueueBtn" class="btnP primary" type="button" onclick="refreshQueue()">Refresh</button>
+          <div id="userWidgetSlot"></div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="lbl">Total records (last loaded)</div>
+          <div class="val" id="kTotal">—</div>
+          <div class="hint">Public verification feed</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Verified (100/100)</div>
+          <div class="val" id="kVerified">—</div>
+          <div class="hint">Perfect checks</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Verified with notes</div>
+          <div class="val" id="kNotes">—</div>
+          <div class="hint">Attention points</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Not verified</div>
+          <div class="val" id="kFailed">—</div>
+          <div class="hint">Integrity risk in scope</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <!-- TABLE -->
+        <section class="cardX">
+          <div class="hd">
+            <div>
+              <div class="t">Recent verifications</div>
+              <div class="sub muted">Source: <span class="mono">public_verifications</span> (Supabase) • fallback demo if unavailable</div>
+            </div>
+            <div class="btnRow">
+              <button class="btnP ghost" type="button" onclick="alert('Demo: export CSV (Pre-PoC)')">Export</button>
+              <button class="btnP" type="button" onclick="location.href='./verify.html'">Open verify page</button>
+            </div>
+          </div>
+
+          <div class="bd" style="padding:0;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:26%;">Video / Item</th>
+                  <th style="width:12%;">Status</th>
+                  <th style="width:14%;">Score</th>
+                  <th style="width:16%;">Label</th>
+                  <th style="width:20%;">Checked</th>
+                  <th style="width:12%;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="qBody">
+                <tr>
+                  <td colspan="6" class="muted" style="padding:14px;">Loading…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL -->
+        <aside class="cardX rightPanel">
+          <div class="hd">
+            <div>
+              <div class="t">Upload summary</div>
+              <div class="sub muted">Enterprise overview (Pre-PoC)</div>
+            </div>
+            <div class="pill">Region: EU</div>
+          </div>
+          <div class="bd">
+            <div class="bundle">
+              <div class="bTitle">Verified Bundle</div>
+              <div class="bSub">
+                In Pre-PoC, queue items link to the public verification page and (where applicable) the certification page.
+                This demonstrates how editorial governance maps to public verification assets.
+              </div>
+              <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btnP primary" type="button" onclick="window.open('./index.html', '_blank');">Start new verification</button>
+                <button class="btnP" type="button" onclick="alert('Demo: bundle certification settings')">Bundle settings</button>
+              </div>
+            </div>
+
+            <div class="notice">
+              <b>Tip for demos:</b> run one Verified+ full package in Consumer, then refresh this dashboard to show the new record appear in the queue.
+            </div>
+
+            <div class="notice apiUpsell" id="apiUpsellNotice" style="display:none;">
+              <div class="apiUpsellTop">
+                <span style="font-weight:600;">API integration (recommended)</span>
+                <span class="apiUpsellPill">Advisory</span>
+              </div>
+              <div id="apiUpsellUsageLine" class="apiUpsellUsageLine"></div>
+              <p style="margin:0 0 10px; line-height:1.5;">High monthly usage detected. At your current volume, an API integration can reduce manual workflow and improve consistency across teams.</p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+                <button type="button" class="btnP primary" id="apiUpsellViewPricing">View API pricing</button>
+                <button type="button" class="btnP ghost" id="apiUpsellNotNow">Not now</button>
+              </div>
+            </div>
+
+            <div class="notice" id="dataNotice" style="display:none;"></div>
+          </div>
+        </aside>
+      </div>
+
+      <div style="margin-top:14px; color: rgba(234,242,255,.55); font-size:12px;">
+        Pre-PoC demonstration environment. No production claims. Public verification remains independently checkable via code + QR.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ===== Supabase client (same pattern as index/config) =====
+    const canUseSupabase = (typeof window.supabase !== 'undefined')
+      && (typeof SUPABASE_URL !== 'undefined')
+      && (typeof SUPABASE_ANON_KEY !== 'undefined')
+      && String(SUPABASE_URL || '').startsWith('http');
+
+    const sb = (canUseSupabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let lastSeenTs = null;
+    let hasNewItems = false;
+    let pollTimer = null;
+
+    // Demo fallback data (keeps the dashboard impressive even if Supabase is down)
+    const demoRows = [
+      { public_code: "VAC-A23X-0D1A", trust_score: 100, label_type: "Verified+", checked_at: new Date(Date.now()- 1*3600*1000).toISOString(), public_status: "verified", reason_public: "" },
+      { public_code: "VAC-B71D-OJ2M", trust_score: 90,  label_type: "Verified+", checked_at: new Date(Date.now()- 3*3600*1000).toISOString(), public_status: "notes", reason_public: "Some attention points were detected within the applied checks." },
+      { public_code: "VAC-K11P-7Q9Z", trust_score: 62,  label_type: "Verified+", checked_at: new Date(Date.now()- 6*3600*1000).toISOString(), public_status: "not_verified", reason_public: "Integrity risks were detected within the applied checks." },
+      { public_code: "VAC-P04C-4G7H", trust_score: 100, label_type: "InstantCheck", checked_at: new Date(Date.now()-24*3600*1000).toISOString(), public_status: "verified", reason_public: "" },
+      { public_code: "VAC-Z90T-1M3N", trust_score: 86,  label_type: "InstantCheck", checked_at: new Date(Date.now()-48*3600*1000).toISOString(), public_status: "notes", reason_public: "Some attention points were detected within the applied checks." }
+    ];
+
+    function fmtDate(iso){
+      try{
+        if(!iso) return "—";
+        const d = new Date(iso);
+        if(isNaN(d.getTime())) return "—";
+        return d.toLocaleString();
+      }catch(e){ return "—"; }
+    }
+
+    function statusChip(row){
+      const code = String(row.public_code || '').trim();
+      if(isPublished(code)) return { cls:"ok", label:"Published" };
+      const score = Number(row.trust_score ?? 0);
+      if(score === 100) return { cls:"ok", label:"Verified" };
+      if(score >= 75) return { cls:"warn", label:"Verified + Notes" };
+      return { cls:"bad", label:"Not verified" };
+    }
+
+    function setText(id, v){
+      const el = document.getElementById(id);
+      if(el) el.textContent = v;
+    }
+
+    function setNotice(msg){
+      const n = document.getElementById('dataNotice');
+      if(!n) return;
+      n.style.display = msg ? '' : 'none';
+      n.innerHTML = msg || '';
+    }
+
+    function newestTsFromRows(rows){
+      if(!Array.isArray(rows) || !rows.length) return null;
+      let best = null;
+      for(const r of rows){
+        const ts = r.checked_at || r.created_at || r.verified_at;
+        if(!ts) continue;
+        if(!best || new Date(ts) > new Date(best)) best = ts;
+      }
+      return best;
+    }
+
+    function updateNewItemsUi(){
+      const badge = document.getElementById('newItemsBadge');
+      const refreshBtn = document.getElementById('refreshQueueBtn');
+      if(badge) badge.style.display = hasNewItems ? '' : 'none';
+      if(refreshBtn){
+        if(hasNewItems) refreshBtn.classList.add('pulse');
+        else refreshBtn.classList.remove('pulse');
+      }
+    }
+
+    async function pollNewItems(){
+      if(!sb) return;
+      try{
+        const { data, error } = await sb
+          .from('public_verifications')
+          .select('checked_at')
+          .order('checked_at', { ascending: false })
+          .limit(1);
+        if(error || !Array.isArray(data) || !data.length) return;
+        const row = data[0];
+        const ts = row.checked_at || row.created_at || row.verified_at;
+        if(!ts) return;
+        if(lastSeenTs != null && new Date(ts) > new Date(lastSeenTs)){
+          hasNewItems = true;
+          updateNewItemsUi();
+        }
+      }catch(e){ /* silent */ }
+    }
+
+    function formatLabel(v){
+      const s = String(v ?? '').trim().toLowerCase();
+      if(!s) return v ?? '—';
+      if(s === 'verified_plus' || s === 'verified+' || s.includes('verified')) return 'Verified+';
+      if(s.includes('forensic')) return 'Forensic';
+      if(s.includes('instant')) return 'InstantCheck';
+      return v ?? '—';
+    }
+
+    let cachedVerifyBase = null;
+    async function resolveVerifyPath(){
+      if(cachedVerifyBase) return cachedVerifyBase;
+      const candidates = ['./verify.html', './Verify%20page/verify.html', './Verify page/verify.html'];
+      for(const c of candidates){
+        const url = new URL(c, window.location.href).toString();
+        try{
+          const r = await fetch(url, { method: 'HEAD' });
+          if(r.ok){ cachedVerifyBase = url; return url; }
+        }catch(e){ /* try next */ }
+      }
+      cachedVerifyBase = new URL(candidates[0], window.location.href).toString();
+      return cachedVerifyBase;
+    }
+
+    async function openVerify(code){
+      const base = await resolveVerifyPath();
+      const url = base + (base.includes('?') ? '&' : '?') + 'code=' + encodeURIComponent(code);
+      window.open(url, '_blank');
+    }
+
+    async function buildVerifyUrl(code){
+      const base = await resolveVerifyPath();
+      return base + (base.includes('?') ? '&' : '?') + 'code=' + encodeURIComponent(code);
+    }
+
+    function copyText(text){
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        return navigator.clipboard.writeText(text);
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try{
+        document.execCommand('copy');
+      }finally{
+        document.body.removeChild(ta);
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(msg){
+      const el = document.getElementById('toast');
+      if(!el) return;
+      el.textContent = msg || 'Copied';
+      el.style.display = '';
+      el.classList.add('show');
+      if(toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(function(){
+        el.classList.remove('show');
+        toastTimeout = setTimeout(function(){
+          el.style.display = 'none';
+        }, 220);
+      }, 1400);
+    }
+
+    const PUBLISH_STORAGE_KEY = 'vac_published_map';
+    function getPublishedMap(){
+      try{
+        const raw = localStorage.getItem(PUBLISH_STORAGE_KEY) || '{}';
+        const o = JSON.parse(raw);
+        return typeof o === 'object' && o !== null ? o : {};
+      }catch(e){ return {}; }
+    }
+    function setPublishedMap(map){
+      try{
+        localStorage.setItem(PUBLISH_STORAGE_KEY, JSON.stringify(map));
+      }catch(e){}
+    }
+    function isPublished(code){
+      if(!code) return false;
+      return !!getPublishedMap()[String(code).trim()];
+    }
+    function setPublished(code){
+      if(!code) return;
+      const c = String(code).trim();
+      const map = getPublishedMap();
+      map[c] = { published_at: new Date().toISOString(), by: 'Enterprise demo' };
+      setPublishedMap(map);
+    }
+    function clearPublished(code){
+      if(!code) return;
+      const map = getPublishedMap();
+      delete map[String(code).trim()];
+      setPublishedMap(map);
+    }
+
+    let publishModalEsc = null;
+    function openPublishModal(opts){
+      const overlay = document.getElementById('publishModalOverlay');
+      const cancelBtn = document.getElementById('publishModalCancel');
+      const confirmBtn = document.getElementById('publishModalConfirm');
+      if(!overlay || !cancelBtn || !confirmBtn) return;
+      const onConfirm = typeof opts.onConfirm === 'function' ? opts.onConfirm : function(){};
+      function close(){
+        overlay.classList.remove('show');
+        if(publishModalEsc){
+          document.removeEventListener('keydown', publishModalEsc);
+          publishModalEsc = null;
+        }
+      }
+      cancelBtn.onclick = function(){ close(); };
+      confirmBtn.onclick = function(){
+        onConfirm();
+        close();
+      };
+      overlay.onclick = function(e){
+        if(e.target === overlay) close();
+      };
+      publishModalEsc = function(e){
+        if(e.key === 'Escape') close();
+      };
+      document.addEventListener('keydown', publishModalEsc);
+      overlay.classList.add('show');
+    }
+    function closePublishModal(){
+      const overlay = document.getElementById('publishModalOverlay');
+      if(!overlay) return;
+      overlay.classList.remove('show');
+      if(publishModalEsc){
+        document.removeEventListener('keydown', publishModalEsc);
+        publishModalEsc = null;
+      }
+    }
+
+    function computeKpis(rows){
+      const total = rows.length;
+      let verified=0, notes=0, failed=0;
+
+      for(const r of rows){
+        const s = Number(r.trust_score ?? 0);
+        if(s === 100) verified++;
+        else if(s >= 75) notes++;
+        else failed++;
+      }
+
+      setText('kTotal', String(total));
+      setText('kVerified', String(verified));
+      setText('kNotes', String(notes));
+      setText('kFailed', String(failed));
+      setText('navCount', String(total));
+    }
+
+    function renderRows(rows){
+      const body = document.getElementById('qBody');
+      if(!body) return;
+
+      if(!rows.length){
+        body.innerHTML = `<tr><td colspan="6" class="muted" style="padding:14px;">No records found.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = rows.map((r, idx) => {
+        const chip = statusChip(r);
+        const code = String(r.public_code || '').trim();
+        const score = (r.trust_score ?? '—');
+        const labelRaw = (r.label_type ?? '—');
+        const label = formatLabel(labelRaw);
+        const checked = fmtDate(r.checked_at);
+        const published = isPublished(code);
+        const publishLabel = published ? 'Unpublish' : 'Publish';
+
+        const itemTitle = (label === 'Verified+' ? 'Verified+ package' : label === 'Forensic' ? 'Forensic package' : 'InstantCheck item');
+
+        const certUrl = `./certification.html?code=${encodeURIComponent(code)}`;
+        const codeAttr = String(code).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:900; letter-spacing:.1px;">${itemTitle}</div>
+              <div class="muted mono" style="margin-top:4px;">${code || '—'}</div>
+            </td>
+            <td>
+              <span class="chip ${chip.cls}">
+                <span class="d"></span>${chip.label}
+              </span>
+            </td>
+            <td style="font-weight:950; font-size:14px;">${score} <span class="muted" style="font-weight:800;">/ 100</span></td>
+            <td>${label}</td>
+            <td class="muted">${checked}</td>
+            <td>
+              <div class="rowActions">
+                <button class="btnP" type="button" data-action="open-verify" data-code="${codeAttr}" title="Open public verification page" aria-label="Open public verification page">View</button>
+                <button class="btnP ghost icon" type="button" data-action="copy-verify-link" data-code="${codeAttr}" title="Copy public verification link" aria-label="Copy public verification link"><span>⧉</span></button>
+                <button class="btnP ghost" type="button" onclick="window.open('${certUrl}','_blank')" title="Open certification page" aria-label="Open certification page">Certificate</button>
+                <button class="btnP ghost" type="button" data-action="toggle-publish" data-code="${codeAttr}" title="${published ? 'Unpublish (demo-only)' : 'Publish to governance layer (demo-only)'}" aria-label="${publishLabel}">${publishLabel}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadFromSupabase(){
+      if(!sb){
+        return { mode: 'demo', rows: demoRows, note: 'Supabase client not available — demo data loaded.' };
+      }
+
+      try{
+        // Read from the public view used by verify.html logic
+        // Fields: public_code, trust_score, label_type, checked_at, public_status, reason_public
+        const { data, error } = await sb
+          .from('public_verifications')
+          .select('public_code, trust_score, label_type, checked_at, public_status, reason_public')
+          .order('checked_at', { ascending: false })
+          .limit(25);
+
+        if(error){
+          console.warn('[B2B] Supabase read error — fallback to demo', error);
+          return { mode: 'demo', rows: demoRows, note: 'Supabase read failed — demo data loaded.' };
+        }
+
+        const rows = Array.isArray(data) ? data : [];
+        if(!rows.length){
+          // No data? still show a strong UI with demo rows + hint
+          return { mode: 'demo', rows: demoRows, note: 'No public records found yet — demo data loaded.' };
+        }
+
+        return { mode: 'live', rows, note: '' };
+      }catch(e){
+        console.warn('[B2B] Supabase threw — fallback to demo', e);
+        return { mode: 'demo', rows: demoRows, note: 'Supabase call threw — demo data loaded.' };
+      }
+    }
+
+    let currentRows = [];
+    async function refreshQueue(){
+      setText('liveMode', 'Loading…');
+      setNotice('');
+      const body = document.getElementById('qBody');
+      if(body) body.innerHTML = `<tr><td colspan="6" class="muted" style="padding:14px;">Loading…</td></tr>`;
+
+      const res = await loadFromSupabase();
+      currentRows = res.rows || [];
+
+      setText('liveMode', res.mode === 'live' ? 'Live' : 'Demo');
+      if(res.note){
+        setNotice(`<b>Notice:</b> ${res.note}`);
+      }
+
+      computeKpis(currentRows);
+      renderRows(currentRows);
+
+      lastSeenTs = newestTsFromRows(res.rows);
+      hasNewItems = false;
+      updateNewItemsUi();
+
+      if(pollTimer == null){
+        pollTimer = setInterval(pollNewItems, 15000);
+      }
+    }
+
+    // Boot: delegate for Verify / Copy link / Publish buttons
+    const qBody = document.getElementById('qBody');
+    if(qBody){
+      qBody.addEventListener('click', async function(e){
+        const toggleBtn = e.target.closest('[data-action="toggle-publish"]');
+        if(toggleBtn){
+          e.preventDefault();
+          const code = toggleBtn.getAttribute('data-code');
+          if(code != null){
+            const codeStr = String(code).trim();
+            if(isPublished(codeStr)){
+              clearPublished(codeStr);
+              renderRows(currentRows);
+              showToast('Unpublished');
+            }else{
+              openPublishModal({
+                onConfirm: function(){
+                  setPublished(codeStr);
+                  renderRows(currentRows);
+                  showToast('Published');
+                }
+              });
+            }
+          }
+          return;
+        }
+        const copyBtn = e.target.closest('[data-action="copy-verify-link"]');
+        if(copyBtn){
+          e.preventDefault();
+          const code = copyBtn.getAttribute('data-code');
+          if(code != null){
+            const url = await buildVerifyUrl(code);
+            copyText(url);
+            showToast('Copied');
+          }
+          return;
+        }
+        const verifyBtn = e.target.closest('[data-action="open-verify"]');
+        if(verifyBtn){
+          e.preventDefault();
+          const code = verifyBtn.getAttribute('data-code');
+          if(code != null) openVerify(code);
+        }
+      });
+    }
+    refreshQueue();
+  </script>
+  <div id="publishModalOverlay" class="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
+    <div class="modalBox" onclick="event.stopPropagation()">
+      <div id="publishModalTitle" class="modalTitle">Publish to governance layer?</div>
+      <p class="modalText">This will mark the verification as Published in the dashboard (demo-only). No data is sent to the server.</p>
+      <div class="modalActions">
+        <button type="button" id="publishModalCancel" class="btnP ghost">Cancel</button>
+        <button type="button" id="publishModalConfirm" class="btnP">Publish</button>
+      </div>
+    </div>
+  </div>
+  <div id="creditsModalOverlay" class="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="creditsModalTitle">
+    <div class="modalBox" onclick="event.stopPropagation()">
+      <div class="modalTitle" id="creditsModalTitle">Credits & Plan (B2B)</div>
+      <p class="modalText" id="creditsModalIntro">—</p>
+      <div class="notice" id="creditsModalNotice" style="margin-top:10px; font-size:12px; color: var(--mut);">—</div>
+      <div class="modalActions">
+        <button type="button" class="btnP ghost" id="creditsModalClose">Close</button>
+        <button type="button" class="btnP" id="creditsModalManage">Manage plan / top up</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" style="display:none;">Copied</div>
+  <script src="./js/core/auth.js"></script>
+  <script>
+  (function(){
+    var B2B_PLAN_NAMES = { '100': 'VACTification 100 Plan', '250': 'VACTification 250 Plan', '500': 'VACTification 500 Plan', '750': 'VACTification 750 Plan' };
+
+    function openCreditsModal(){
+      var overlay = document.getElementById('creditsModalOverlay');
+      var introEl = document.getElementById('creditsModalIntro');
+      var noticeEl = document.getElementById('creditsModalNotice');
+      if(!overlay) return;
+      var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+      var credits = (window.VACAuth && window.VACAuth.getCredits ? window.VACAuth.getCredits() : null) || (user && user.credits) || 0;
+      var planKey = user && user.b2b_plan ? String(user.b2b_plan) : '';
+      var planCredits = user && user.b2b_credits_monthly;
+      var updatedAt = user && user.b2b_plan_updated_at;
+      var planName = planKey ? (B2B_PLAN_NAMES[planKey] || 'Plan ' + planKey) : '';
+      var intro = 'Balance: ' + credits + ' credits';
+      if(planName && planCredits) intro += ' · Current plan: ' + planName + ' (' + planCredits + ' credits/month)';
+      else intro += ' · No B2B plan set';
+      var notice = 'Plan changes are stored locally for the Pre-PoC demo.';
+      if(updatedAt) notice += ' Last updated: ' + new Date(updatedAt).toLocaleString();
+      if(introEl) introEl.textContent = intro;
+      if(noticeEl) noticeEl.textContent = notice;
+      overlay.classList.add('show');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeCreditsModal(){
+      var overlay = document.getElementById('creditsModalOverlay');
+      if(overlay){ overlay.classList.remove('show'); overlay.setAttribute('aria-hidden', 'true'); }
+    }
+
+    (function wireCreditsModal(){
+      var creditsOverlay = document.getElementById('creditsModalOverlay');
+      if(creditsOverlay) creditsOverlay.addEventListener('click', function(e){ if(e.target === creditsOverlay) closeCreditsModal(); });
+      var creditsCloseBtn = document.getElementById('creditsModalClose');
+      if(creditsCloseBtn) creditsCloseBtn.addEventListener('click', closeCreditsModal);
+      var creditsManageBtn = document.getElementById('creditsModalManage');
+      if(creditsManageBtn) creditsManageBtn.addEventListener('click', function(){ window.location.href = './pricingB2B.html'; });
+      document.addEventListener('keydown', function(e){
+        if(e.key === 'Escape' && creditsOverlay && creditsOverlay.classList.contains('show')) closeCreditsModal();
+      });
+    })();
+
+    function renderUserWidget(){
+      var slot = document.getElementById('userWidgetSlot');
+      if(!slot) return;
+      var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+      if(!user){ return; }
+
+      var roleLabel = (user.role === 'enterprise') ? 'Enterprise' : 'Consumer';
+      var showBackToApi = user && String(user.role || '').toLowerCase() === 'enterprise' &&
+        (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('vac_enterprise_return') === 'api');
+      var dropdownHtml = '<button type="button" class="userMenuBtn" data-action="profile">Profile</button>' +
+        '<button type="button" class="userMenuBtn" data-action="credits">My credit wallet</button>';
+      if(showBackToApi){
+        dropdownHtml += '<button type="button" class="userMenuBtn" data-action="back-to-api">Open API dashboard</button>';
+      }
+      if(user && String(user.email || '').toLowerCase() === 'enterprise@demo.com'){
+        dropdownHtml += '<button type="button" class="userMenuBtn" data-action="reset-demo-wallet">Reset demo wallet</button>';
+      }
+      dropdownHtml += '<button type="button" class="userMenuBtn" data-action="signout">Sign out</button>';
+      var html = '<div class="userWidget" id="userWidgetRoot">' +
+        '<button type="button" class="userWidgetTrigger" id="userWidgetTrigger" aria-haspopup="true" aria-expanded="false">' +
+          '<img class="userAvatar" src="' + (user.avatar || '') + '" alt="">' +
+          '<span class="userName">' + (user.name || user.email || '') + '</span>' +
+          '<span class="rolePill">' + roleLabel + '</span>' +
+        '</button>' +
+        '<div class="userWidgetDropdown" id="userWidgetDropdown" hidden>' + dropdownHtml + '</div>' +
+      '</div>';
+      slot.innerHTML = html;
+
+      var root = document.getElementById('userWidgetRoot');
+      var trigger = document.getElementById('userWidgetTrigger');
+      var dropdown = document.getElementById('userWidgetDropdown');
+
+      function closeDropdown(){
+        if(dropdown){ dropdown.hidden = true; }
+        if(trigger){ trigger.setAttribute('aria-expanded', 'false'); }
+        document.removeEventListener('click', onOutsideClick);
+      }
+      function openDropdown(){
+        if(dropdown){ dropdown.hidden = false; }
+        if(trigger){ trigger.setAttribute('aria-expanded', 'true'); }
+        setTimeout(function(){ document.addEventListener('click', onOutsideClick); }, 0);
+      }
+      function onOutsideClick(e){
+        if(root && !root.contains(e.target)) closeDropdown();
+      }
+
+      if(trigger){
+        trigger.onclick = function(e){
+          e.stopPropagation();
+          if(dropdown && dropdown.hidden) openDropdown();
+          else closeDropdown();
+        };
+      }
+      if(dropdown){
+        dropdown.onclick = function(e){ e.stopPropagation(); };
+        var actions = dropdown.querySelectorAll('[data-action]');
+        for(var i = 0; i < actions.length; i++){
+          actions[i].onclick = function(){
+            var action = this.getAttribute('data-action');
+            if(action === 'profile'){
+              alert('Profile (demo)');
+            } else if(action === 'credits'){
+              window.location.href = './credits.html';
+            } else if(action === 'back-to-api'){
+              window.location.href = './api.html';
+            } else if(action === 'reset-demo-wallet'){
+              var resetResult = window.VACAuth && window.VACAuth.resetDemoWallet && window.VACAuth.resetDemoWallet();
+              if(resetResult && resetResult.ok){
+                showToast('Demo wallet reset.');
+                setTimeout(function(){ location.reload(); }, 900);
+              } else {
+                showToast(resetResult && resetResult.error ? resetResult.error : 'Could not reset');
+              }
+            } else if(action === 'signout'){
+              if(window.VACAuth && window.VACAuth.signOut){ window.VACAuth.signOut(); }
+              window.location.href = './platform.html';
+            }
+            closeDropdown();
+          };
+        }
+      }
+    }
+    function refreshApiUpsellNotice(){
+      var notice = document.getElementById('apiUpsellNotice');
+      var usageLine = document.getElementById('apiUpsellUsageLine');
+      if(!notice) return;
+      try {
+        if(sessionStorage.getItem('vac_b2b_api_upsell_dismissed') === '1'){
+          notice.style.display = 'none';
+          if(usageLine) usageLine.innerHTML = '';
+          return;
+        }
+      } catch(e) {}
+      var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+      var role = user ? String(user.role || '').toLowerCase() : '';
+      if(role !== 'enterprise'){
+        notice.style.display = 'none';
+        if(usageLine) usageLine.innerHTML = '';
+        return;
+      }
+      var monthly = Number(user.b2b_credits_monthly) || 0;
+      var used = Number(user.b2b_credits_used_month) || 0;
+      var show = (monthly >= 500) && (monthly > 0) && (monthly > 0 && (used / monthly) >= 0.70);
+      notice.style.display = show ? '' : 'none';
+      if(usageLine){
+        if(show && monthly > 0) usageLine.innerHTML = 'Usage: <b>' + used + '</b> / ' + monthly + ' (' + Math.round((used / monthly) * 100) + '%)';
+        else usageLine.innerHTML = '';
+      }
+    }
+
+    function wireApiUpsellNotice(){
+      var viewBtn = document.getElementById('apiUpsellViewPricing');
+      var notNowBtn = document.getElementById('apiUpsellNotNow');
+      var notice = document.getElementById('apiUpsellNotice');
+      if(viewBtn) viewBtn.addEventListener('click', function(){ window.open('./pricingAPI.html', '_blank'); });
+      if(notNowBtn) notNowBtn.addEventListener('click', function(){
+        if(notice) notice.style.display = 'none';
+        try { sessionStorage.setItem('vac_b2b_api_upsell_dismissed', '1'); } catch(e) {}
+      });
+    }
+
+    function initB2BPage(){
+      renderUserWidget();
+      refreshApiUpsellNotice();
+      wireApiUpsellNotice();
+    }
+    if(document.readyState === 'loading'){
+      document.addEventListener('DOMContentLoaded', initB2BPage);
+    } else {
+      initB2BPage();
+    }
+  })();
+  </script>
+</body>
+</html>
