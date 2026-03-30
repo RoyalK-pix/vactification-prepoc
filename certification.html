@@ -44,111 +44,174 @@
 </head>
 
 <body class="certPage">
-  <header>
-    <div class="logo">
-      <img src="images/vactification-logo2.jpg" alt="VACTification" class="logoMark">
-      <span>VACTification</span>
+  <header class="wizHeader">
+    <div class="pWrap">
+      <div class="topbar">
+        <div class="brandLeft">
+          <img src="images/vactification-logo2.jpg" alt="VACTification">
+          <div class="brandTxt">
+            <div class="name">VACTification</div>
+            <div class="sub">Your certification record — Pre-PoC</div>
+          </div>
+        </div>
+        <div class="topRight">
+          <div class="pill"><span class="dot"></span> Secure demo environment</div>
+          <div class="pill subtle">Owner view</div>
+          <div id="userWidgetSlot" class="certUserWidgetSlot">
+            <span class="certAccountTrigger">Account</span>
+          </div>
+        </div>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="grid" style="margin-top:18px;">
+    <section class="grid certPageGrid">
       <div class="box">
+        <div class="certEyebrow">Your certification result</div>
         <h1 class="title" style="margin:0 0 6px;">Certification</h1>
         <p class="muted" style="margin:0 0 14px;">
-          This page shows a publicly verifiable certification status.
+          This page shows your certification outcome for the checked video.
         </p>
 
-        <!-- Video verified (personal context) -->
-        <div class="card videoCard" id="videoCard">
-          <div class="muted" style="font-weight:700; margin-bottom:6px;">Video verified</div>
-          <div id="videoFileName" class="muted" style="font-size:14px; margin-bottom:4px;">—</div>
-          <div id="videoInfoLine" class="muted" style="font-size:12px; margin-bottom:0;">—</div>
-          <div class="thumbBox" id="thumbBox">
-            <span id="thumbPlaceholder">Preview not stored in Pre-PoC</span>
-            <img id="videoThumb" alt="" style="display:none;">
-          </div>
-        </div>
+        <!-- Top dashboard (2-column) -->
+        <div class="certDashboard">
+          <div class="certDashboardLeft">
+            <!-- A. Video verified -->
+            <div class="card videoCard certSupportingVideo" id="videoCard">
+              <div class="certVideoHeader">
+                <div class="certVideoHeaderTop">
+                  <div class="certVideoTitle">Video</div>
+                  <div class="certVideoContext"><span class="labelHighlight">Verified+<sup>™</sup></span></div>
+                </div>
+                <div class="certVideoHeaderSub muted">This is the video associated with this certification.</div>
+              </div>
 
-        <div class="dashGrid">
-          <div class="dashRow1">
-            <!-- Verified+ Summary -->
-            <div class="card" id="verifiedPlusSummaryCard" style="margin-top:0; display:none;">
-              <div class="muted" style="font-weight:700; margin-bottom:6px;">Verified+ Summary</div>
-              <div id="trustScoreDisplay" style="font-size:42px; font-weight:800; line-height:1.2; margin-bottom:8px;">—</div>
-              <div id="verifiedPlusConclusion" class="muted" style="line-height:1.5; margin-bottom:8px;">—</div>
-              <div id="checkedAtDisplay" class="muted" style="font-size:13px;">—</div>
+              <div class="certVerifiedIndicator">
+                <span class="certVerifiedMark">✓</span>
+                <span>Verified video</span>
+              </div>
+
+              <div class="certVideoIdentity">
+                <div id="videoFileName" class="certVideoFileName">—</div>
+                <div id="videoInfoLine" class="certVideoMeta muted">—</div>
+              </div>
+              <div class="thumbBox" id="thumbBox">
+                <span id="thumbPlaceholder">
+                  <span id="videoFileNameOverlay" class="thumbFileOverlay">—</span>
+                </span>
+                <img id="videoThumb" alt="" style="display:none;">
+              </div>
+              <div class="certPreviewHint muted">Preview not stored in Pre-PoC</div>
             </div>
 
-            <!-- Verification code -->
-            <div class="card" id="codeCard" style="margin-top:0;">
-              <div class="muted" style="font-weight:700; margin-bottom:6px;">Verification code</div>
-              <div id="codeBox" class="code">—</div>
+            <!-- B. Verified+ Summary -->
+            <div class="card certMainSummaryCard" style="margin-top:0;">
+              <!-- Verified+ Summary (dominant score) -->
+              <div class="card" id="verifiedPlusSummaryCard" style="margin-top:0; display:none;">
+                <div class="muted gCertVerifiedPlusTitle" style="font-weight:700; margin-bottom:6px;">
+                  <span class="gCertVerifiedPlusAccent">Verified+</span>
+                  <span class="gCertSummaryNeutral"> Summary</span>
+                </div>
+                <div class="gCertScoreBlock">
+                  <div id="trustScoreDisplay" style="font-size:42px; font-weight:800; line-height:1.2; margin-bottom:8px;">—</div>
+                  <div class="gCertScoreLabel">Verification score</div>
+                </div>
+                <div id="verifiedPlusConclusion" class="muted" style="line-height:1.5; margin-bottom:0;">—</div>
+                <div class="summaryReviewLine">Review the findings and attention points below.</div>
+                <div id="checkedAtDisplay" class="muted" style="font-size:13px;">—</div>
+              </div>
+
+              <!-- Status & scope context -->
+              <div class="muted" style="font-weight:700; margin-top:14px; margin-bottom:6px;">Status & scope</div>
               <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
                 <span id="statusBadge" class="badge">STATUS: —</span>
                 <span id="scopeBadge" class="badge">SCOPE: —</span>
               </div>
               <div class="muted" id="statusText" style="margin-top:10px; line-height:1.6;">—</div>
             </div>
-          </div>
 
-          <div class="dashRow2">
-            <div class="leftStack">
-              <!-- Findings -->
-              <div class="card" id="findingsCard" style="margin-top:0; display:none;">
-                <div class="muted" style="font-weight:700; margin-bottom:6px;">Findings</div>
-                <ul id="findingsList" style="margin:0; padding-left:20px; line-height:1.6;"></ul>
-              </div>
-
-              <!-- Checks performed (Verified+) -->
-              <div class="card" id="checksCard" style="margin-top:0; display:none;">
-                <div class="muted" style="font-weight:700; margin-bottom:8px;">Checks performed (Verified+)</div>
-                <ul id="checksList" style="margin:0; padding-left:20px; line-height:1.8; list-style:none; padding-left:0;"></ul>
-                <div id="attentionPointsWrap" style="margin-top:12px; display:none;">
-                  <div class="muted" style="font-weight:700; margin-bottom:6px;">Attention points</div>
-                  <ul id="attentionPointsList" style="margin:0; padding-left:20px; line-height:1.6;"></ul>
-                </div>
-              </div>
-
-              <!-- Technical details (run metadata, not issues) -->
-              <div id="technicalDetailsWrap" class="technicalDetails" style="display:none;">
-                <div class="muted" style="font-weight:600; margin-bottom:4px; font-size:12px;">Technical details</div>
-                <ul id="technicalDetailsList" style="margin:0; padding-left:18px; line-height:1.5; font-size:12px;"></ul>
+            <!-- C. Checks performed -->
+            <div class="card" id="checksCard" style="margin-top:0; display:none;">
+              <div class="muted" style="font-weight:700; margin-bottom:8px;">Checks performed (Verified+)</div>
+              <ul id="checksList" style="margin:0; padding-left:20px; line-height:1.8; list-style:none; padding-left:0;"></ul>
+              <div id="attentionPointsWrap" style="margin-top:12px; display:none;">
+                <div class="muted" style="font-weight:700; margin-bottom:6px;">Attention points</div>
+                <ul id="attentionPointsList" style="margin:0; padding-left:20px; line-height:1.6;"></ul>
               </div>
             </div>
 
-            <!-- QR verification -->
-            <div class="card" id="qrCard" style="margin-top:0;">
-              <div class="muted" style="font-weight:700; margin-bottom:6px;">QR verification</div>
-              <div class="qrWrap">
-                <div class="qrFrame" id="qrFrame">
-                  <img id="qrImg" alt="Verification QR" />
-                  <div class="qrLogo" id="qrLogo">
-                    <img id="qrLogoImg" src="images/vactification-qr-mark.png" alt="VACTification verification mark">
+            <!-- D. Findings -->
+            <div class="card" id="findingsCard" style="margin-top:0; display:none;">
+              <div class="muted" style="font-weight:700; margin-bottom:6px;">Findings</div>
+              <ul id="findingsList" style="margin:0; padding-left:20px; line-height:1.6;"></ul>
+            </div>
+          </div>
+
+          <div class="certDashboardRight">
+            <!-- A. One combined verification access panel -->
+            <div class="certAccessPanel">
+              <div class="certAccessHead">
+                <div class="certAccessTitle">Share your certification</div>
+                <div class="certAccessSub muted">Use the QR code and verification code with your video so viewers can confirm it was independently verified.</div>
+                <div class="certAccessVideoRef muted">For video: <span id="certAccessVideoName">—</span></div>
+              </div>
+
+              <!-- QR verification (primary) -->
+              <div class="card" id="qrCard" style="margin-top:0;">
+                <div class="qrWrap">
+                  <div class="qrFrame" id="qrFrame">
+                    <img id="qrImg" alt="Verification QR" />
+                    <div class="qrLogo" id="qrLogo">
+                      <img id="qrLogoImg" src="images/vactification-qr-mark.png" alt="VACTification verification mark">
+                    </div>
+                  </div>
+                  <div class="qrMeta certAccessMeta">
+                    <div id="verifyLinkText" class="muted certAccessUrl" style="margin-top:0; font-size:12px; word-break:break-all;">—</div>
                   </div>
                 </div>
-                <div class="qrMeta">
-                  <div id="verifyLinkText" class="muted" style="margin-top:0; font-size:12px; word-break:break-all;">—</div>
-                  <button class="btn ghost" id="openVerifyBtn" type="button" style="margin-top:10px;">Open public verify page</button>
-                  <div id="qrLocalHint" class="muted" style="margin-top:6px; font-size:12px;"></div>
-                  <div id="qrErrorText" class="muted" style="margin-top:8px; font-size:12px;"></div>
-                </div>
               </div>
+
+              <!-- Verification code (secondary utility) -->
+              <div class="card" id="codeCard" style="margin-top:0;">
+                <div class="muted" style="font-weight:700; margin-bottom:6px;">Verification code</div>
+                <div id="codeBox" class="code">—</div>
+              </div>
+
+              <!-- Secondary preview action -->
+              <button class="btn ghost certAccessPreviewBtn" id="openVerifyBtn" type="button">Preview public verification page</button>
+
+              <!-- Helper -->
+              <div class="certAccessHelper muted">See “How to use your certification” below for sharing guidance and the usage guide.</div>
+
+              <!-- Footnotes (very low emphasis) -->
+              <div class="certAccessFootnotes">
+                <div id="qrLocalHint" class="muted"></div>
+                <div id="qrErrorText" class="muted"></div>
+              </div>
+            </div>
+
+            <!-- B. How to use your certification -->
+            <div class="card" id="howToUseCard" style="margin-top:0;">
+              <div class="muted" style="font-weight:700; margin-bottom:6px;">How to use your certification</div>
+              <ol style="margin:0; padding-left:20px; line-height:1.7;">
+                <li>Share your verification code with viewers (e.g. in the video description or pinned comment).</li>
+                <li>Use the QR code on thumbnails, end cards, or printed materials so people can scan to verify.</li>
+                <li><strong>QR tips:</strong> Keep a quiet zone (no text or graphics) around the QR; use at least 2×2 cm when printed; ensure good contrast (dark on light or light on dark).</li>
+                <li>Alternatively, paste the verify link in your description or pinned comment so users can open it without scanning.</li>
+              </ol>
+            </div>
+
+            <!-- C. Technical details -->
+            <div id="technicalDetailsWrap" class="technicalDetails" style="display:none;">
+              <div class="muted" style="font-weight:600; margin-bottom:4px; font-size:12px;">Technical details</div>
+              <ul id="technicalDetailsList" style="margin:0; padding-left:18px; line-height:1.5; font-size:12px;"></ul>
             </div>
           </div>
         </div>
 
+        <section class="certPractical">
         <div class="dashFullWidth">
-          <!-- How to use your certification -->
-          <div class="card" style="margin-top:0;">
-            <div class="muted" style="font-weight:700; margin-bottom:6px;">How to use your certification</div>
-            <ol style="margin:0; padding-left:20px; line-height:1.7;">
-              <li>Share your verification code with viewers (e.g. in the video description or pinned comment).</li>
-              <li>Use the QR code on thumbnails, end cards, or printed materials so people can scan to verify.</li>
-              <li><strong>QR tips:</strong> Keep a quiet zone (no text or graphics) around the QR; use at least 2×2 cm when printed; ensure good contrast (dark on light or light on dark).</li>
-              <li>Alternatively, paste the verify link in your description or pinned comment so users can open it without scanning.</li>
-            </ol>
-          </div>
 
           <!-- Downloads -->
           <div class="card" id="downloadsCard" style="margin-top:0;">
@@ -177,6 +240,7 @@
           <a class="btn secondary" href="./index.html">Verify another video</a>
           <button class="btn ghost" id="copyBtn" type="button" disabled>Copy code</button>
         </div>
+      </section>
       </div>
     </section>
   </main>
@@ -407,7 +471,12 @@
       const videoInfoLine = document.getElementById('videoInfoLine');
       const thumbPlaceholder = document.getElementById('thumbPlaceholder');
       const videoThumb = document.getElementById('videoThumb');
-      if (videoFileName) videoFileName.textContent = (data.file_name != null && data.file_name !== '') ? String(data.file_name) : '—';
+      const videoFileNameOverlay = document.getElementById('videoFileNameOverlay');
+      const certAccessVideoName = document.getElementById('certAccessVideoName');
+      const fileNameText = (data.file_name != null && data.file_name !== '') ? String(data.file_name) : '—';
+      if (videoFileName) videoFileName.textContent = fileNameText;
+      if (videoFileNameOverlay) videoFileNameOverlay.textContent = fileNameText;
+      if (certAccessVideoName) certAccessVideoName.textContent = fileNameText;
       if (videoInfoLine) {
         const infoParts = [];
         if (data.file_size != null && data.file_size !== '') infoParts.push('Size: ' + String(data.file_size));
@@ -439,8 +508,30 @@
       if (statusText) statusText.textContent = textParts.length ? textParts.join('\n') : 'Public verification record found.';
 
       if (verifiedPlusSummaryCard) verifiedPlusSummaryCard.style.display = '';
-      if (trustScoreDisplay) trustScoreDisplay.textContent = (Number.isNaN(score) ? '—' : Math.max(0, Math.min(100, score))) + ' / 100';
-      if (verifiedPlusConclusion) verifiedPlusConclusion.textContent = issueFindings.length > 0 ? 'Some issues were found. Review the findings and attention points below.' : 'Verified. No issues found in the Verified+ checks.';
+
+      const scoreClamped = Number.isNaN(score) ? null : Math.max(0, Math.min(100, score));
+      // Mirror Step H tiers: notes (issues or otherwise), verified (high + no issues), not_verified (low score).
+      let statusKey = 'notes';
+      if (scoreClamped != null && scoreClamped < 70) statusKey = 'not_verified';
+      else if (issueFindings.length > 0) statusKey = 'notes';
+      else if (scoreClamped != null && scoreClamped >= 85) statusKey = 'verified';
+      else statusKey = 'notes';
+
+      if (verifiedPlusSummaryCard) verifiedPlusSummaryCard.setAttribute('data-status', statusKey);
+
+      if (trustScoreDisplay) {
+        if (scoreClamped == null) {
+          trustScoreDisplay.textContent = '—';
+        } else {
+          trustScoreDisplay.innerHTML = `<span class="gCertScoreValue">${scoreClamped}</span><span class="gCertScoreMax">/ 100</span>`;
+        }
+      }
+      if (verifiedPlusConclusion) {
+        verifiedPlusConclusion.textContent =
+          issueFindings.length > 0
+            ? 'Some issues were found.'
+            : 'Verified. No issues found in the Verified+ checks.';
+      }
       if (checkedAtDisplay) checkedAtDisplay.textContent = checkedAt ? 'Checked on ' + formatDate(checkedAt) : '—';
 
       if (findingsCard) findingsCard.style.display = '';
@@ -538,5 +629,95 @@
       loadVerification(codeParam);
     }
   </script>
+  <script src="./js/core/auth.js"></script>
+  <script>
+(function(){
+  var DEMO_EMAILS = ['consumer@demo.com','enterprise@demo.com','enterpriseapi@demo.com','api@demo.com'];
+  function isDemoEmail(email){ return email && DEMO_EMAILS.indexOf(String(email).toLowerCase()) !== -1; }
+
+  var user = window.VACAuth && window.VACAuth.getUser && window.VACAuth.getUser();
+  var role = user ? String(user.role || '').toLowerCase() : '';
+
+  var loginBtnWrap = document.getElementById('loginBtnWrap');
+  var userWidgetSlot = document.getElementById('userWidgetSlot');
+
+  if (user) {
+    if (loginBtnWrap) loginBtnWrap.style.display = 'none';
+
+    var roleLabel = (role === 'enterprise') ? 'Enterprise' :
+                    (role === 'api_enterprise') ? 'API Enterprise' : 'Consumer';
+
+    var dropdownHtml = '<button type="button" class="userMenuBtn" data-action="credits">My credit wallet</button>';
+
+    if (isDemoEmail(user.email)) {
+      dropdownHtml += '<button type="button" class="userMenuBtn" data-action="reset-demo-wallet">Reset demo wallet</button>';
+    }
+
+    dropdownHtml += '<div id="platformResetFeedback" class="resetFeedback" style="display:none;"></div>';
+    dropdownHtml += '<button type="button" class="userMenuBtn" data-action="signout">Sign out</button>';
+
+    var html =
+      '<div class="userWidget">' +
+        '<button type="button" class="userWidgetTrigger">' +
+          '<img class="userAvatar" src="' + (user.avatar || '') + '" alt="">' +
+          '<span class="userName">' + (user.name || user.email || '') + '</span>' +
+          '<span class="rolePill">' + roleLabel + '</span>' +
+        '</button>' +
+        '<div class="userWidgetDropdown" hidden>' + dropdownHtml + '</div>' +
+      '</div>';
+
+    if (userWidgetSlot) userWidgetSlot.innerHTML = html;
+
+    var root = userWidgetSlot.querySelector('.userWidget');
+    var trigger = root.querySelector('.userWidgetTrigger');
+    var dropdown = root.querySelector('.userWidgetDropdown');
+
+    function closeDropdown(){
+      dropdown.hidden = true;
+      document.removeEventListener('click', onOutsideClick);
+    }
+
+    function onOutsideClick(e){
+      if (!root.contains(e.target)) closeDropdown();
+    }
+
+    trigger.onclick = function(e){
+      e.stopPropagation();
+      if (dropdown.hidden){
+        dropdown.hidden = false;
+        setTimeout(function(){ document.addEventListener('click', onOutsideClick); }, 0);
+      } else {
+        closeDropdown();
+      }
+    };
+
+    dropdown.querySelectorAll('[data-action]').forEach(function(btn){
+      btn.onclick = function(){
+        var action = this.getAttribute('data-action');
+
+        if (action === 'credits') {
+          window.location.href = './credits.html';
+        }
+
+        if (action === 'reset-demo-wallet') {
+          var res = window.VACAuth.resetDemoWallet();
+          if (res && res.ok) location.reload();
+        }
+
+        if (action === 'signout') {
+          window.VACAuth.signOut();
+          location.reload();
+        }
+
+        closeDropdown();
+      };
+    });
+
+  } else {
+    if (loginBtnWrap) loginBtnWrap.style.display = '';
+    if (userWidgetSlot) userWidgetSlot.innerHTML = '';
+  }
+})();
+</script>
 </body>
 </html>
