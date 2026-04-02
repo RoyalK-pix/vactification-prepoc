@@ -5,114 +5,1427 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>VACTification — Video Verification</title>
 
-  <!-- Minimal styling (we polish later) -->
+  <!-- Premium public shell (no JS logic changes) -->
   <style>
     :root{
-      --bg:#0b1220;
-      --panel:#0f1a2e;
-      --text:#e5e7eb;
-      --muted:#9ca3af;
-      --line:#1f2937;
-
-      --green:#22c55e;
-      --blue:#4db9ff;
+      --bg0:#070B14;
+      --bg1:#0B1224;
+      --panel: rgba(255,255,255,.03);
+      --text: rgba(234,242,255,.92);
+      --muted: rgba(234,242,255,.68);
+      --line: rgba(255,255,255,.12);
+      --brand:#4DB9FF;
+      --ok:#22c55e;
+      --warn:#f59e0b;
       --red:#ef4444;
-      --white:#ffffff;
     }
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;background:var(--bg);color:var(--text);}
-    .wrap{max-width:900px;margin:0 auto;padding:28px 16px 40px;}
-    .header{display:flex;gap:12px;align-items:center;margin-bottom:18px;}
-    .logoDot{width:14px;height:14px;border-radius:999px;background:var(--blue);box-shadow:0 0 18px rgba(77,185,255,.4);}
-    h1{margin:0;font-size:22px;}
-    .sub{margin:6px 0 0;color:var(--muted);line-height:1.4;}
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;
+      color: var(--text);
+      background:
+        radial-gradient(1100px 650px at 10% -10%, rgba(77,185,255,.18), rgba(77,185,255,0) 60%),
+        radial-gradient(900px 600px at 85% 25%, rgba(120,90,255,.10), rgba(120,90,255,0) 55%),
+        linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 55%, #070A12 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;}
-    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;}
-    input{width:100%;padding:12px 12px;border-radius:12px;border:1px solid var(--line);background:#0b1426;color:var(--text);outline:none;}
-    .row{display:flex;gap:10px;align-items:center;margin-top:10px;}
-    button{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--blue);color:#04101a;font-weight:700;cursor:pointer;}
-    button.secondary{background:transparent;color:var(--text);}
+    .pWrap{
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
 
-    .hidden{display:none;}
-    .statusPill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;letter-spacing:.3px;}
+    /* Public topbar (inspired by platform.html) */
+    header.publicHeader{
+      padding: 0;
+    }
+    header.publicHeader .pWrap{
+      padding: 18px 16px 0;
+    }
+    .publicTopbar{
+      position: relative;
+      z-index: 1000;
+      overflow: visible;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      padding: 6px 16px;
+      border-radius:18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow:0 10px 40px rgba(0,0,0,.45);
+      backdrop-filter: blur(10px);
+    }
+    .publicTopbar::after{
+      content:"";
+      position:absolute;
+      inset:1px;
+      border-radius:18px;
+      pointer-events:none;
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 42%);
+      opacity:.75;
+      z-index:0;
+    }
+    .publicTopbar > *{ position:relative; z-index:1; }
+
+    .brandLeft{
+      display:flex;
+      align-items: center;
+      gap:12px;
+      min-width:0;
+    }
+    .brandLeft img{
+      height:74px;
+      width:auto;
+      min-width:0;
+      max-width:none;
+      max-width:140px;
+      flex:0 0 auto;
+      flex-shrink:0;
+      display:block;
+      object-fit:contain;
+      margin:-6px 16px -6px -16px;
+      border-radius:18px 0 0 18px;
+      border:none;
+      background:none;
+      box-shadow:none;
+      padding:0;
+    }
+    .brandTxt{
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:2px;
+      min-width:0;
+    }
+    .brandTxt .name{
+      font-weight:900;
+      letter-spacing:.25px;
+      line-height:1.15;
+      font-size:18px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      color: rgba(234,242,255,.98);
+      background: linear-gradient(90deg,
+        rgba(255,255,255,.98) 0%,
+        rgba(207,232,255,.92) 48%,
+        rgba(255,255,255,.98) 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      -webkit-text-fill-color:transparent;
+      text-shadow:0 1px 0 rgba(0,0,0,.22);
+    }
+    .brandTxt .sub{
+      font-size:11.5px;
+      color: rgba(234,242,255,.52);
+      opacity:.86;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .topRight{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      color: rgba(234,242,255,.78);
+      font-weight:800;
+      font-size:12.5px;
+      white-space:nowrap;
+    }
+    .pill.subtle{ opacity:.92; font-weight:750; }
+    .pill .dot{
+      width:7px;height:7px;border-radius:999px;
+      background: rgba(77,185,255,.95);
+      box-shadow:0 0 0 3px rgba(77,185,255,.16);
+    }
+
+    /* Valid-state mode (when resultCard is shown) */
+    body.has-valid-result #inputCard{
+      opacity:.88;
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.10);
+      box-shadow: 0 10px 34px rgba(0,0,0,.18);
+    }
+    body.has-valid-result #inputHint{
+      display:none !important;
+    }
+    body.has-valid-result .inputAltHint.hidden{
+      display:block !important;
+    }
+
+    /* Valid-state premium emphasis */
+    body.has-valid-result #resultCard{
+      border-color: rgba(77,185,255,.22);
+      box-shadow:
+        0 0 0 1px rgba(77,185,255,.12) inset,
+        0 20px 70px rgba(0,0,0,.28);
+    }
+
+    body.has-valid-result #inputCard{
+      opacity:.82;
+    }
+    body.has-valid-result #inputCard .inputAltHint{
+      margin-top: 6px !important;
+      font-size: 12.5px;
+      color: rgba(234,242,255,.72) !important;
+      font-weight: 750;
+    }
+
+    /* Hero: score becomes the main outcome */
+    body.has-valid-result .resultMain .resultScoreBlock{
+      padding: 12px 12px 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(77,185,255,.22);
+      background:
+        radial-gradient(420px 120px at 30% 0%, rgba(77,185,255,.20), transparent 55%),
+        rgba(77,185,255,.06);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.04),
+        0 0 34px rgba(77,185,255,.08);
+      gap: 8px;
+    }
+
+    /* Verification record header (compact strip, not a pill) */
+    body.has-valid-result #statusPill.verificationRecordHeader{
+      display: flex;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 8px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: .02em;
+      line-height: 1.48;
+      padding: 11px 12px;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.03),
+        0 8px 24px rgba(0,0,0,.16),
+        0 0 20px rgba(77,185,255,.07);
+    }
+    body.has-valid-result #statusPill.verificationRecordHeader::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(380px 120px at 0% 0%, rgba(77,185,255,.10), transparent 58%),
+        linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0) 60%);
+      pointer-events:none;
+      opacity:.85;
+    }
+    body.has-valid-result #statusPill.verificationRecordHeader #statusDot{
+      margin-top: 3px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    body.has-valid-result #statusPill.verificationRecordHeader #statusText{
+      flex: 1;
+      min-width: 0;
+      font-weight: inherit;
+      color: inherit;
+      text-align: left;
+      line-height: 1.48;
+      position: relative;
+      z-index: 1;
+    }
+    body.has-valid-result #statusPill .recordEyebrow{
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(176,205,230,.86);
+      opacity: .78;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    body.has-valid-result #statusPill .recordMainLine{
+      font-size: 13.6px;
+      line-height: 1.48;
+      color: inherit;
+    }
+    body.has-valid-result #statusPill .recordStatusPhrase{
+      font-weight: 700;
+      letter-spacing: .01em;
+    }
+    body.has-valid-result #statusPill .recordStatusClean{
+      color: rgba(160,220,180,.96);
+      text-shadow: 0 0 10px rgba(34,197,94,.10);
+    }
+    body.has-valid-result #statusPill .recordStatusNotes{
+      color: rgba(245,210,140,.96);
+      text-shadow: 0 0 10px rgba(245,158,11,.10);
+    }
+    body.has-valid-result #statusPill .recordStatusSigns{
+      color: rgba(240,185,175,.95);
+      text-shadow: 0 0 10px rgba(239,68,68,.10);
+    }
+    body.has-valid-result #statusPill .verifyCodeInline{
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: rgba(77,185,255,.06);
+      border: 1px solid rgba(77,185,255,.20);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), 0 0 12px rgba(77,185,255,.08);
+      color: #8FD3FF;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      display: inline-block;
+      margin-left: 4px;
+      margin-right: 2px;
+      vertical-align: baseline;
+    }
+    body.has-valid-result #scoreText{
+      margin-top: 0;
+      width: 116px;
+      height: 116px;
+      border-radius: 999px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 46px;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      text-shadow: none;
+      border: 1px solid rgba(255,255,255,.10);
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,.08), rgba(255,255,255,.01) 55%),
+        rgba(255,255,255,.01);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.04),
+        0 14px 44px rgba(0,0,0,.26);
+    }
+    body.has-valid-result #scoreText small{
+      font-size: 14px;
+      font-weight: 850;
+      color: rgba(234,242,255,.62);
+    }
+    body.has-valid-result #scoreInterpretation{
+      margin-top: 0;
+      font-weight: 750;
+      color: rgba(234,242,255,.82) !important;
+      text-align: left;
+      max-width: 520px;
+      margin-left: 0;
+      margin-right: 0;
+      opacity: .88;
+      font-size: 13px;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    body.has-valid-result #scoreInterpretation .siLine{
+      display:block;
+    }
+    body.has-valid-result #scoreInterpretation .siLine + .siLine{
+      margin-top: 6px;
+    }
+    body.has-valid-result #scoreInterpretation .siLineVerified{
+      color: rgba(175,230,195,.96) !important;
+      font-size: 16px;
+      font-weight: 720;
+      line-height: 1.35;
+      letter-spacing: -0.012em;
+      opacity: 1;
+      margin-bottom: 8px;
+      text-shadow:
+        0 0 22px rgba(34,197,94,.14),
+        0 0 1px rgba(34,197,94,.08);
+    }
+    body.has-valid-result #scoreInterpretation .vpInlineLink{
+      color: rgba(148,210,255,.96);
+      text-decoration: none;
+      font-weight: 850;
+      border-bottom: 1px solid rgba(77,185,255,.24);
+      padding-bottom: 1px;
+    }
+    body.has-valid-result #scoreInterpretation .vpInlineLink:hover{
+      border-bottom-color: rgba(77,185,255,.55);
+      color: rgba(190,230,255,.98);
+    }
+    body.has-valid-result #scoreInterpretation .vpInlineLink:focus-visible{
+      outline: 2px solid rgba(77,185,255,.35);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+    body.has-valid-result .resultMeaningLabel{ margin-top: 0; }
+    body.has-valid-result .resultMeaningCopy{ color: rgba(234,242,255,.72) !important; }
+
+    /* Score tones (derived from verified/noted/failed state) */
+    body.has-valid-result.tone-verified #scoreText{
+      border-color: rgba(34,197,94,.30);
+      color: rgba(160,220,180,.98);
+      background:
+        radial-gradient(circle at 30% 20%, rgba(34,197,94,.22), rgba(255,255,255,.01) 55%),
+        rgba(255,255,255,.01);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.04),
+        0 0 0 4px rgba(34,197,94,.07),
+        0 14px 44px rgba(0,0,0,.26),
+        0 0 26px rgba(34,197,94,.10);
+    }
+    body.has-valid-result.tone-notes #scoreText{
+      border-color: rgba(245,158,11,.30);
+      color: rgba(230,200,140,.98);
+      background:
+        radial-gradient(circle at 30% 20%, rgba(245,158,11,.22), rgba(255,255,255,.01) 55%),
+        rgba(255,255,255,.01);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.04),
+        0 0 0 4px rgba(245,158,11,.07),
+        0 14px 44px rgba(0,0,0,.26),
+        0 0 26px rgba(245,158,11,.10);
+    }
+    body.has-valid-result.tone-failed #scoreText{
+      border-color: rgba(239,68,68,.30);
+      color: rgba(240,180,170,.95);
+      background:
+        radial-gradient(circle at 30% 20%, rgba(239,68,68,.18), rgba(255,255,255,.01) 55%),
+        rgba(255,255,255,.01);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.04),
+        0 0 0 4px rgba(239,68,68,.06),
+        0 14px 44px rgba(0,0,0,.26),
+        0 0 26px rgba(239,68,68,.10);
+    }
+
+    body.has-valid-result .resultMeaningLabel{
+      margin-top: 2px;
+      text-align: center;
+    }
+    body.has-valid-result .resultMeaningCopy{
+      text-align: center;
+    }
+
+    /* Score/outcome: 3-zone structure */
+    body.has-valid-result .resultMain .resultScoreBlock{
+      display: grid;
+      grid-template-rows: auto auto auto;
+      align-items: start;
+    }
+    body.has-valid-result .resultScoreRow{
+      display:flex;
+      justify-content: center;
+      padding-top: 6px;
+      padding-bottom: 2px;
+    }
+    body.has-valid-result .resultMeaningPanel{
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.02);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
+      padding: 10px 10px;
+      margin-top: 6px;
+      text-align: left;
+    }
+    body.has-valid-result .resultMeaningPanel .resultMeaningLabel{
+      text-align: left;
+      color: rgba(148,163,184,.92);
+    }
+    body.has-valid-result .resultMeaningPanel .resultMeaningCopy{
+      text-align: left;
+    }
+
+    /* Reference & proof panel (right column) */
+    body.has-valid-result .resultMain{
+      min-height: 100%;
+    }
+    body.has-valid-result .proofReferencePanel.resultVideoRef{
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      height: auto;
+      align-self: stretch;
+      padding: 15px 14px 13px;
+      gap: 0;
+      margin-top: 0;
+      background:
+        radial-gradient(130% 70% at 50% -8%, rgba(255,255,255,.058), transparent 52%),
+        radial-gradient(520px 200px at 90% 0%, rgba(77,185,255,.072), transparent 62%),
+        linear-gradient(180deg, rgba(77,185,255,.032) 0%, transparent 46%),
+        linear-gradient(165deg, rgba(255,255,255,.04) 0%, rgba(255,255,255,.02) 44%, rgba(12,20,38,.32) 100%);
+      border: 1px solid rgba(255,255,255,.128);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.034),
+        inset 0 2px 16px rgba(0,0,0,.11),
+        inset 0 1px 0 rgba(255,255,255,.07),
+        inset 0 -1px 0 rgba(0,0,0,.07),
+        inset 0 0 90px rgba(77,185,255,.038),
+        0 12px 40px rgba(0,0,0,.16);
+    }
+    body.has-valid-result .proofReferencePanel .proofZone{
+      padding: 11px 0;
+    }
+    body.has-valid-result .proofReferencePanel .proofZone:first-child{
+      padding-top: 0;
+    }
+    body.has-valid-result .proofReferencePanel .proofZone + .proofZone{
+      border-top: 1px solid rgba(255,255,255,.078);
+      margin-top: 0;
+    }
+    body.has-valid-result .proofReferencePanel .proofZoneRecord{
+      margin-top: auto;
+      padding-top: 12px;
+    }
+    body.has-valid-result .proofReferencePanel #metaText.proofRecordMetaCompact{
+      margin-top: 0 !important;
+      padding: 7px 9px 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(4,10,22,.2);
+      box-shadow:
+        inset 0 2px 10px rgba(0,0,0,.18),
+        inset 0 1px 0 rgba(255,255,255,.042),
+        inset 0 0 24px rgba(77,185,255,.025);
+    }
+    body.has-valid-result .proofReferencePanel .resultSectionLabel{
+      margin-bottom: 4px;
+    }
+    body.has-valid-result .proofReferencePanel .videoRefSub{
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(234,242,255,.58) !important;
+    }
+    body.has-valid-result .proofReferencePanel .proofMicroLabel{
+      margin-top: 0;
+      margin-bottom: 1px;
+    }
+    body.has-valid-result .proofReferencePanel .proofSourceShell,
+    body.has-valid-result .proofReferencePanel .proofFilenameShell{
+      margin-top: 5px;
+      border-color: rgba(77,185,255,.14);
+      background: rgba(8,16,32,.44);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.05),
+        inset 0 -1px 0 rgba(0,0,0,.12),
+        inset 0 0 0 1px rgba(0,0,0,.16),
+        inset 0 0 20px rgba(77,185,255,.028),
+        0 1px 0 rgba(255,255,255,.025);
+    }
+    body.has-valid-result .proofReferencePanel .proofFilenameShell .videoRefMain{
+      color: rgba(196,218,246,.88);
+    }
+    body.has-valid-result .proofReferencePanel .proofSourceLink{
+      color: rgba(196,218,246,.88);
+      background-image: linear-gradient(90deg, rgba(130,168,210,.38), rgba(130,168,210,.38));
+    }
+    body.has-valid-result .proofReferencePanel .proofSourceHint{
+      margin-top: 7px;
+      font-size: 11.5px;
+      color: rgba(148,163,184,.82);
+    }
+
+    /* Findings: public transparency (higher than score visuals) */
+    body.has-valid-result .resultFindingsBlock{
+      border-radius: 16px;
+      border: 1px solid rgba(77,185,255,.22);
+      background: rgba(77,185,255,.035);
+      padding: 12px;
+      margin-top: 4px;
+      position: relative;
+    }
+    body.has-valid-result .resultFindingsBlock::before{
+      content:"";
+      position:absolute;
+      left: 12px;
+      right: 12px;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(245,158,11,.12), rgba(255,255,255,.06), rgba(77,185,255,.10));
+      opacity: .65;
+      pointer-events: none;
+    }
+    body.has-valid-result .findingsIntro{
+      font-size: 13.2px;
+      line-height: 1.55;
+      color: rgba(234,242,255,.72);
+      margin-top: 2px;
+    }
+    body.has-valid-result .findingsPublicList{
+      list-style: none;
+      padding-left: 0;
+      margin: 6px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    body.has-valid-result .findingsPublicList li{
+      position: relative;
+      padding-left: 0;
+    }
+    body.has-valid-result .findingItem{
+      border-radius: 14px;
+      border: 1px solid rgba(245,158,11,.18);
+      background:
+        radial-gradient(360px 120px at 15% 0%, rgba(245,158,11,.10), transparent 60%),
+        rgba(255,255,255,.02);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.04),
+        0 0 0 1px rgba(0,0,0,.0),
+        0 14px 44px rgba(0,0,0,.20);
+      padding: 11px 11px;
+    }
+    body.has-valid-result .findingHeader{
+      display:flex;
+      align-items:center;
+      justify-content: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+      position: relative;
+      padding-left: 14px;
+      flex-wrap: wrap;
+    }
+    body.has-valid-result .findingHeader::before{
+      content:"";
+      position:absolute;
+      left: 0;
+      top: 7px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(245,158,11,.82);
+      box-shadow: 0 0 0 3px rgba(245,158,11,.12), 0 0 16px rgba(245,158,11,.10);
+    }
+    body.has-valid-result .findingChip{
+      display:inline-flex;
+      align-items:center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(245,158,11,.22);
+      background: rgba(245,158,11,.08);
+      color: rgba(245,210,140,.98);
+      font-weight: 850;
+      letter-spacing: .02em;
+      text-transform: none;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    body.has-valid-result .findingSep{
+      color: rgba(245,210,140,.70);
+      font-weight: 850;
+      margin: 0 2px;
+      opacity: .9;
+    }
+    body.has-valid-result .findingTitle{
+      font-weight: 780;
+      color: rgba(245,210,140,.84);
+      letter-spacing: -0.01em;
+      font-size: 13.2px;
+      line-height: 1.35;
+    }
+    body.has-valid-result .findingExplanation{
+      margin-top: 4px;
+      font-size: 13.2px;
+      line-height: 1.55;
+      color: rgba(255,238,210,.78);
+    }
+    body.has-valid-result .findingsPublicEmpty{
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+    body.has-valid-result .findingsDisclaimer{
+      margin-top: 10px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: rgba(148,163,184,.92);
+      opacity: .96;
+    }
+    body.has-valid-result .resultSectionLabel{
+      margin-bottom: 6px;
+    }
+
+    /* Trust blocks: premium consistency */
+    body.has-valid-result .trustBlock{
+      background: rgba(255,255,255,.015);
+      border-color: rgba(255,255,255,.10);
+    }
+    body.has-valid-result .trustBlockTitle{
+      margin-bottom: 10px;
+    }
+    body.has-valid-result .trustLine{
+      margin: 6px 0;
+      font-size: 13.5px;
+    }
+    body.has-valid-result .brandTrustBlock{
+      background:
+        radial-gradient(520px 140px at 10% 0%, rgba(77,185,255,.22), transparent 55%),
+        rgba(255,255,255,.015);
+      border-color: rgba(77,185,255,.22);
+      opacity: .98;
+    }
+    body.has-valid-result .trustBrandLink{
+      padding: 11px 14px;
+      background: rgba(77,185,255,.10);
+      border-color: rgba(77,185,255,.35);
+    }
+
+    /* Public attention notes: clearer */
+    body.has-valid-result #noteBox.note{
+      border-color: rgba(245,158,11,.42);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.04),
+        0 14px 44px rgba(0,0,0,.20);
+    }
+
+    /* De-emphasize supporting cards vs hero modules */
+    body.has-valid-result .resultTrustGrid{
+      margin-top: 2px;
+      opacity: .90;
+    }
+    body.has-valid-result .resultDetailsPanel{
+      opacity: .86;
+    }
+    body.has-valid-result .footer.publicFooter{
+      opacity: .84;
+    }
+
+    /* Layout shell */
+    .publicMain{ padding: 18px 0 60px; margin-top: 0; }
+    .publicHero{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .eyebrow{
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: rgba(148,163,184,.95);
+      margin-bottom: 10px;
+    }
+    .publicHero h1{
+      margin:0;
+      font-size: 28px;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    .publicHero p{
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+      max-width: 62ch;
+    }
+
+    .publicTrustCard{
+      padding: 16px;
+    }
+    .muted{ color: var(--muted); }
+    .trustTitle{
+      font-weight: 900;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-size: 11px;
+      color: rgba(148,163,184,.95);
+      margin-bottom: 10px;
+    }
+    .trustList{
+      list-style:none;
+      margin:0;
+      padding:0;
+      display:flex;
+      flex-direction:column;
+      gap: 10px;
+    }
+    .trustList li{
+      padding-left: 18px;
+      position:relative;
+      color: rgba(234,242,255,.86);
+      font-weight: 600;
+      line-height: 1.4;
+      font-size: 13.5px;
+    }
+    .trustList li::before{
+      content:"✓";
+      position:absolute;
+      left:0;
+      top:0;
+      color: rgba(34,197,94,.95);
+      font-weight:900;
+    }
+
+    .publicContent{
+      margin-top: 16px;
+      display:flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    /* Card styling */
+    .card{
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 16px;
+      padding: 18px;
+      position:relative;
+      overflow:hidden;
+      box-shadow: 0 10px 34px rgba(0,0,0,.22);
+    }
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(1000px 380px at 15% 0%, rgba(77,185,255,.18), rgba(77,185,255,0) 55%),
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 45%);
+      opacity:.55;
+      pointer-events:none;
+    }
+    .card > *{ position:relative; z-index:1; }
+    .hidden{display:none !important;}
+
+    label{display:block;font-size:12px;color: rgba(148,163,184,.95);margin-bottom:6px;font-weight:700;}
+    input{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(2,6,23,.55);
+      color: var(--text);
+      outline:none;
+      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    input:focus{
+      border-color: rgba(77,185,255,.55);
+      box-shadow: 0 0 0 3px rgba(77,185,255,.18);
+    }
+
+    .row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;}
+    button{
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(77,185,255,.35);
+      background: var(--brand);
+      color: #04101a;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .06s ease, box-shadow .12s ease, border-color .12s ease, filter .12s ease;
+      white-space: nowrap;
+    }
+    button:hover{
+      border-color: rgba(77,185,255,.55);
+      box-shadow: 0 0 0 1px rgba(77,185,255,.16), 0 16px 44px rgba(0,0,0,.26);
+      transform: translateY(-1px);
+    }
+    button.secondary{
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(234,242,255,.86);
+      font-weight: 800;
+    }
+
+    /* Result hierarchy */
+    .statusPill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: .3px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(77,185,255,.10);
+    }
     .dot{width:10px;height:10px;border-radius:999px;}
-    .score{font-size:34px;font-weight:900;margin:10px 0 0;}
-    .score small{font-size:14px;color:var(--muted);font-weight:700;}
-    .meta{margin-top:10px;color:var(--muted);font-size:13px;line-height:1.6;}
-    .meta b{color:var(--text);font-weight:800;}
-    .note{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--text);}
-    .details{margin-top:12px;color:var(--muted);font-size:13px;}
-    .details summary{cursor:pointer;color:var(--text);font-weight:800;}
-    .footer{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:13px;}
-    a{color:var(--blue);text-decoration:none;}
+    #scoreText{
+      margin-top: 12px;
+      font-size: 44px;
+      font-weight: 950;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+    #scoreText small{
+      font-size: 13px;
+      color: rgba(234,242,255,.60);
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+
+    #noteBox.note{
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      color: rgba(234,242,255,.92);
+      line-height: 1.55;
+      box-shadow: inset 0 0 0 1px rgba(77,185,255,.08);
+    }
+
+    .details{
+      margin-top: 12px;
+      color: rgba(234,242,255,.68);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    details.details{
+      margin-top: 14px;
+      color: rgba(234,242,255,.68);
+      font-size: 13px;
+    }
+    details.details summary{
+      cursor:pointer;
+      color: rgba(234,242,255,.92);
+      font-weight: 900;
+      padding: 4px 0;
+    }
+
+    .footer{
+      margin-top: 16px;
+      border-top: 1px solid rgba(255,255,255,.10);
+      padding-top: 12px;
+      color: rgba(234,242,255,.62);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    a{color: var(--brand);text-decoration:none;}
+
+    /* Not found card spacing */
+    #notFoundCard .meta{ margin-top: 10px; }
+    .meta{ color: rgba(234,242,255,.68); font-size: 13.5px; line-height:1.6; }
+    .meta b{ color: rgba(234,242,255,.92); font-weight: 900; }
+
+    /* Public verification result layout */
+    .resultShell{
+      display:flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .resultGrid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      column-gap: 16px;
+      row-gap: 10px;
+      align-items: stretch;
+    }
+    .resultGridOutcomeLabel{
+      grid-column: 1 / -1;
+    }
+    .resultMain{
+      min-width: 0;
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .resultSide{
+      min-width: 0;
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .resultOutcomeLabel{
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(148,163,184,.95);
+      font-weight: 900;
+    }
+    .resultScoreBlock{
+      display:flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .resultInterpretation{
+      color: rgba(234,242,255,.72);
+      font-size: 13px;
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+    .resultMeaningLabel{
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(148,163,184,.85);
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .resultMeaningCopy{
+      color: rgba(234,242,255,.68);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .resultSectionLabel{
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(148,163,184,.85);
+      font-weight: 800;
+    }
+    /* Video reference */
+    .resultVideoRef{
+      min-width: 0;
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.02);
+    }
+    .videoRefMain{
+      color: rgba(234,242,255,.92);
+      font-weight: 800;
+      line-height: 1.35;
+      font-size: 14px;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .proofFilenameShell .videoRefMain{
+      margin-top: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      letter-spacing: .015em;
+      color: rgba(200,222,248,.88);
+      word-break: break-all;
+      overflow-wrap: anywhere;
+    }
+    .videoRefSub{
+      color: rgba(234,242,255,.68);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .proofMicroLabel{
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(148,163,184,.88);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .proofSourceShell,
+    .proofFilenameShell{
+      display: block;
+      margin-top: 4px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.092);
+      background: rgba(2,8,20,.44);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.05),
+        inset 0 -1px 0 rgba(0,0,0,.1),
+        inset 0 0 0 1px rgba(0,0,0,.14),
+        0 2px 12px rgba(0,0,0,.1),
+        0 0 22px rgba(77,185,255,.035);
+    }
+    .proofSourceLink{
+      display: inline-block;
+      max-width: 100%;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: .015em;
+      color: rgba(200,222,248,.9);
+      text-decoration: none;
+      border-bottom: 0;
+      padding-bottom: 0;
+      word-break: break-all;
+      line-height: 1.5;
+      background-image: linear-gradient(90deg, rgba(160,190,220,.45), rgba(160,190,220,.45));
+      background-size: 100% 1px;
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      transition: color .15s ease, filter .15s ease;
+    }
+    .proofSourceLink:hover{
+      color: rgba(228,238,252,.96);
+      filter: brightness(1.06);
+    }
+    .proofSourceLink:focus-visible{
+      outline: none;
+      border-radius: 4px;
+      box-shadow: 0 0 0 2px rgba(2,10,24,.9), 0 0 0 4px rgba(77,185,255,.28);
+    }
+    .proofSourceHint{
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(148,163,184,.88);
+    }
+    .proofRecordMetaCompact{
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 0;
+    }
+    .proofRecordMetaCompact .proofRow{
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,.045);
+      font-size: 12px;
+      line-height: 1.4;
+      color: rgba(218,226,242,.66);
+    }
+    .proofRecordMetaCompact .proofRowLast{
+      border-bottom: none;
+      padding-bottom: 1px;
+    }
+    .proofRecordMetaCompact .proofK{
+      color: rgba(148,163,184,.78);
+      font-weight: 650;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      flex: 0 0 auto;
+    }
+    .proofRecordMetaCompact .proofV{
+      text-align: right;
+      font-weight: 580;
+      font-size: 12px;
+      color: rgba(228,235,250,.84);
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+      word-break: break-word;
+    }
+    .proofBrandLabel{
+      display: inline;
+      font-weight: 780;
+      font-size: 12px;
+      letter-spacing: .02em;
+      color: #8FD3FF;
+      text-shadow: 0 0 14px rgba(77,185,255,.14);
+    }
+
+    .resultTrustGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .brandTrustBlock{
+      grid-column: 1 / -1;
+    }
+    .trustBrandCopy{
+      margin-top: -2px;
+      color: rgba(234,242,255,.88);
+      font-weight: 800;
+      line-height: 1.35;
+      font-size: 14px;
+    }
+    .trustBrandSub{
+      margin-top: 6px;
+      color: rgba(148,163,184,.82);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .trustBrandLink{
+      margin-top: 10px;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(77,185,255,.35);
+      background: rgba(77,185,255,.08);
+      color: rgba(234,242,255,.92);
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .trustBrandLink:hover{
+      border-color: rgba(77,185,255,.55);
+      box-shadow: 0 0 0 1px rgba(77,185,255,.16), 0 0 26px rgba(77,185,255,.10);
+      transform: translateY(-1px);
+    }
+
+    /* Public notes box */
+    #noteBox.note{
+      margin-top: 2px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(245,158,11,.30);
+      background: rgba(245,158,11,.08);
+      color: rgba(255,245,220,.92);
+      line-height: 1.6;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+      position: relative;
+    }
+    #noteBox.note::before{
+      content: "Public attention notes";
+      display:block;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-size: 11px;
+      color: rgba(255,255,255,.78);
+      margin-bottom: 6px;
+    }
+
+    .trustBlock{
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.02);
+    }
+    .trustBlockTitle{
+      font-weight: 900;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      font-size: 11px;
+      color: rgba(148,163,184,.95);
+      margin-bottom: 8px;
+    }
+    .trustLine{
+      color: rgba(234,242,255,.86);
+      font-size: 13px;
+      line-height: 1.5;
+      padding-left: 0;
+      margin: 4px 0;
+    }
+
+    .resultDetailsPanel{
+      margin-top: 2px;
+    }
+
+    /* not-found polish */
+    .notFoundShell{
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .notFoundLabel{
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(148,163,184,.95);
+      font-weight: 900;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .publicHero{ grid-template-columns: 1fr; }
+      #scoreText{ font-size: 38px; }
+      .publicMain{ padding-bottom: 44px; }
+      .resultGrid{ grid-template-columns: 1fr; column-gap: 16px; row-gap: 10px; }
+      .resultTrustGrid{ grid-template-columns: 1fr; }
+      .brandTrustBlock{ grid-column: auto; }
+    }
+    @media (max-width: 520px){
+      .publicTopbar{ padding: 10px 12px; }
+      .brandLeft img{ height: 64px; width: auto; min-width:0; max-width:120px; object-fit:contain; object-position:center; }
+      .eyebrow{ letter-spacing: .16em; }
+      #scoreText{ width: 92px; height: 92px; font-size: 34px; }
+    }
   </style>
 
   <!-- Supabase JS (UMD) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <div class="wrap">
-    <div class="header">
-      <div class="logoDot"></div>
-      <div>
-        <h1>Video Verification</h1>
-        <div class="sub">Check if this video was verified by VACTification. Enter a verification code or scan the QR provided by the creator.</div>
-      </div>
-    </div>
-
-    <!-- INPUT CARD (shown when no ?code=... or when user wants to retry) -->
-    <div id="inputCard" class="card">
-      <label for="codeInput">Verification code</label>
-      <input id="codeInput" placeholder="e.g. VAC-G71D-OJ2M" autocomplete="off" />
-      <div class="row">
-        <button id="checkBtn">Check verification</button>
-        <button id="clearBtn" class="secondary" type="button">Clear</button>
-      </div>
-      <div id="inputHint" class="details">Tip: The code looks like <b>VAC-XXXX-XXXX</b>.</div>
-    </div>
-
-    <!-- RESULT CARD -->
-    <div id="resultCard" class="card hidden">
-      <div id="statusPill" class="statusPill">
-        <span id="statusDot" class="dot"></span>
-        <span id="statusText">—</span>
-      </div>
-
-      <div class="score" id="scoreText">— <small>/ 100</small></div>
-
-      <div class="meta" id="metaText"></div>
-
-      <div id="noteBox" class="note hidden"></div>
-
-      <details class="details">
-        <summary>What does this mean?</summary>
-        <div style="margin-top:8px;line-height:1.6;">
-          • VACTification verifies videos for authenticity and integrity.<br/>
-          • This page shows the official result of that verification.<br/>
-          • A higher score means more confidence in the video’s authenticity.
+  <header class="publicHeader">
+    <div class="pWrap">
+      <div class="publicTopbar">
+        <div class="brandLeft">
+          <img src="../images/vactification-logo2.jpg" alt="VACTification">
+          <div class="brandTxt">
+            <div class="name">VACTification</div>
+            <div class="sub">Public verification record</div>
+          </div>
         </div>
-      </details>
-
-      <div class="footer">
-        About VACTification — VACTification provides independent video verification to help viewers understand whether a video can be trusted.
-        <div style="margin-top:8px;">
-          <a href="/" rel="noopener">Learn more →</a>
+        <div class="topRight">
+          <div class="pill"><span class="dot"></span> Independent verification</div>
+          <div class="pill subtle">Public viewer page</div>
         </div>
       </div>
     </div>
+  </header>
 
-    <!-- NOT FOUND CARD -->
-    <div id="notFoundCard" class="card hidden">
-      <div class="statusPill" style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:var(--red);">
-        <span class="dot" style="background:var(--red)"></span>
-        Verification not found
-      </div>
-      <div class="meta" style="margin-top:10px;">
-        <b>No verification found for this code.</b><br/>
-        This video has not been verified by VACTification, or the code may be incorrect.
-      </div>
+  <main class="publicMain">
+    <div class="pWrap">
+      <section class="publicHero">
+        <div class="publicHeroLeft">
+          <div class="eyebrow">Public video verification</div>
+          <h1>Check a VACTification verification</h1>
+          <p>
+            Enter a verification code or use the creator-shared link/QR to confirm that a specific video was independently checked within scope.
+          </p>
+        </div>
+        <div class="publicHeroRight card publicTrustCard">
+          <div class="trustTitle">At a glance</div>
+          <ul class="trustList">
+            <li>Independent result page</li>
+            <li>Scope-based verification</li>
+            <li>Verification code required</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Public content -->
+      <section class="publicContent">
+        <!-- INPUT CARD (shown when no ?code=... or when user wants to retry) -->
+        <div id="inputCard" class="card">
+          <label for="codeInput">Verification code</label>
+          <input id="codeInput" placeholder="e.g. VAC-G71D-OJ2M" autocomplete="off" />
+          <div class="row">
+            <button id="checkBtn">Check verification</button>
+            <button id="clearBtn" class="secondary" type="button">Clear</button>
+          </div>
+          <div id="inputHint" class="details">Tip: The code looks like <b>VAC-XXXX-XXXX</b>.</div>
+      <div class="inputAltHint details hidden">Check another verification code</div>
+        </div>
+
+        <!-- RESULT CARD -->
+        <div id="resultCard" class="card hidden">
+          <div class="resultShell">
+            <div class="resultGrid">
+              <div class="resultOutcomeLabel resultGridOutcomeLabel">Verification outcome</div>
+              <div class="resultMain">
+                <div id="statusPill" class="statusPill verificationRecordHeader">
+                  <span id="statusDot" class="dot"></span>
+                  <span id="statusText">—</span>
+                </div>
+
+                <div class="resultScoreBlock">
+                  <div id="scoreInterpretation" class="resultInterpretation muted">
+                    This public record shows the outcome of a completed VACTification verification within scope.
+                  </div>
+                  <div class="resultScoreRow">
+                    <div class="score" id="scoreText">— <small>/ 100</small></div>
+                  </div>
+                  <div class="resultMeaningPanel">
+                    <div class="resultMeaningLabel">What this score means</div>
+                    <div class="resultMeaningCopy">
+                      This score gives context to the verification result. It should be read together with the public findings below. It does not determine whether a video is true or false.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Reference & proof (right column) -->
+              <div class="resultVideoRef proofReferencePanel">
+                <div class="proofZone proofZoneAsset">
+                  <div class="resultSectionLabel">Video reference</div>
+                  <div class="proofSourceShell proofFilenameShell">
+                    <div class="videoRefMain" id="videoRefMain">
+                      Checked video file unavailable
+                    </div>
+                  </div>
+                  <div class="videoRefSub" id="videoRefSub">
+                    This verification record is linked to the checked source asset.
+                  </div>
+                </div>
+                <div class="proofZone proofZoneSource">
+                  <div class="proofMicroLabel">Source link</div>
+                  <div class="proofSourceShell">
+                    <a class="proofSourceLink" id="videoRefSourceLink" href="https://source.vactification.demo/record" target="_blank" rel="noopener noreferrer">source.vactification.demo/record</a>
+                  </div>
+                  <div class="proofSourceHint">
+                    This source link helps viewers compare this verification record with the originally referenced asset.
+                  </div>
+                </div>
+                <div class="proofZone proofZoneRecord">
+                  <div class="meta proofRecordMetaCompact" id="metaText"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- What was found (public transparency) -->
+            <div class="resultFindingsBlock">
+              <div class="resultSectionLabel">What was found</div>
+              <div id="findingsIntro" class="findingsIntro muted"></div>
+              <ul id="findingsPublicList" class="findingsPublicList hidden"></ul>
+              <div id="findingsDisclaimer" class="findingsDisclaimer muted hidden">
+                These findings provide context about the checked video. They do not determine whether the video is true or false.
+              </div>
+              <div id="findingsPublicEmpty" class="findingsPublicEmpty muted">
+                No additional public findings are shown for this record.
+              </div>
+              <div id="noteBox" class="note hidden"></div>
+            </div>
+
+            <!-- Public trust framing blocks -->
+            <div class="resultTrustGrid">
+              <div class="trustBlock">
+                <div class="trustBlockTitle">What this confirms</div>
+                <div class="trustLine">A specific video file was checked</div>
+                <div class="trustLine">The result is linked to this verification code</div>
+                <div class="trustLine">The verification was completed within scope</div>
+              </div>
+
+              <div class="trustBlock">
+                <div class="trustBlockTitle">Important to know</div>
+                <div class="trustLine">This page does not claim absolute truth or falsity</div>
+                <div class="trustLine">It reflects a scope-based verification result</div>
+                <div class="trustLine">Trust should be assessed together with context and source</div>
+              </div>
+
+              <div id="whyVactification" class="trustBlock brandTrustBlock">
+                <div class="trustBlockTitle">Why VACTification</div>
+                <div class="trustBrandCopy">
+                  Independent verification for creators, media and public trust.
+                </div>
+                <div class="trustBrandSub muted">
+                  Learn more about VACTification or verify your own videos.
+                </div>
+                <a class="trustBrandLink" href="https://www.vactification.com" target="_blank" rel="noopener">Visit vactification.com →</a>
+              </div>
+            </div>
+
+            <div class="resultDetailsPanel">
+              <details class="details">
+                <summary>What does this mean?</summary>
+                <div style="margin-top:8px;line-height:1.6;">
+                  • VACTification verifies videos for authenticity and integrity.<br/>
+                  • This page shows the official result of that verification.<br/>
+                  • A higher score means more confidence in the video’s authenticity.
+                </div>
+              </details>
+            </div>
+
+            <div class="footer publicFooter">
+              About VACTification — VACTification provides independent video verification to help viewers understand whether a video can be trusted.
+              <div style="margin-top:8px;">
+                <a href="/" rel="noopener">Learn more →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NOT FOUND CARD -->
+        <div id="notFoundCard" class="card hidden">
+          <div class="notFoundShell">
+            <div class="resultOutcomeLabel notFoundLabel">Verification not found</div>
+            <div class="statusPill" style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:var(--red);">
+              <span class="dot" style="background:var(--red)"></span>
+              No verification found
+            </div>
+            <div class="meta" style="margin-top:10px;">
+              <b>No verification found for this code.</b><br/>
+              This video has not been verified by VACTification, or the code may be incorrect.
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
-  </div>
+  </main>
 
   <script>
     // === Use the SAME Supabase project + key as your tool ===
@@ -149,6 +1462,249 @@
       }
     }
 
+    function escHtml(s){
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /** Display-only label for the proof panel; backend value unchanged. */
+    function formatRecordLabelForProofPanel(label){
+      if (label == null || String(label).trim() === "") return "—";
+      const raw = String(label).trim();
+      const key = raw.toLowerCase().replace(/[\s-]+/g, "_");
+      if (key === "verified_plus") {
+        return '<span class="proofBrandLabel">Verified+™</span>';
+      }
+      return escHtml(raw);
+    }
+
+    function mockSourceFromFileName(fileName){
+      const raw = fileName && String(fileName).trim();
+      if (!raw) {
+        return { display: "source.vactification.demo/record", href: "https://source.vactification.demo/record" };
+      }
+      if (/sinterklaasreal/i.test(raw)) {
+        return { display: "youtube.com/@SinterklaasReal", href: "https://www.youtube.com/@SinterklaasReal" };
+      }
+      const stem = raw.replace(/\.[^/.]+$/, "");
+      const slug = stem.replace(/[^a-zA-Z0-9_-]/g, "") || "record";
+      return { display: "source.vactification.demo/" + slug, href: "https://source.vactification.demo/" + slug };
+    }
+
+    function parseReasonPublic(val){
+      if (val == null) return [];
+      const raw = String(val).trim();
+      if (!raw) return [];
+      const lines = raw
+        .split(/\r?\n|•|\u2022/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(s => s.replace(/^[-–—*]\s+/, "").trim())
+        .filter(Boolean);
+      // If it looks like one sentence, keep it as one bullet.
+      if (lines.length === 1) return [lines[0]].slice(0, 6);
+      return lines.slice(0, 6);
+    }
+
+    function isHumanReadableFinding(s){
+      if (s == null) return false;
+      const t = String(s).trim();
+      if (!t) return false;
+      // Suppress obvious internal keys / snake_case / pathy / hash-like content.
+      if (/[A-Za-z0-9_]+_[A-Za-z0-9_]+/.test(t)) return false; // snake_case tokens
+      if (t.includes("{") || t.includes("}") || t.includes("[") || t.includes("]")) return false;
+      if (/sha256|video_metadata|bitrate|duration_min|resolution_min/i.test(t)) return false;
+      if (/^[a-f0-9]{32,}$/i.test(t.replace(/\s+/g, ""))) return false;
+      return true;
+    }
+
+    function getArrayIfPresent(obj, key){
+      if (!obj || typeof obj !== "object") return null;
+      const v = obj[key];
+      return Array.isArray(v) ? v : null;
+    }
+
+    const FINDINGS_EXPLANATION_MAP = {
+      resolution_low: {
+        key: "resolution_low",
+        chip: "Quality note",
+        title: "Lower video quality detected",
+        explanation: "This video has a relatively low resolution. Because of this, some details are harder to verify with full certainty."
+      },
+      compression_low_bitrate: {
+        key: "compression_low_bitrate",
+        chip: "Quality note",
+        title: "Heavy compression detected",
+        explanation: "This video appears heavily compressed. Compression can hide fine details, which can make some checks less conclusive."
+      },
+      duration_very_short: {
+        key: "duration_very_short",
+        chip: "Coverage note",
+        title: "Limited footage",
+        explanation: "This video is very short or contains limited usable footage. With less material, some checks have less information to work with."
+      },
+      metadata_limited: {
+        key: "metadata_limited",
+        chip: "Metadata note",
+        title: "Limited metadata available",
+        explanation: "Only limited metadata is available for this file. Metadata can provide helpful context for some checks, so results may be less conclusive when it’s missing or minimal."
+      },
+      metadata_inconsistent: {
+        key: "metadata_inconsistent",
+        chip: "Metadata note",
+        title: "Metadata inconsistency",
+        explanation: "Some metadata signals do not line up cleanly. This does not prove anything by itself, but it can reduce how strongly some checks can be confirmed."
+      },
+      av_mismatch: {
+        key: "av_mismatch",
+        chip: "Sync note",
+        title: "Audio/video mismatch",
+        explanation: "The audio and video signals do not align as expected. This can happen for benign reasons (like editing), but it does mean some checks have less certainty."
+      },
+      cut_splice_signals: {
+        key: "cut_splice_signals",
+        chip: "Edit note",
+        title: "Possible edit points",
+        explanation: "The public record shows signals that can be consistent with cuts or splices. This provides context for the verification result, without making a final judgment on intent."
+      },
+      hidden_or_duplicate_tracks: {
+        key: "hidden_or_duplicate_tracks",
+        chip: "Track note",
+        title: "Unusual track structure",
+        explanation: "The file structure includes tracks that are unusual (for example: duplicates or hidden tracks). This can be normal, but it can also make some checks harder to confirm."
+      },
+      preview_thumbnail_mismatch: {
+        key: "preview_thumbnail_mismatch",
+        chip: "Preview note",
+        title: "Preview mismatch",
+        explanation: "The preview/thumbnail does not appear to match the checked video content as expected. This can have normal explanations, but it adds uncertainty for some checks."
+      },
+      encoding_conflicts: {
+        key: "encoding_conflicts",
+        chip: "Format note",
+        title: "Conflicting format clues",
+        explanation: "The file shows encoding/format clues that don’t fully align. This does not determine truth or falsity, but it does add uncertainty to parts of the verification."
+      }
+    };
+
+    function explainFindingText(cleanText){
+      const t = String(cleanText || "").trim();
+      if (!t) return null;
+
+      // Match known public-facing negative findings by common text variants.
+      if (/below\s*720p|low\s*resolution|lower\s*resolution|resolution\s+is\s+below/i.test(t)) {
+        return { ...FINDINGS_EXPLANATION_MAP.resolution_low, _raw: t };
+      }
+      if (/bitrate|compression|compressed|low\s*bitrate|heavy\s*compression/i.test(t)) {
+        return { ...FINDINGS_EXPLANATION_MAP.compression_low_bitrate, _raw: t };
+      }
+      if (/very\s*short|too\s*short|short\s*video|limited\s*footage/i.test(t)) {
+        return { ...FINDINGS_EXPLANATION_MAP.duration_very_short, _raw: t };
+      }
+      if (/metadata/i.test(t) && /(missing|limited|minimal|not\s+available|unavailable)/i.test(t)) {
+        return { ...FINDINGS_EXPLANATION_MAP.metadata_limited, _raw: t };
+      }
+      if (/metadata/i.test(t) && /(inconsisten|does\s+not\s+match|mismatch|conflict)/i.test(t)) {
+        return { ...FINDINGS_EXPLANATION_MAP.metadata_inconsistent, _raw: t };
+      }
+      if (/(audio.*video|video.*audio)/i.test(t) && /(mismatch|out\s+of\s+sync|does\s+not\s+align|sync)/i.test(t)) {
+        return { ...FINDINGS_EXPLANATION_MAP.av_mismatch, _raw: t };
+      }
+      if (/(cut|splice|edit\s+point|jump\s+cut)/i.test(t)) {
+        return { ...FINDINGS_EXPLANATION_MAP.cut_splice_signals, _raw: t };
+      }
+      if (/(hidden\s+track|duplicate\s+track|extra\s+track|multiple\s+tracks)/i.test(t)) {
+        return { ...FINDINGS_EXPLANATION_MAP.hidden_or_duplicate_tracks, _raw: t };
+      }
+      if (/(thumbnail|preview)/i.test(t) && /(mismatch|does\s+not\s+match|different)/i.test(t)) {
+        return { ...FINDINGS_EXPLANATION_MAP.preview_thumbnail_mismatch, _raw: t };
+      }
+      if (/(format|encoding|codec)/i.test(t) && /(conflict|inconsisten|does\s+not\s+align|mismatch)/i.test(t)) {
+        return { ...FINDINGS_EXPLANATION_MAP.encoding_conflicts, _raw: t };
+      }
+
+      // Unknown: safe neutral fallback (no internal keys; keep it calm).
+      return {
+        key: "unknown",
+        chip: "Note",
+        title: "Additional verification note",
+        explanation: t,
+        _raw: t
+      };
+    }
+
+    function extractPublicListFromFindingsJson(findingsJson){
+      if (!findingsJson) return [];
+      let x = findingsJson;
+      if (typeof x === "string") {
+        const t = x.trim();
+        if (!t) return [];
+        if ((t.startsWith("{") && t.endsWith("}")) || (t.startsWith("[") && t.endsWith("]"))) {
+          try { x = JSON.parse(t); } catch (e) { return []; }
+        } else {
+          return [];
+        }
+      }
+
+      // Prefer explicit public arrays.
+      const listKeys = ["public_findings", "attention_points", "findings", "issues"];
+      for (const k of listKeys) {
+        const arr = getArrayIfPresent(x, k);
+        if (arr && arr.length) {
+          const cleaned = arr
+            .map(v => (typeof v === "string" ? v.trim() : ""))
+            .filter(isHumanReadableFinding);
+          if (cleaned.length) return cleaned.slice(0, 6);
+        }
+      }
+      return [];
+    }
+
+    function mapKnownNegativeFindings(findingsJson){
+      // Only a tiny whitelist. Only include when it clearly indicates a failing condition.
+      if (!findingsJson || typeof findingsJson !== "object") return [];
+
+      const out = [];
+      const addIfFail = (key, text) => {
+        const v = findingsJson[key];
+        // For boolean threshold checks: false => failed.
+        if (v === false) out.push(text);
+        // For objects like { ok:false } or { pass:false }.
+        if (v && typeof v === "object") {
+          if (v.ok === false || v.pass === false || v.passed === false || v.success === false) out.push(text);
+        }
+      };
+
+      addIfFail("resolution_min_720p", "Resolution is below 720p, which can limit how strongly some checks can be confirmed.");
+      addIfFail("bitrate_min_2Mbps_est", "Video quality is relatively low, which can limit how strongly some checks can be confirmed.");
+      addIfFail("duration_min_2s", "The checked video is very short, which can limit how strongly some checks can be confirmed.");
+
+      // De-dupe, cap.
+      const seen = new Set();
+      return out.filter(s => { const k = s.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
+    }
+
+    function getPublicFindings(data){
+      // Priority:
+      // A) reason_public (if meaningful)
+      // B) explicit public arrays inside findings_json
+      // C) whitelist mapping of known negative findings
+      const fromReason = parseReasonPublic(data && data.reason_public);
+      if (fromReason.length) return fromReason;
+
+      const fromJsonList = extractPublicListFromFindingsJson(data && data.findings_json);
+      if (fromJsonList.length) return fromJsonList;
+
+      const fromMap = mapKnownNegativeFindings(data && data.findings_json);
+      if (fromMap.length) return fromMap;
+
+      return [];
+    }
+
     function statusUi(publicStatus, score){
       // Canonical set you locked:
       // 🟢 Verified | 🔵 Verified with Notes | 🔴 Verification Failed
@@ -170,30 +1726,94 @@
       return { label:"VERIFICATION FAILED", color:"var(--red)", bg:"rgba(239,68,68,.12)", border:"rgba(239,68,68,.35)" };
     }
 
+    function recordHeaderText(publicStatus, trustScore, publicCode, codeParam){
+      const pc = String((publicCode != null && publicCode !== "") ? publicCode : (codeParam || "")).trim();
+      const codeShown = pc || "—";
+      const codeSafe = codeShown
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+      const s = Number(trustScore ?? 0);
+      var phrase = "";
+      var phraseClass = "";
+      if (s === 100) {
+        phrase = "without findings";
+        phraseClass = "recordStatusClean";
+      } else if (s >= 75) {
+        phrase = "with notes";
+        phraseClass = "recordStatusNotes";
+      } else {
+        phrase = "with clear signs";
+        phraseClass = "recordStatusSigns";
+      }
+      return "<div class=\"recordEyebrow\">VERIFICATION RECORD</div>" +
+        "<div class=\"recordMainLine\">Verification record for <span class=\"verifyCodeInline\">" + codeSafe + "</span>. This video is verified, <span class=\"recordStatusPhrase " + phraseClass + "\">" + phrase + "</span>.</div>";
+    }
+
     function showResultCard(){
       el("resultCard").classList.remove("hidden");
       el("notFoundCard").classList.add("hidden");
+      document.body.classList.add("has-valid-result");
+      document.body.classList.remove("tone-verified","tone-notes","tone-failed");
     }
 
     function showNotFound(){
       el("resultCard").classList.add("hidden");
       el("notFoundCard").classList.remove("hidden");
+      document.body.classList.remove("has-valid-result");
+      document.body.classList.remove("tone-verified","tone-notes","tone-failed");
     }
 
     function resetView(){
       el("resultCard").classList.add("hidden");
       el("notFoundCard").classList.add("hidden");
+      document.body.classList.remove("has-valid-result");
+      document.body.classList.remove("tone-verified","tone-notes","tone-failed");
+
+      const findingsList = document.getElementById("findingsPublicList");
+      const findingsEmpty = document.getElementById("findingsPublicEmpty");
+      if (findingsList) findingsList.innerHTML = '';
+      if (findingsList) findingsList.classList.add("hidden");
+      if (findingsEmpty) findingsEmpty.classList.remove("hidden");
+
+      const findingsIntro = document.getElementById("findingsIntro");
+      if (findingsIntro) findingsIntro.textContent = "";
+
+      const findingsDisclaimer = document.getElementById("findingsDisclaimer");
+      if (findingsDisclaimer) findingsDisclaimer.classList.add("hidden");
+
+      const noteBox = document.getElementById("noteBox");
+      if (noteBox) {
+        noteBox.classList.add("hidden");
+        noteBox.textContent = "";
+      }
     }
 
     async function loadVerification(code){
       resetView();
 
       // 1) Public lookup via VIEW: public.public_verifications
-      const { data, error } = await sb
+      let selectExpanded =
+        "public_code, trust_score, label_type, checked_at, public_status, reason_public, file_name, findings_json";
+      let selectBase =
+        "public_code, trust_score, label_type, checked_at, public_status, reason_public";
+
+      let { data, error } = await sb
         .from("public_verifications")
-        .select("public_code, trust_score, label_type, checked_at, public_status, reason_public")
+        .select(selectExpanded)
         .eq("public_code", code)
         .maybeSingle();
+
+      // If optional public fields don't exist in the view, fall back safely.
+      if (error && error.message && (error.message.includes("file_name") || error.message.includes("findings_json"))) {
+        ({ data, error } = await sb
+          .from("public_verifications")
+          .select(selectBase)
+          .eq("public_code", code)
+          .maybeSingle());
+      }
 
       if(error){
         console.error("Lookup error:", error);
@@ -216,7 +1836,7 @@ if (pill) {
       pill.style.color = ui.color;
 }
       el("statusDot").style.background = ui.color;
-      el("statusText").textContent = ui.label;
+      el("statusText").innerHTML = recordHeaderText(data.public_status, data.trust_score, data.public_code, code);
 // Reset all status pills
 ["statusPillVerified", "statusPillNotes", "statusPillNotVerified"].forEach(id => {
   const elPill = document.getElementById(id);
@@ -236,11 +1856,43 @@ if (score === 100) {
 
       el("scoreText").innerHTML = `${data.trust_score ?? "—"} <small>/ 100</small>`;
 
-      el("metaText").innerHTML = `
-        <div><b>Label:</b> ${data.label_type ?? "—"}</div>
-        <div><b>Verified on:</b> ${formatDate(data.checked_at)}</div>
-        <div><b>Verification code:</b> ${data.public_code}</div>
-      `;
+      // Public context helpers (no backend changes; graceful fallback)
+      const scoreInterpretationEl = document.getElementById("scoreInterpretation");
+      if (scoreInterpretationEl) {
+        if (data.public_status === "verified") {
+          scoreInterpretationEl.innerHTML =
+            '<div class="siLine siLineVerified">This video was verified.</div>' +
+            '<div class="siLine siLineScope">The score below reflects how this video performed within the scope of the <a href="#whyVactification" class="vpInlineLink" data-action="scroll-why">Verified+™</a> verification.</div>';
+        } else if (data.public_status === "verified_with_notes") {
+          scoreInterpretationEl.textContent = "This video was verified with notes. The findings below explain what was observed and why the result is not a full-score verification.";
+        } else {
+          scoreInterpretationEl.textContent = "This verification indicates integrity risks. The findings below summarize the public context behind this result.";
+        }
+      }
+
+      const videoRefSubEl = document.getElementById("videoRefSub");
+      const videoRefMainEl = document.getElementById("videoRefMain");
+      const videoRefSourceLink = document.getElementById("videoRefSourceLink");
+      const fileNameForRef = data.file_name ? String(data.file_name) : "";
+      if (videoRefMainEl) {
+        videoRefMainEl.textContent = fileNameForRef.trim() || "Checked video file unavailable";
+      }
+      if (videoRefSubEl) {
+        videoRefSubEl.textContent = "This verification record is linked to the checked source asset.";
+      }
+      if (videoRefSourceLink) {
+        const src = mockSourceFromFileName(fileNameForRef);
+        videoRefSourceLink.textContent = src.display;
+        videoRefSourceLink.setAttribute("href", src.href);
+      }
+
+      const metaEl = document.getElementById("metaText");
+      if (metaEl) {
+        metaEl.innerHTML =
+          '<div class="proofRow"><span class="proofK">Record label</span><span class="proofV">' + formatRecordLabelForProofPanel(data.label_type) + "</span></div>" +
+          '<div class="proofRow"><span class="proofK">Verified on</span><span class="proofV">' + escHtml(formatDate(data.checked_at)) + "</span></div>" +
+          '<div class="proofRow proofRowLast"><span class="proofK">Verification code</span><span class="proofV">' + escHtml(data.public_code ?? "—") + "</span></div>";
+      }
       
 // Show explanation only when needed (notes or failed)
 if (data.public_status === "verified") {
@@ -255,8 +1907,72 @@ if (data.public_status === "verified") {
     "This video could not be verified with full confidence.";
 }
 
+      // Public findings (convert findings_json / reason_public into simple bullets)
+      const findingsListEl = document.getElementById("findingsPublicList");
+      const findingsEmptyEl = document.getElementById("findingsPublicEmpty");
+      if (findingsListEl && findingsEmptyEl) {
+        let findings = getPublicFindings(data);
+
+        const findingsIntroEl = document.getElementById("findingsIntro");
+        if (findingsIntroEl) {
+          // Micro-polish: keep the section clean (no intro sentence).
+          findingsIntroEl.textContent = "";
+        }
+
+        findingsListEl.innerHTML = '';
+        if (findings && findings.length) {
+          findings.forEach(f => {
+            const li = document.createElement('li');
+            const explained = explainFindingText(f);
+            if (explained) {
+              const item = document.createElement('div');
+              item.className = 'findingItem';
+              const header = document.createElement('div');
+              header.className = 'findingHeader';
+              const chip = document.createElement('div');
+              chip.className = 'findingChip';
+              chip.textContent = explained.chip || 'Note';
+              const sep = document.createElement('span');
+              sep.className = 'findingSep';
+              sep.textContent = '·';
+              const title = document.createElement('div');
+              title.className = 'findingTitle';
+              title.textContent = explained.title || "Additional verification note";
+              header.appendChild(chip);
+              header.appendChild(sep);
+              header.appendChild(title);
+              item.appendChild(header);
+              if (explained.explanation) {
+                const exp = document.createElement('div');
+                exp.className = 'findingExplanation';
+                exp.textContent = explained.explanation;
+                item.appendChild(exp);
+              }
+              li.appendChild(item);
+            }
+            findingsListEl.appendChild(li);
+          });
+          findingsListEl.classList.remove("hidden");
+          findingsEmptyEl.classList.add("hidden");
+
+          const findingsDisclaimerEl = document.getElementById("findingsDisclaimer");
+          if (findingsDisclaimerEl) findingsDisclaimerEl.classList.remove("hidden");
+        } else {
+          findingsListEl.classList.add("hidden");
+          findingsEmptyEl.classList.remove("hidden");
+        }
+      }
+
 
       showResultCard();
+
+      // Tone classes for premium score semantics (visual only)
+      document.body.classList.remove("tone-verified","tone-notes","tone-failed");
+      const scoreNum = Number(data.trust_score ?? 0);
+      let tone = "tone-failed";
+      if (data.public_status === "verified") tone = (scoreNum === 100) ? "tone-verified" : "tone-notes";
+      else if (data.public_status === "verified_with_notes") tone = "tone-notes";
+      document.body.classList.add(tone);
 
       // 3) Increment view count (silent; public does not see it)
       // If this fails due to policies, it won't break the page.
@@ -281,9 +1997,25 @@ if (data.public_status === "verified") {
       resetView();
     });
 
+    // Smooth scroll for inline Verified+™ link (public UX only)
+    document.addEventListener("click", (e) => {
+      const a = e.target && e.target.closest ? e.target.closest('[data-action="scroll-why"]') : null;
+      if (!a) return;
+      const target = document.getElementById("whyVactification");
+      if (!target) return;
+      e.preventDefault();
+      try{
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }catch(err){
+        target.scrollIntoView(true);
+      }
+    });
+
     // Boot
     (async function init(){
       const code = getParam("code");
+      document.body.classList.remove("has-valid-result");
+      document.body.classList.remove("tone-verified","tone-notes","tone-failed");
       if(code){
         el("codeInput").value = code;
         await loadVerification(code);
